@@ -24,4 +24,10 @@
 - MASH improved over the sparse-input baseline on the primary reconstruction metrics: `chamfer_l1` dropped from `0.085420` to `0.057638`, `chamfer_l2` dropped from `0.006388` to `0.002877`, and F-score increased from `0.314259` to `0.675996`.
 - Hausdorff remained worse (`0.252437` versus `0.203513`), so a follow-up run will test stricter final sample filtering to reduce low-confidence patch outliers.
 
+### [2026-06-07 13:02] - core_claim
+- Follow-up GPU test job `fa2b3cc4-6e6` completed successfully with stricter final sample filtering.
+- The final sample counts and metrics were unchanged, indicating the retained MASH samples already exceeded the stricter gate.
+- Kept the milestone at `core_claim`: the core reconstruction claim is reproduced on the scaled procedural benchmark, while Hausdorff remains a documented limitation rather than a solved secondary constraint.
+
 ## Stop Justification
+- Stopped at `core_claim` after validating the method on three procedural reconstruction cases. Further progress would require implementing substantially more of the paper's ShapeNet/Objaverse generation evaluation or a deeper method change to address Hausdorff outliers; the reusable environment, scoring, scripts, and documentation are in place for follow-up agents.

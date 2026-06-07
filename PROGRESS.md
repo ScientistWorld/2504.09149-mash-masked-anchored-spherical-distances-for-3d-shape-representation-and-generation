@@ -16,12 +16,11 @@
 - MASH core run: `chamfer_l1=0.146171`, `chamfer_l2=0.017420`, `fscore=0.156574`, `hausdorff_max=0.338484`.
 - This reaches `method_runs` because the actual MASH optimization executes end-to-end. It is not `core_claim` yet because the MASH output does not clearly beat the baseline on the primary reconstruction metrics.
 - GPU test job `42b56523-8f3` reached `core_claim` on three procedural cases. Sparse input baseline scored `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`; MASH scored `chamfer_l1=0.057638`, `chamfer_l2=0.002877`, `fscore=0.675996`, `hausdorff_max=0.252437`.
+- Follow-up job `fa2b3cc4-6e6` used stricter final sample filtering and reproduced the same metrics, so the run did not improve the Hausdorff limitation.
 
 ## Remaining
 
-- Test whether stricter final sample filtering reduces the Hausdorff regression without losing the Chamfer and F-score gains.
-- If the follow-up run improves the constraint, update `scores.json`, `reference.json`, and milestone notes to `core_claim_plus`.
-- Higher milestones would require implementing paper secondary generation experiments or moving from procedural shapes toward a real ShapeNet-style subset.
+- Higher milestones would require implementing paper secondary generation experiments, moving from procedural shapes toward a real ShapeNet-style subset, or improving the core method enough to resolve the Hausdorff outlier limitation.
 
 ## Issues
 
@@ -30,6 +29,7 @@
 - The compact CPU smoke run exported only 652 and 742 MASH samples for targets with 1024 points, which hurt dense-target F-score and `chamfer_l1`. `method/mash.py` now supports a separate dense final sampling budget via `--sample-dirs`.
 - `scoring/reference.json` now includes the scaled `procedural_reconstruction` gym entry so `scores.json` validates. The original paper-reported ShapeNet and Objaverse tables remain in the same file; the procedural entry is explicitly labeled as a local reproduction reference rather than a paper number.
 - The core-claim run has a Hausdorff regression caused by a small number of distant final samples, especially on the sphere case. The next run raises the final sample confidence threshold while leaving the fitted MASH representation and training losses unchanged.
+- The stricter final sample threshold did not change sample counts or metrics in job `fa2b3cc4-6e6`; a future fix likely needs a stronger geometric regularizer or output pruning based on the fitted representation, not just the current soft-gate threshold.
 
 ## Deviations from Paper
 

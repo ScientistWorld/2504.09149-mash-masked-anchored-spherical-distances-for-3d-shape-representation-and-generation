@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim
-notes: "Follow-up GPU run with stricter final MASH sample filtering (MASH_SAMPLE_MIN_WEIGHT=0.08) to try to reduce Hausdorff outliers while preserving the core Chamfer/F-score gains."
+notes: "Core claim reproduced on the scaled procedural reconstruction benchmark: MASH improves Chamfer L1/L2 and F-score over the sparse-input baseline. Hausdorff remains a documented limitation."
