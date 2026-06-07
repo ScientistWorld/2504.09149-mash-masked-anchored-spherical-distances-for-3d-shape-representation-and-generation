@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Core claim achieved on reduced procedural reconstruction: actual MASH method beats sparse-input baseline on chamfer_l1, chamfer_l2, and fscore over three core cases; sparse/noisy extension also improves hausdorff_max. scripts/run.sh restored to full reproduce.sh entry point."
+notes: "Packaged procedural benchmark data setup: download.sh now materializes required generated manifests for fresh-clone method runs."
