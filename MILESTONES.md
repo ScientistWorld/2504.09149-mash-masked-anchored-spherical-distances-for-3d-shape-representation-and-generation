@@ -23,4 +23,4 @@
 - Workspace validation passes with evaluation separated from method code.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. Higher milestones would require packaging a real ShapeNet-V2 subset or implementing the paper's secondary generation pipeline.
+- Completed at milestone `core_claim`.
