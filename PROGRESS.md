@@ -11,6 +11,7 @@
 - Continuation audit verified that `eval/` does not import from `method/`, scores are not hardcoded, and workspace validation passes before scores exist.
 - `python validate.py --compare` passes with import separation, artifact-based evaluation, and score/reference structure checks.
 - Boundary-continuity loss was corrected to compare each anchor boundary only against other anchors' patch samples, matching the paper's `union_{j != i}` definition.
+- Continuation audit on 2026-06-07 restored `core_claim` after reset: `method/mash.py` contains identifiable MASH computation rather than a surrogate, `eval/` is method-agnostic and artifact-based, and the official saved scores validate.
 
 ## Results
 
@@ -26,6 +27,7 @@
 - Follow-up job `fa2b3cc4-6e6` used stricter final sample filtering and reproduced the same metrics, so the run did not improve the Hausdorff limitation.
 - Current milestone is `core_claim`: the audited and corrected MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged cases.
 - Prepared an additional sparse/noisy procedural setting in `scripts/reproduce_plus.sh`. The next submitted job will run the same MASH optimizer on this harder setting and write exploratory scores to `tmp/scoring_plus` before any `core_claim_plus` claim is made.
+- The sparse/noisy setting has not produced artifacts in this workspace yet; it should be submitted again through `scripts/run.sh`.
 
 ## Remaining
 
@@ -37,6 +39,7 @@
 
 - The full ShapeNet-V2 reconstruction benchmark is not packaged for the first run. The current benchmark uses procedural 3D surfaces to validate the core reconstruction claim at small scale.
 - Local smoke execution could not run because the login environment does not have `numpy` or `torch`; these are installed by `environment/setup.sh` for compute jobs.
+- An attempted login-node standalone evaluation using the dependency-free fallback reader was stopped because the full point-cloud metric computation was consuming a CPU core. Full scoring should run inside submitted jobs or with NumPy available.
 - The compact CPU smoke run exported only 652 and 742 MASH samples for targets with 1024 points, which hurt dense-target F-score and `chamfer_l1`. `method/mash.py` now supports a separate dense final sampling budget via `--sample-dirs`.
 - `scoring/reference.json` now includes the scaled `procedural_reconstruction` gym entry so `scores.json` validates. The original paper-reported ShapeNet and Objaverse tables remain in the same file; the procedural entry is explicitly labeled as a local reproduction reference rather than a paper number.
 - The core-claim run has a Hausdorff regression caused by a small number of distant final samples, especially on the sphere case. The next run raises the final sample confidence threshold while leaving the fitted MASH representation and training losses unchanged.
