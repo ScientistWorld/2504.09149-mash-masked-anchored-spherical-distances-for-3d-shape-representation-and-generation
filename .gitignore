@@ -29,6 +29,7 @@ checkpoints/
 # scratch by scripts/download.sh. Everything else under data/ IS tracked.
 data/downloads/
 !data/downloads/.gitkeep
+data/generated/
 
 # Container artifacts (multi-GB)
 environment/container.sif
@@ -80,6 +81,7 @@ shared/
 
 # Credentials — never commit
 .git-credentials
+.git-shims/
 .env
 .envrc
 .claude/

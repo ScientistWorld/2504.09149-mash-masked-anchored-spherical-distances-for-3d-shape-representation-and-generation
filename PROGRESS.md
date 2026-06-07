@@ -2,36 +2,29 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis and method-agnostic problem/evaluation briefings are drafted.
+- `method/mash.py` implements the core MASH fitting computation: anchor initialization, masked spherical harmonic patch distances, differentiable patch sampling, anchored inverse transformation, Chamfer fitting/coverage losses, and a boundary continuity term.
+- `data/procedural_shapes.py` creates deterministic sparse/noisy input point clouds with clean target surfaces for a scaled reconstruction benchmark.
+- `baseline/input_points.py` writes a simple sparse-input reconstruction baseline in the same output format as the method.
+- `eval/` computes method-agnostic point-cloud reconstruction metrics from saved artifacts only.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No reproduced numbers yet. The login node lacks `numpy` and `torch`, so execution is being submitted to the managed container where `environment/setup.sh` installs dependencies.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the first job with `scripts/reproduce.sh`.
+- Inspect `scoring/scores.json` and confirm MASH improves over the sparse-input baseline before claiming `core_claim`.
+- If the first run is weak, tune anchor count, sampling density, steps, or benchmark scale while preserving the paper's optimization procedure.
+- Fill `scoring/TARGETS.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` after real scores exist.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The full ShapeNet-V2 reconstruction benchmark is not packaged for the first run. The current benchmark uses procedural 3D surfaces to validate the core reconstruction claim at small scale.
+- Local smoke execution could not run because the login environment does not have `numpy` or `torch`; these are installed by `environment/setup.sh` for compute jobs.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current first-run setting: deterministic procedural surfaces with 384 sparse/noisy input points, 48 anchors, mask degree 3, and SH degree 2. This scales data and anchor count down for a fast initial job while preserving the MASH computation and optimization procedure.
+- Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.

@@ -18,7 +18,16 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+python -m data.procedural_shapes \
+  --out-dir data/generated/core \
+  --shapes sphere torus double_sphere \
+  --n-input 384 \
+  --n-target 4096 \
+  --noise 0.015 \
+  --seed 123
+
+python -m baseline.input_points --manifest data/generated/core/manifest.json --output-dir outputs/input_baseline
+bash scripts/method.sh data/generated/core/manifest.json outputs/mash_core
+bash scripts/evaluate.sh outputs/input_baseline outputs/mash_core \
+  --experiment procedural_reconstruction \
+  --fscore-threshold 0.03

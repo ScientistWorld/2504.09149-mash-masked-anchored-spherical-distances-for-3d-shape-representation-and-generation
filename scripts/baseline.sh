@@ -17,4 +17,8 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+MANIFEST="${1:-data/generated/core/manifest.json}"
+OUT_DIR="${2:-outputs/input_baseline}"
+
+python -m baseline.input_points --manifest "$MANIFEST" --output-dir "$OUT_DIR"
+bash scripts/evaluate.sh "$OUT_DIR" --experiment procedural_reconstruction --fscore-threshold 0.03
