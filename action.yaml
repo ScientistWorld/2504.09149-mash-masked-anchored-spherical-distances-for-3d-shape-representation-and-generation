@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Final verification fixed MASH ray filtering; rerun scripts/reproduce.sh to refresh scores before final done."
+notes: "Final verification passed after corrected MASH ray-filtering rerun; workspace is ready as a core_claim_plus gym."

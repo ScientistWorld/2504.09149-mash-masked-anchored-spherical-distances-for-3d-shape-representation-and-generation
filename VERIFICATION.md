@@ -3,10 +3,10 @@
 ## Initial Assessment
 
 The workspace started this verification pass at `core_claim_plus`. The package
-is substantially complete: briefing files exist, evaluation is artifact-based
-and method-agnostic, train/test scoring artifacts are present, and
-`python validate.py --compare` passes on the saved outputs. The saved scores
-show the reproduced method beating the sparse-input baseline on the two
+was substantially complete: briefing files existed, evaluation was
+artifact-based and method-agnostic, train/test scoring artifacts were present,
+and `python validate.py --compare` passed on the saved outputs. The saved scores
+showed the reproduced method beating the sparse-input baseline on the two
 packaged procedural reconstruction experiments.
 
 ## Issues Found
@@ -35,17 +35,20 @@ packaged procedural reconstruction experiments.
 - Ran lightweight checks: `python -m py_compile ...` passed, and
   `python validate.py --compare` still passes against the currently saved
   scores.
+- Submitted verification rerun job `8a2532a7-91a`; it completed with exit code
+  0 and regenerated both packaged experiments with the corrected sampler.
 
 ## Final Judgment
 
-The workspace is structurally ready for gym use, but because executable method
-semantics changed during final verification, the saved reproduction scores need
-to be refreshed by a compute job before a final `done` signal. The job submitted
-from this verification pass reruns `scripts/reproduce.sh`, which regenerates
-both packaged experiments and writes fresh `scoring/scores.json`.
+The workspace is ready for gym use. The corrected rerun preserves
+`core_claim_plus`: MASH improves over the sparse-input baseline on average
+Chamfer distance and F-score in both the core procedural reconstruction setting
+and the harder sparse/noisy setting. The evaluation remains reusable for
+future methods because it reads saved reconstruction artifacts rather than
+calling the paper's implementation.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
+- Ready for gym use: yes
 - Confidence: medium
-- Key limitation: corrected MASH ray filtering is pending a fresh reproduction
-  run on the deterministic procedural benchmarks.
+- Key limitation: scaled procedural reconstruction benchmarks only; full
+  ShapeNet/Objaverse and generation experiments are not reproduced.

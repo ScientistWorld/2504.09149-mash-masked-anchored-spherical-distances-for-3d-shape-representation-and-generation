@@ -24,5 +24,9 @@
 - Final verification found and fixed a method-semantics issue in MASH ray sampling: outside-cone Fibonacci rays are now filtered out instead of clamped to the mask boundary.
 - Submitted a fresh reproduction job to refresh `scoring/scores.json` under the corrected sampler before final sign-off.
 
+### [2026-06-07 13:36] - core_claim_plus
+- Verification rerun job `8a2532a7-91a` completed successfully with the corrected ray sampler.
+- Corrected MASH still beats the sparse-input baseline on both packaged experiments: core `chamfer_l1=0.057206` vs `0.085420`, `fscore=0.653011` vs `0.314259`; sparse/noisy `chamfer_l1=0.083384` vs `0.123179`, `fscore=0.438019` vs `0.108612`.
+
 ## Stop Justification
-- Pending refreshed scores from the corrected-ray-filtering verification job before final `done`.
+- Final verification passed after refreshing scores with the corrected ray sampler. Higher milestones would require broader ShapeNet-style reconstruction or secondary generation experiments.

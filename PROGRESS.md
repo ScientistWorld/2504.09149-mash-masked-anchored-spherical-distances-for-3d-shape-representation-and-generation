@@ -30,7 +30,8 @@
 - Sparse/noisy input baseline: `chamfer_l1=0.123179`, `chamfer_l2=0.011922`, `fscore=0.108612`, `hausdorff_max=0.295151`.
 - Sparse/noisy MASH run: `chamfer_l1=0.084731`, `chamfer_l2=0.006077`, `fscore=0.450821`, `hausdorff_max=0.246912`.
 - `scripts/reproduce.sh` now regenerates both the core procedural benchmark and the sparse/noisy benchmark, writing both experiments to `scoring/scores.json`.
-- Final verification on 2026-06-07 found that MASH sampling still let clamped outside-cone rays influence the coverage loss. `method/mash.py` now filters rays by the current view cone as described in the paper; a fresh reproduction job is pending to update the saved scores for this corrected implementation.
+- Final verification on 2026-06-07 found that MASH sampling still let clamped outside-cone rays influence the coverage loss. `method/mash.py` now filters rays by the current view cone as described in the paper.
+- Verification rerun job `8a2532a7-91a` completed successfully with the corrected ray sampler. Core MASH scored `chamfer_l1=0.057206`, `chamfer_l2=0.002564`, `fscore=0.653011`, `hausdorff_max=0.210765`; sparse/noisy MASH scored `chamfer_l1=0.083384`, `chamfer_l2=0.005731`, `fscore=0.438019`, `hausdorff_max=0.258471`.
 
 ## Remaining
 
@@ -48,11 +49,11 @@
 - The stricter final sample threshold did not change sample counts or metrics in job `fa2b3cc4-6e6`; a future fix likely needs a stronger geometric regularizer or output pruning based on the fitted representation, not just the current soft-gate threshold.
 - The corrected MASH run still has worse `hausdorff_max` than the sparse-input baseline because a few final sampled patch points are distant outliers. This remains documented as a constraint metric and prevents claiming a higher milestone.
 - The sparse/noisy setting improves `hausdorff_max` as well as average Chamfer and F-score, but it remains a procedural scaled substitute rather than the paper's full ShapeNet-V2 benchmark.
-- Scores currently in `scoring/scores.json` were produced before the final verification ray-filtering fix. They should be refreshed by the submitted reproduction job before final `done`.
+- Final verification rerun refreshed `scoring/scores.json` after the ray-filtering fix and `python validate.py --compare` passes.
 
 ## Deviations from Paper
 
 - Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current reproduction setting: deterministic procedural surfaces with up to 384 sparse/noisy input points, reduced anchor count, mask degree 3, and SH degree 2. This scales data and anchor count down while preserving the MASH computation and optimization procedure.
 - The `procedural_sparse_noisy_reconstruction` entry further reduces observations to 256 input points and raises noise to 0.03 to test the same reconstruction pipeline on a harder local setting.
-- The implementation fixes SH degree at the paper's experimental value L=2, uses centroid-radial normals for initialization on centered procedural shapes rather than full local normal estimation, and uses a fixed-shape soft gate around the paper's per-iteration ray filtering so optimization remains tensorized.
+- The implementation fixes SH degree at the paper's experimental value L=2 and uses centroid-radial normals for initialization on centered procedural shapes rather than full local normal estimation. The per-iteration ray filtering now follows the paper's masked sampling behavior by discarding sampled rays outside the current view cone.
 - Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.
