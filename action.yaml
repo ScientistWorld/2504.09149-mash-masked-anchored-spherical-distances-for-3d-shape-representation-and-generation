@@ -1,5 +1,5 @@
-action: done
-gpus: 0
-test: false
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Final verification passed for core_claim_plus; fixed minor method-agnostic documentation leaks and constraint metric coefficients."
+notes: "Final verification fixed MASH ray filtering; rerun scripts/reproduce.sh to refresh scores before final done."

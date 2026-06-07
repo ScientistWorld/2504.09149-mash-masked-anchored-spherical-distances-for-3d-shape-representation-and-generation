@@ -20,5 +20,9 @@
 - GPU job `cf488297-de8` completed the additional sparse/noisy procedural reconstruction setting.
 - MASH improved over the sparse-input baseline on `chamfer_l1` (`0.084731` vs `0.123179`), `chamfer_l2` (`0.006077` vs `0.011922`), `fscore` (`0.450821` vs `0.108612`), and `hausdorff_max` (`0.246912` vs `0.295151`).
 
+### [2026-06-07 13:29] - core_claim_plus
+- Final verification found and fixed a method-semantics issue in MASH ray sampling: outside-cone Fibonacci rays are now filtered out instead of clamped to the mask boundary.
+- Submitted a fresh reproduction job to refresh `scoring/scores.json` under the corrected sampler before final sign-off.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Pending refreshed scores from the corrected-ray-filtering verification job before final `done`.

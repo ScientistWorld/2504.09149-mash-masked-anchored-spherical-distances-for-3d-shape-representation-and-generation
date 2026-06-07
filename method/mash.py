@@ -144,6 +144,7 @@ class MashModel(torch.nn.Module):
     def _sample_local(
         self, boundary: bool = False, dirs: int | None = None
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        valid: torch.Tensor | None = None
         if boundary:
             phi = self.boundary_phi.expand(self.cfg.anchors, -1)
             alpha = mask_alpha(self.mask, phi)
@@ -157,11 +158,11 @@ class MashModel(torch.nn.Module):
             theta = theta_pre.expand(self.cfg.anchors, -1)
             phi = phi_pre.expand(self.cfg.anchors, -1)
             alpha = mask_alpha(self.mask, phi)
-            keep = (theta <= alpha).float()
-            # A differentiable soft gate keeps tensor shapes fixed while making
-            # samples outside the current cone contribute little to the loss.
-            gate = keep + (1.0 - keep) * torch.sigmoid(30.0 * (alpha - theta)) * 0.05
-            theta = torch.minimum(theta, alpha)
+            # The paper's sampler filters pre-sampled Fibonacci rays by the
+            # current vision cone at each iteration. The filtering operation is
+            # intentionally non-differentiable; gradients flow only through the
+            # selected rays' MASH parameters.
+            valid = theta <= alpha
         basis = real_sh_basis_l2(theta, phi)
         raw_d = (basis * self.coeff[:, None, :]).sum(dim=-1)
         dist = F.softplus(raw_d - 0.03) + 0.03
@@ -178,8 +179,15 @@ class MashModel(torch.nn.Module):
         inv = O + (R * R / diff.square().sum(dim=-1, keepdim=True).clamp_min(1e-5)) * diff
         rot = rotvec_to_matrix(self.rotvec)
         pts = torch.einsum("aij,adj->adi", rot, inv) + self.anchor_pos[:, None, :]
-        weights = torch.ones(pts.shape[:2], device=pts.device) if boundary else gate
+        weights = torch.ones(pts.shape[:2], device=pts.device)
         anchor_ids = torch.arange(self.cfg.anchors, device=pts.device)[:, None].expand_as(weights)
+        if valid is not None:
+            pts = pts[valid]
+            weights = weights[valid]
+            anchor_ids = anchor_ids[valid]
+            if pts.numel() == 0:
+                raise RuntimeError("MASH sampler selected no rays inside any vision cone")
+            return pts.reshape(-1, 3), weights.reshape(-1), anchor_ids.reshape(-1)
         return pts.reshape(-1, 3), weights.reshape(-1), anchor_ids.reshape(-1)
 
     def sample(self) -> torch.Tensor:

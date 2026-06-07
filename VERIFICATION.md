@@ -2,44 +2,50 @@
 
 ## Initial Assessment
 
-The workspace already claimed `core_claim_plus`, and that claim is justified.
-The reproduced method implements the paper's core reconstruction algorithm at a
-reduced procedural scale, the saved scores show improvement over the sparse
-input baseline on two packaged experiments, and `python validate.py --compare`
-passes.
+The workspace started this verification pass at `core_claim_plus`. The package
+is substantially complete: briefing files exist, evaluation is artifact-based
+and method-agnostic, train/test scoring artifacts are present, and
+`python validate.py --compare` passes on the saved outputs. The saved scores
+show the reproduced method beating the sparse-input baseline on the two
+packaged procedural reconstruction experiments.
 
 ## Issues Found
 
-- Minor: `data/procedural_shapes.py` described the procedural data as a
-  method-specific benchmark, which leaked solution context into shared data
-  code.
-- Minor: `scoring/DIRECTION.md` named method-specific design details in a
-  method-safe file.
-- Minor: `precision_recall_gap` and `point_count_log_error` are anti-gaming
-  constraint metrics, but their coefficients were positive in
-  `scoring/reference.json`.
+- Critical: `method/mash.py` did not exactly follow the paper's per-iteration
+  ray filtering. Rays outside the current view cone were clamped to the mask
+  boundary with low soft weights, and the coverage term still saw those
+  clamped samples. This could materially change the optimization objective.
+- Minor: the two scaled procedural experiments in `scoring/reference.json`
+  were described as local substitutes, but did not include explicit `notes`
+  fields saying their values are not paper-published ShapeNet/Objaverse
+  numbers.
+- Not an issue: method-agnostic files (`briefing/problem.md`,
+  `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, `eval/`, and `data/`)
+  do not expose the paper's algorithmic design. The high-level constraint and
+  direction files are suitable for from-scratch agents.
 
 ## Fixes Applied
 
-- Reworded `data/procedural_shapes.py` so the procedural generator is described
-  as method-agnostic shared benchmark data.
-- Reworded `scoring/DIRECTION.md` to describe the allowed research scope
-  without naming paper-specific mechanisms.
-- Changed the two anti-gaming penalty coefficients from `0.25` to `-0.25` in
-  both scored procedural experiments.
-- Removed local Python `__pycache__` directories outside `shared/`.
-- Re-ran `python validate.py --compare`; all checks passed.
+- Replaced the soft/clamped outside-ray handling in `method/mash.py` with the
+  paper's non-differentiable mask filtering: only Fibonacci rays whose angle is
+  inside the current anisotropic view cone are sampled and used by the losses.
+- Added explicit `notes` fields to the two local procedural experiments in
+  `scoring/reference.json`.
+- Removed local Python `__pycache__` directories.
+- Ran lightweight checks: `python -m py_compile ...` passed, and
+  `python validate.py --compare` still passes against the currently saved
+  scores.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym in improve mode and
-from-scratch mode. Problem/evaluation/data files are method-agnostic, evaluation
-reads saved method artifacts rather than re-running the method, train/test
-artifacts are present and independently wired, and the reproduced scores include
-both benefit metrics and constraint metrics.
+The workspace is structurally ready for gym use, but because executable method
+semantics changed during final verification, the saved reproduction scores need
+to be refreshed by a compute job before a final `done` signal. The job submitted
+from this verification pass reruns `scripts/reproduce.sh`, which regenerates
+both packaged experiments and writes fresh `scoring/scores.json`.
 
 - Milestone: core_claim_plus
-- Ready for gym use: yes
-- Confidence: high
-- Key limitation: the gym uses deterministic procedural reconstruction data
-  rather than the full ShapeNet-V2 and Objaverse benchmark suite.
+- Ready for gym use: partial
+- Confidence: medium
+- Key limitation: corrected MASH ray filtering is pending a fresh reproduction
+  run on the deterministic procedural benchmarks.
