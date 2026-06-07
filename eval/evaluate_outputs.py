@@ -320,6 +320,7 @@ def evaluate(
     target_key: Optional[str],
     pred_key: Optional[str],
     experiment: str,
+    merge_existing: bool,
 ) -> Dict[str, Any]:
     run_results = [
         evaluate_run(
@@ -347,6 +348,11 @@ def evaluate(
 
     scoring_dir.mkdir(parents=True, exist_ok=True)
     output_path = scoring_dir / "scores.json"
+    if merge_existing and output_path.exists():
+        existing = json.loads(output_path.read_text())
+        existing.setdefault("experiments", {}).update(scores["experiments"])
+        existing.setdefault("per_case", {}).update(scores["per_case"])
+        scores = existing
     output_path.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
     return scores
 
@@ -362,6 +368,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--chunk-size", default=4096, type=int)
     parser.add_argument("--target-key", help="Array key inside target .npz files")
     parser.add_argument("--pred-key", help="Array key inside prediction .npz files")
+    parser.add_argument(
+        "--merge-existing",
+        action="store_true",
+        help="Merge this experiment into an existing scores.json instead of replacing it",
+    )
     return parser.parse_args()
 
 
@@ -377,6 +388,7 @@ def main() -> None:
         target_key=args.target_key,
         pred_key=args.pred_key,
         experiment=args.experiment,
+        merge_existing=args.merge_existing,
     )
 
 

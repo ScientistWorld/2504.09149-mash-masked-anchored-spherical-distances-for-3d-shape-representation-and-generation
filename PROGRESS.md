@@ -25,10 +25,12 @@
 - GPU test job `42b56523-8f3` reached `core_claim` on three procedural cases. Sparse input baseline scored `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`; MASH scored `chamfer_l1=0.057638`, `chamfer_l2=0.002877`, `fscore=0.675996`, `hausdorff_max=0.252437`.
 - Follow-up job `fa2b3cc4-6e6` used stricter final sample filtering and reproduced the same metrics, so the run did not improve the Hausdorff limitation.
 - Current milestone is `core_claim`: the audited and corrected MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged cases.
+- Prepared an additional sparse/noisy procedural setting in `scripts/reproduce_plus.sh`. The next submitted job will run the same MASH optimizer on this harder setting and write exploratory scores to `tmp/scoring_plus` before any `core_claim_plus` claim is made.
 
 ## Remaining
 
 - Higher milestones would require implementing paper secondary generation experiments, moving from procedural shapes toward a real ShapeNet-style subset, or improving the core method enough to resolve the Hausdorff outlier limitation.
+- To promote to `core_claim_plus`, the sparse/noisy setting must complete successfully, then be added to `scoring/reference.json`, `scoring/scores.json`, `scoring/TARGETS.md`, and `scoring/EXPERIMENTS.md` with rebalanced reference weights.
 - A real ShapeNet-V2 reconstruction subset would make the benchmark closer to the paper's Table 1 but was not packaged in this core-claim reproduction.
 
 ## Issues
@@ -44,4 +46,5 @@
 ## Deviations from Paper
 
 - Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current reproduction setting: deterministic procedural surfaces with up to 384 sparse/noisy input points, reduced anchor count, mask degree 3, and SH degree 2. This scales data and anchor count down while preserving the MASH computation and optimization procedure.
+- The implementation fixes SH degree at the paper's experimental value L=2, uses centroid-radial normals for initialization on centered procedural shapes rather than full local normal estimation, and uses a fixed-shape soft gate around the paper's per-iteration ray filtering so optimization remains tensorized.
 - Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.
