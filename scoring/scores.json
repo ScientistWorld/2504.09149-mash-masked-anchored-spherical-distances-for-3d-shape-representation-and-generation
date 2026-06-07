@@ -15,16 +15,16 @@
           "recall": 0.19392903645833334
         },
         "mash_core": {
-          "chamfer_l1": 0.0544657607855362,
-          "chamfer_l2": 0.002521246005403455,
-          "fscore": 0.7045044589194612,
+          "chamfer_l1": 0.05720579402361844,
+          "chamfer_l2": 0.0025640057570017138,
+          "fscore": 0.6530106557849542,
           "fscore_threshold": 0.03,
-          "hausdorff_max": 0.23640274017919774,
+          "hausdorff_max": 0.21076462051284905,
           "num_cases": 3,
-          "point_count_log_error": 2.0162678853498917,
-          "precision": 0.7131750125544757,
-          "precision_recall_gap": 0.0249086140886486,
-          "recall": 0.6966145833333334
+          "point_count_log_error": 0.8423982868915899,
+          "precision": 0.7045939380096687,
+          "precision_recall_gap": 0.12805938153050409,
+          "recall": 0.6201985677083334
         }
       }
     },
@@ -43,16 +43,16 @@
           "recall": 0.0615234375
         },
         "mash_sparse_noisy": {
-          "chamfer_l1": 0.08473103210546652,
-          "chamfer_l2": 0.006077426124402987,
-          "fscore": 0.4508214447032089,
+          "chamfer_l1": 0.08338439556208578,
+          "chamfer_l2": 0.005730533461885595,
+          "fscore": 0.43801945809533455,
           "fscore_threshold": 0.03,
-          "hausdorff_max": 0.2469115474644792,
+          "hausdorff_max": 0.2584714017297046,
           "num_cases": 3,
-          "point_count_log_error": 2.3168945373614345,
-          "precision": 0.46128579398285013,
-          "precision_recall_gap": 0.0617027689749591,
-          "recall": 0.444580078125
+          "point_count_log_error": 1.7939869246247275,
+          "precision": 0.4697282558142071,
+          "precision_recall_gap": 0.058676823522540424,
+          "recall": 0.4110514322916667
         }
       }
     }
@@ -96,37 +96,37 @@
       ],
       "mash_core": [
         {
-          "chamfer_l1": 0.06902079507300013,
-          "chamfer_l2": 0.004047863684218517,
-          "fscore": 0.5789482215790065,
-          "hausdorff_max": 0.24113126622261558,
+          "chamfer_l1": 0.06059860225965489,
+          "chamfer_l2": 0.0027503104170841894,
+          "fscore": 0.5999913567696539,
+          "hausdorff_max": 0.263595667624001,
           "id": "sphere",
-          "point_count_log_error": 1.9457706303944662,
-          "precision": 0.5800195339751639,
-          "precision_recall_gap": 0.0021386746001639256,
-          "recall": 0.577880859375
+          "point_count_log_error": 0.9547035767223878,
+          "precision": 0.569025467531247,
+          "precision_recall_gap": 0.06549601684375295,
+          "recall": 0.634521484375
         },
         {
-          "chamfer_l1": 0.05152830729730499,
-          "chamfer_l2": 0.002178920918708852,
-          "fscore": 0.7268392275238831,
-          "hausdorff_max": 0.2373446750110563,
+          "chamfer_l1": 0.06562896838974222,
+          "chamfer_l2": 0.003446537877907237,
+          "fscore": 0.5775014657025601,
+          "hausdorff_max": 0.22223199776350447,
           "id": "torus",
-          "point_count_log_error": 2.1140823626718355,
-          "precision": 0.7206320195737406,
-          "precision_recall_gap": 0.012522277301259432,
-          "recall": 0.733154296875
+          "point_count_log_error": 0.6654226325450905,
+          "precision": 0.723644578313253,
+          "precision_recall_gap": 0.24317582831325302,
+          "recall": 0.48046875
         },
         {
-          "chamfer_l1": 0.04284817998630351,
-          "chamfer_l2": 0.0013369534132829956,
-          "fscore": 0.807725927655494,
-          "hausdorff_max": 0.23073227930392134,
+          "chamfer_l1": 0.04538981142145819,
+          "chamfer_l2": 0.001495168976013715,
+          "fscore": 0.7815391448826488,
+          "hausdorff_max": 0.14646619615104173,
           "id": "double_sphere",
-          "point_count_log_error": 1.9889506629833724,
-          "precision": 0.8388734841145224,
-          "precision_recall_gap": 0.06006489036452245,
-          "recall": 0.77880859375
+          "point_count_log_error": 0.9070686514072915,
+          "precision": 0.8211117681845063,
+          "precision_recall_gap": 0.07550629943450626,
+          "recall": 0.74560546875
         }
       ]
     },
@@ -168,37 +168,37 @@
       ],
       "mash_sparse_noisy": [
         {
-          "chamfer_l1": 0.10099061788518215,
-          "chamfer_l2": 0.008574741230933564,
-          "fscore": 0.36940810746417674,
-          "hausdorff_max": 0.27607127891543326,
+          "chamfer_l1": 0.09075356285819156,
+          "chamfer_l2": 0.006759676304475713,
+          "fscore": 0.3902445407113839,
+          "hausdorff_max": 0.29023668403939346,
           "id": "sphere",
-          "point_count_log_error": 2.298205398932871,
-          "precision": 0.3992055123709571,
-          "precision_recall_gap": 0.05545551237095708,
-          "recall": 0.34375
+          "point_count_log_error": 2.0063706292499885,
+          "precision": 0.4059227157818707,
+          "precision_recall_gap": 0.030190293906870724,
+          "recall": 0.375732421875
         },
         {
-          "chamfer_l1": 0.0865440416905714,
-          "chamfer_l2": 0.006334992898452542,
-          "fscore": 0.44934944169922275,
-          "hausdorff_max": 0.27878202951237874,
+          "chamfer_l1": 0.09403710169823504,
+          "chamfer_l2": 0.007285493001197636,
+          "fscore": 0.3471984580257872,
+          "hausdorff_max": 0.2794658278472851,
           "id": "torus",
-          "point_count_log_error": 2.390298128060938,
-          "precision": 0.48256737112825676,
-          "precision_recall_gap": 0.06215721487825676,
-          "recall": 0.42041015625
+          "point_count_log_error": 1.8673979613166483,
+          "precision": 0.39287735315199757,
+          "precision_recall_gap": 0.08184219690199757,
+          "recall": 0.31103515625
         },
         {
-          "chamfer_l1": 0.06665843674064603,
-          "chamfer_l2": 0.003322544243822855,
-          "fscore": 0.5337067849462273,
-          "hausdorff_max": 0.18588133396562556,
+          "chamfer_l1": 0.06536252212983076,
+          "chamfer_l2": 0.003146431079983435,
+          "fscore": 0.5766153755488326,
+          "hausdorff_max": 0.20571169330243533,
           "id": "double_sphere",
-          "point_count_log_error": 2.262180085090494,
-          "precision": 0.5020844984493366,
-          "precision_recall_gap": 0.06749557967566344,
-          "recall": 0.569580078125
+          "point_count_log_error": 1.5081921833075465,
+          "precision": 0.610384698508753,
+          "precision_recall_gap": 0.06399797975875299,
+          "recall": 0.54638671875
         }
       ]
     }
