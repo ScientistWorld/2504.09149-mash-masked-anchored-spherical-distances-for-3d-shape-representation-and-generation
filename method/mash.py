@@ -107,6 +107,7 @@ class MashConfig:
     sh_degree: int = 2
     dirs: int = 192
     sample_dirs: int = 768
+    sample_min_weight: float = 0.03
     boundary_dirs: int = 48
     steps: int = 220
     d_init: float = 0.22
@@ -182,7 +183,7 @@ class MashModel(torch.nn.Module):
 
     def sample(self) -> torch.Tensor:
         pts, weights = self._sample_local(boundary=False, dirs=self.cfg.sample_dirs)
-        return pts[weights > 0.03]
+        return pts[weights > self.cfg.sample_min_weight]
 
     def losses(self, target: torch.Tensor, step_frac: float) -> dict[str, torch.Tensor]:
         pts, weights = self._sample_local(boundary=False)
@@ -252,6 +253,7 @@ def main() -> None:
     parser.add_argument("--anchors", type=int, default=48)
     parser.add_argument("--dirs", type=int, default=192)
     parser.add_argument("--sample-dirs", type=int, default=768)
+    parser.add_argument("--sample-min-weight", type=float, default=0.03)
     parser.add_argument("--steps", type=int, default=220)
     parser.add_argument("--lr", type=float, default=0.035)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -260,6 +262,7 @@ def main() -> None:
         anchors=args.anchors,
         dirs=args.dirs,
         sample_dirs=args.sample_dirs,
+        sample_min_weight=args.sample_min_weight,
         steps=args.steps,
         lr=args.lr,
     )

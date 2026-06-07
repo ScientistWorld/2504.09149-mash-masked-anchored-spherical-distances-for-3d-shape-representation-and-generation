@@ -15,12 +15,13 @@
 - Sparse input baseline: `chamfer_l1=0.131988`, `chamfer_l2=0.017621`, `fscore=0.252912`, `hausdorff_max=0.357855`.
 - MASH core run: `chamfer_l1=0.146171`, `chamfer_l2=0.017420`, `fscore=0.156574`, `hausdorff_max=0.338484`.
 - This reaches `method_runs` because the actual MASH optimization executes end-to-end. It is not `core_claim` yet because the MASH output does not clearly beat the baseline on the primary reconstruction metrics.
+- GPU test job `42b56523-8f3` reached `core_claim` on three procedural cases. Sparse input baseline scored `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`; MASH scored `chamfer_l1=0.057638`, `chamfer_l2=0.002877`, `fscore=0.675996`, `hausdorff_max=0.252437`.
 
 ## Remaining
 
-- Run the stronger GPU job with denser MASH export, more anchors, more optimization steps, and all three procedural cases.
-- Confirm MASH improves over the sparse-input baseline on Chamfer and at least one coverage-sensitive constraint before claiming `core_claim`.
-- If the stronger run is still weak, inspect per-case histories and tune the same MASH optimization procedure rather than changing the algorithm.
+- Test whether stricter final sample filtering reduces the Hausdorff regression without losing the Chamfer and F-score gains.
+- If the follow-up run improves the constraint, update `scores.json`, `reference.json`, and milestone notes to `core_claim_plus`.
+- Higher milestones would require implementing paper secondary generation experiments or moving from procedural shapes toward a real ShapeNet-style subset.
 
 ## Issues
 
@@ -28,6 +29,7 @@
 - Local smoke execution could not run because the login environment does not have `numpy` or `torch`; these are installed by `environment/setup.sh` for compute jobs.
 - The compact CPU smoke run exported only 652 and 742 MASH samples for targets with 1024 points, which hurt dense-target F-score and `chamfer_l1`. `method/mash.py` now supports a separate dense final sampling budget via `--sample-dirs`.
 - `scoring/reference.json` now includes the scaled `procedural_reconstruction` gym entry so `scores.json` validates. The original paper-reported ShapeNet and Objaverse tables remain in the same file; the procedural entry is explicitly labeled as a local reproduction reference rather than a paper number.
+- The core-claim run has a Hausdorff regression caused by a small number of distant final samples, especially on the sphere case. The next run raises the final sample confidence threshold while leaving the fitted MASH representation and training losses unchanged.
 
 ## Deviations from Paper
 

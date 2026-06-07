@@ -1,7 +1,7 @@
 {
   "experiments": {
     "procedural_reconstruction": {
-      "description": "Scaled local reconstruction benchmark used for this reusable gym when ShapeNet-V2 is not packaged. Values are from the first verified CPU smoke run, not from the paper.",
+      "description": "Scaled local reconstruction benchmark used for this reusable gym when ShapeNet-V2 is not packaged. Values are from the first core-claim procedural run, not from the paper.",
       "weight": 0.1,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -41,24 +41,24 @@
       "results": {
         "input_baseline": {
           "type": "baseline",
-          "chamfer_l1": 0.131988248714741,
-          "chamfer_l2": 0.01762144951051558,
-          "fscore": 0.2529123097495252,
-          "hausdorff_max": 0.35785536466448276,
-          "precision": 0.78125,
-          "recall": 0.15087890625,
-          "num_cases": 2,
+          "chamfer_l1": 0.0854197023906088,
+          "chamfer_l2": 0.006388389583845398,
+          "fscore": 0.3142589548664538,
+          "hausdorff_max": 0.20351328005254873,
+          "precision": 0.8767361111111112,
+          "recall": 0.19392903645833334,
+          "num_cases": 3,
           "fscore_threshold": 0.03
         },
         "mash_core": {
           "type": "proposed",
-          "chamfer_l1": 0.14617122139542854,
-          "chamfer_l2": 0.017420226131237247,
-          "fscore": 0.15657437933322976,
-          "hausdorff_max": 0.3384835103721018,
-          "precision": 0.2653932333438063,
-          "recall": 0.111328125,
-          "num_cases": 2,
+          "chamfer_l1": 0.05763794632701138,
+          "chamfer_l2": 0.002877353210463802,
+          "fscore": 0.6759958348454059,
+          "hausdorff_max": 0.25243728165354784,
+          "precision": 0.6986271010959566,
+          "recall": 0.6555989583333334,
+          "num_cases": 3,
           "fscore_threshold": 0.03
         }
       }

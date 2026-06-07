@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -18,5 +18,10 @@
 - CPU smoke job `052a81b3-b44` completed successfully and produced baseline, MASH outputs, and `scoring/scores.json`.
 - The run confirms the paper's MASH-style algorithm executes end-to-end, but it does not yet support `core_claim`: the compact setting improves `chamfer_l2` and Hausdorff slightly while underperforming the sparse input baseline on `chamfer_l1` and F-score.
 - Updated the method export to sample denser learned MASH surfaces and prepared a stronger GPU run over all three procedural reconstruction cases.
+
+### [2026-06-07 12:55] - core_claim
+- GPU test job `42b56523-8f3` completed successfully on sphere, torus, and double-sphere procedural reconstruction cases.
+- MASH improved over the sparse-input baseline on the primary reconstruction metrics: `chamfer_l1` dropped from `0.085420` to `0.057638`, `chamfer_l2` dropped from `0.006388` to `0.002877`, and F-score increased from `0.314259` to `0.675996`.
+- Hausdorff remained worse (`0.252437` versus `0.203513`), so a follow-up run will test stricter final sample filtering to reduce low-confidence patch outliers.
 
 ## Stop Justification
