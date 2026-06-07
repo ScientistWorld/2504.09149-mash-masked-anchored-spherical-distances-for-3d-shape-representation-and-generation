@@ -9,7 +9,9 @@
           "fscore_threshold": 0.03,
           "hausdorff_max": 0.20351328005254873,
           "num_cases": 3,
+          "point_count_log_error": 2.367123614131617,
           "precision": 0.8767361111111112,
+          "precision_recall_gap": 0.6828070746527778,
           "recall": 0.19392903645833334
         },
         "mash_core": {
@@ -19,7 +21,9 @@
           "fscore_threshold": 0.03,
           "hausdorff_max": 0.23640274017919774,
           "num_cases": 3,
+          "point_count_log_error": 2.0162678853498917,
           "precision": 0.7131750125544757,
+          "precision_recall_gap": 0.0249086140886486,
           "recall": 0.6966145833333334
         }
       }
@@ -33,7 +37,9 @@
           "fscore_threshold": 0.03,
           "hausdorff_max": 0.2951506986521873,
           "num_cases": 3,
+          "point_count_log_error": 2.772588722239781,
           "precision": 0.4817708333333333,
+          "precision_recall_gap": 0.4202473958333333,
           "recall": 0.0615234375
         },
         "mash_sparse_noisy": {
@@ -43,7 +49,9 @@
           "fscore_threshold": 0.03,
           "hausdorff_max": 0.2469115474644792,
           "num_cases": 3,
+          "point_count_log_error": 2.3168945373614345,
           "precision": 0.46128579398285013,
+          "precision_recall_gap": 0.0617027689749591,
           "recall": 0.444580078125
         }
       }
@@ -58,7 +66,9 @@
           "fscore": 0.22738849987383294,
           "hausdorff_max": 0.23976394971990295,
           "id": "sphere",
+          "point_count_log_error": 2.367123614131617,
           "precision": 0.8359375,
+          "precision_recall_gap": 0.704345703125,
           "recall": 0.131591796875
         },
         {
@@ -67,7 +77,9 @@
           "fscore": 0.28844306328915376,
           "hausdorff_max": 0.21442055332770954,
           "id": "torus",
+          "point_count_log_error": 2.367123614131617,
           "precision": 0.8645833333333334,
+          "precision_recall_gap": 0.6914876302083334,
           "recall": 0.173095703125
         },
         {
@@ -76,7 +88,9 @@
           "fscore": 0.42694530143637466,
           "hausdorff_max": 0.1563553371100337,
           "id": "double_sphere",
+          "point_count_log_error": 2.367123614131617,
           "precision": 0.9296875,
+          "precision_recall_gap": 0.652587890625,
           "recall": 0.277099609375
         }
       ],
@@ -87,7 +101,9 @@
           "fscore": 0.5789482215790065,
           "hausdorff_max": 0.24113126622261558,
           "id": "sphere",
+          "point_count_log_error": 1.9457706303944662,
           "precision": 0.5800195339751639,
+          "precision_recall_gap": 0.0021386746001639256,
           "recall": 0.577880859375
         },
         {
@@ -96,7 +112,9 @@
           "fscore": 0.7268392275238831,
           "hausdorff_max": 0.2373446750110563,
           "id": "torus",
+          "point_count_log_error": 2.1140823626718355,
           "precision": 0.7206320195737406,
+          "precision_recall_gap": 0.012522277301259432,
           "recall": 0.733154296875
         },
         {
@@ -105,7 +123,9 @@
           "fscore": 0.807725927655494,
           "hausdorff_max": 0.23073227930392134,
           "id": "double_sphere",
+          "point_count_log_error": 1.9889506629833724,
           "precision": 0.8388734841145224,
+          "precision_recall_gap": 0.06006489036452245,
           "recall": 0.77880859375
         }
       ]
@@ -118,7 +138,9 @@
           "fscore": 0.07336128048780488,
           "hausdorff_max": 0.32679105221413135,
           "id": "sphere",
+          "point_count_log_error": 2.772588722239781,
           "precision": 0.41015625,
+          "precision_recall_gap": 0.369873046875,
           "recall": 0.040283203125
         },
         {
@@ -127,7 +149,9 @@
           "fscore": 0.1029347349978099,
           "hausdorff_max": 0.33007890133505163,
           "id": "torus",
+          "point_count_log_error": 2.772588722239781,
           "precision": 0.5,
+          "precision_recall_gap": 0.442626953125,
           "recall": 0.057373046875
         },
         {
@@ -136,7 +160,9 @@
           "fscore": 0.14954130690737832,
           "hausdorff_max": 0.2285821424073789,
           "id": "double_sphere",
+          "point_count_log_error": 2.772588722239781,
           "precision": 0.53515625,
+          "precision_recall_gap": 0.4482421875,
           "recall": 0.0869140625
         }
       ],
@@ -147,7 +173,9 @@
           "fscore": 0.36940810746417674,
           "hausdorff_max": 0.27607127891543326,
           "id": "sphere",
+          "point_count_log_error": 2.298205398932871,
           "precision": 0.3992055123709571,
+          "precision_recall_gap": 0.05545551237095708,
           "recall": 0.34375
         },
         {
@@ -156,7 +184,9 @@
           "fscore": 0.44934944169922275,
           "hausdorff_max": 0.27878202951237874,
           "id": "torus",
+          "point_count_log_error": 2.390298128060938,
           "precision": 0.48256737112825676,
+          "precision_recall_gap": 0.06215721487825676,
           "recall": 0.42041015625
         },
         {
@@ -165,7 +195,9 @@
           "fscore": 0.5337067849462273,
           "hausdorff_max": 0.18588133396562556,
           "id": "double_sphere",
+          "point_count_log_error": 2.262180085090494,
           "precision": 0.5020844984493366,
+          "precision_recall_gap": 0.06749557967566344,
           "recall": 0.569580078125
         }
       ]
