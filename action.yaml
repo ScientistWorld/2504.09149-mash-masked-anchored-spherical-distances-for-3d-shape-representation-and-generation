@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh over all discovered output artifacts; produce split score files for audit."
+notes: "Complementary procedural shape split; 40 train metric values, 40 test metric values; proposed methods remain better than baselines on train/test with no order-of-magnitude collapse (mash_core chamfer_l1 0.0603 train vs 0.0428 test, mash_sparse_noisy 0.1010 train vs 0.0766 test); caveat: only three cases per experiment."
