@@ -27,4 +27,5 @@ representation fitted from the provided point observations.
 - Training or fitting with the clean target point clouds
 - Using image, text, category, or mesh supervision not present in the benchmark
 - Reporting larger-data or richer-input runs as improvements on the fixed
-  `procedural_reconstruction` experiment
+  `procedural_reconstruction` or `procedural_sparse_noisy_reconstruction`
+  experiments

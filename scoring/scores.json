@@ -23,6 +23,30 @@
           "recall": 0.6966145833333334
         }
       }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "results": {
+        "input_baseline_sparse_noisy": {
+          "chamfer_l1": 0.12317887783130804,
+          "chamfer_l2": 0.011921933943539409,
+          "fscore": 0.10861244079766437,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.2951506986521873,
+          "num_cases": 3,
+          "precision": 0.4817708333333333,
+          "recall": 0.0615234375
+        },
+        "mash_sparse_noisy": {
+          "chamfer_l1": 0.08473103210546652,
+          "chamfer_l2": 0.006077426124402987,
+          "fscore": 0.4508214447032089,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.2469115474644792,
+          "num_cases": 3,
+          "precision": 0.46128579398285013,
+          "recall": 0.444580078125
+        }
+      }
     }
   },
   "per_case": {
@@ -83,6 +107,66 @@
           "id": "double_sphere",
           "precision": 0.8388734841145224,
           "recall": 0.77880859375
+        }
+      ]
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "input_baseline_sparse_noisy": [
+        {
+          "chamfer_l1": 0.14630958444157738,
+          "chamfer_l2": 0.016951393976399838,
+          "fscore": 0.07336128048780488,
+          "hausdorff_max": 0.32679105221413135,
+          "id": "sphere",
+          "precision": 0.41015625,
+          "recall": 0.040283203125
+        },
+        {
+          "chamfer_l1": 0.12315940332181632,
+          "chamfer_l2": 0.011782049252795286,
+          "fscore": 0.1029347349978099,
+          "hausdorff_max": 0.33007890133505163,
+          "id": "torus",
+          "precision": 0.5,
+          "recall": 0.057373046875
+        },
+        {
+          "chamfer_l1": 0.10006764573053047,
+          "chamfer_l2": 0.007032358601423104,
+          "fscore": 0.14954130690737832,
+          "hausdorff_max": 0.2285821424073789,
+          "id": "double_sphere",
+          "precision": 0.53515625,
+          "recall": 0.0869140625
+        }
+      ],
+      "mash_sparse_noisy": [
+        {
+          "chamfer_l1": 0.10099061788518215,
+          "chamfer_l2": 0.008574741230933564,
+          "fscore": 0.36940810746417674,
+          "hausdorff_max": 0.27607127891543326,
+          "id": "sphere",
+          "precision": 0.3992055123709571,
+          "recall": 0.34375
+        },
+        {
+          "chamfer_l1": 0.0865440416905714,
+          "chamfer_l2": 0.006334992898452542,
+          "fscore": 0.44934944169922275,
+          "hausdorff_max": 0.27878202951237874,
+          "id": "torus",
+          "precision": 0.48256737112825676,
+          "recall": 0.42041015625
+        },
+        {
+          "chamfer_l1": 0.06665843674064603,
+          "chamfer_l2": 0.003322544243822855,
+          "fscore": 0.5337067849462273,
+          "hausdorff_max": 0.18588133396562556,
+          "id": "double_sphere",
+          "precision": 0.5020844984493366,
+          "recall": 0.569580078125
         }
       ]
     }

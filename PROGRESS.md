@@ -25,14 +25,15 @@
 - This reaches `method_runs` because the actual MASH optimization executes end-to-end. It is not `core_claim` yet because the MASH output does not clearly beat the baseline on the primary reconstruction metrics.
 - GPU test job `42b56523-8f3` reached `core_claim` on three procedural cases. Sparse input baseline scored `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`; MASH scored `chamfer_l1=0.057638`, `chamfer_l2=0.002877`, `fscore=0.675996`, `hausdorff_max=0.252437`.
 - Follow-up job `fa2b3cc4-6e6` used stricter final sample filtering and reproduced the same metrics, so the run did not improve the Hausdorff limitation.
-- Current milestone is `core_claim`: the audited and corrected MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged cases.
-- Prepared an additional sparse/noisy procedural setting in `scripts/reproduce_plus.sh`. The next submitted job will run the same MASH optimizer on this harder setting and write exploratory scores to `tmp/scoring_plus` before any `core_claim_plus` claim is made.
-- The sparse/noisy setting has not produced artifacts in this workspace yet; it should be submitted again through `scripts/run.sh`.
+- The audited and corrected MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged core cases.
+- Sparse/noisy GPU job `cf488297-de8` completed successfully and promotes the reproduction to `core_claim_plus`.
+- Sparse/noisy input baseline: `chamfer_l1=0.123179`, `chamfer_l2=0.011922`, `fscore=0.108612`, `hausdorff_max=0.295151`.
+- Sparse/noisy MASH run: `chamfer_l1=0.084731`, `chamfer_l2=0.006077`, `fscore=0.450821`, `hausdorff_max=0.246912`.
+- `scripts/reproduce.sh` now regenerates both the core procedural benchmark and the sparse/noisy benchmark, writing both experiments to `scoring/scores.json`.
 
 ## Remaining
 
 - Higher milestones would require implementing paper secondary generation experiments, moving from procedural shapes toward a real ShapeNet-style subset, or improving the core method enough to resolve the Hausdorff outlier limitation.
-- To promote to `core_claim_plus`, the sparse/noisy setting must complete successfully, then be added to `scoring/reference.json`, `scoring/scores.json`, `scoring/TARGETS.md`, and `scoring/EXPERIMENTS.md` with rebalanced reference weights.
 - A real ShapeNet-V2 reconstruction subset would make the benchmark closer to the paper's Table 1 but was not packaged in this core-claim reproduction.
 
 ## Issues
@@ -45,9 +46,11 @@
 - The core-claim run has a Hausdorff regression caused by a small number of distant final samples, especially on the sphere case. The next run raises the final sample confidence threshold while leaving the fitted MASH representation and training losses unchanged.
 - The stricter final sample threshold did not change sample counts or metrics in job `fa2b3cc4-6e6`; a future fix likely needs a stronger geometric regularizer or output pruning based on the fitted representation, not just the current soft-gate threshold.
 - The corrected MASH run still has worse `hausdorff_max` than the sparse-input baseline because a few final sampled patch points are distant outliers. This remains documented as a constraint metric and prevents claiming a higher milestone.
+- The sparse/noisy setting improves `hausdorff_max` as well as average Chamfer and F-score, but it remains a procedural scaled substitute rather than the paper's full ShapeNet-V2 benchmark.
 
 ## Deviations from Paper
 
 - Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current reproduction setting: deterministic procedural surfaces with up to 384 sparse/noisy input points, reduced anchor count, mask degree 3, and SH degree 2. This scales data and anchor count down while preserving the MASH computation and optimization procedure.
+- The `procedural_sparse_noisy_reconstruction` entry further reduces observations to 256 input points and raises noise to 0.03 to test the same reconstruction pipeline on a harder local setting.
 - The implementation fixes SH degree at the paper's experimental value L=2, uses centroid-radial normals for initialization on centered procedural shapes rather than full local normal estimation, and uses a fixed-shape soft gate around the paper's per-iteration ray filtering so optimization remains tensorized.
 - Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.
