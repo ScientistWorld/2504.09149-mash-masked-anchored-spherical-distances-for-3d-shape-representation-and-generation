@@ -7,35 +7,53 @@
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Symmetric mean nearest-neighbor surface distance; lower values indicate better average reconstruction accuracy."
         },
         "chamfer_l2": {
           "higher_is_better": false,
-          "coefficient": 0.8
+          "coefficient": 0.8,
+          "description": "Symmetric mean squared nearest-neighbor surface distance; lower values emphasize larger geometric errors."
         },
         "fscore": {
           "higher_is_better": true,
-          "coefficient": 0.6
+          "coefficient": 0.6,
+          "description": "Harmonic mean of precision and recall at the fixed reconstruction distance threshold."
         },
         "hausdorff_max": {
           "higher_is_better": false,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Worst symmetric nearest-neighbor distance; lower values catch localized holes and missed components."
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "Fraction of predicted points within the fixed threshold of the target surface."
         },
         "recall": {
           "higher_is_better": true,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Fraction of target points within the fixed threshold of the predicted surface."
         },
         "num_cases": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.0,
+          "description": "Number of cases included in the aggregate; reported for split auditing only."
         },
         "fscore_threshold": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.0,
+          "description": "Distance threshold used for F-score, precision, and recall; reported for split auditing only."
+        },
+        "precision_recall_gap": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
+        },
+        "point_count_log_error": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
         }
       },
       "results": {
@@ -48,7 +66,9 @@
           "precision": 0.8767361111111112,
           "recall": 0.19392903645833334,
           "num_cases": 3,
-          "fscore_threshold": 0.03
+          "fscore_threshold": 0.03,
+          "precision_recall_gap": 0.6828070746527778,
+          "point_count_log_error": 2.367123614131617
         },
         "mash_core": {
           "type": "proposed",
@@ -59,7 +79,9 @@
           "precision": 0.7131750125544757,
           "recall": 0.6966145833333334,
           "num_cases": 3,
-          "fscore_threshold": 0.03
+          "fscore_threshold": 0.03,
+          "precision_recall_gap": 0.0249086140886486,
+          "point_count_log_error": 2.0162678853498917
         }
       }
     },
@@ -70,35 +92,53 @@
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Symmetric mean nearest-neighbor surface distance; lower values indicate better average reconstruction accuracy."
         },
         "chamfer_l2": {
           "higher_is_better": false,
-          "coefficient": 0.8
+          "coefficient": 0.8,
+          "description": "Symmetric mean squared nearest-neighbor surface distance; lower values emphasize larger geometric errors."
         },
         "fscore": {
           "higher_is_better": true,
-          "coefficient": 0.6
+          "coefficient": 0.6,
+          "description": "Harmonic mean of precision and recall at the fixed reconstruction distance threshold."
         },
         "hausdorff_max": {
           "higher_is_better": false,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Worst symmetric nearest-neighbor distance; lower values catch localized holes and missed components."
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "Fraction of predicted points within the fixed threshold of the target surface."
         },
         "recall": {
           "higher_is_better": true,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Fraction of target points within the fixed threshold of the predicted surface."
         },
         "num_cases": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.0,
+          "description": "Number of cases included in the aggregate; reported for split auditing only."
         },
         "fscore_threshold": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.0,
+          "description": "Distance threshold used for F-score, precision, and recall; reported for split auditing only."
+        },
+        "precision_recall_gap": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
+        },
+        "point_count_log_error": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
         }
       },
       "results": {
@@ -111,7 +151,9 @@
           "hausdorff_max": 0.2951506986521873,
           "num_cases": 3,
           "precision": 0.4817708333333333,
-          "recall": 0.0615234375
+          "recall": 0.0615234375,
+          "precision_recall_gap": 0.4202473958333333,
+          "point_count_log_error": 2.772588722239781
         },
         "mash_sparse_noisy": {
           "type": "proposed",
@@ -122,7 +164,9 @@
           "hausdorff_max": 0.2469115474644792,
           "num_cases": 3,
           "precision": 0.46128579398285013,
-          "recall": 0.444580078125
+          "recall": 0.444580078125,
+          "precision_recall_gap": 0.0617027689749591,
+          "point_count_log_error": 2.3168945373614345
         }
       }
     },
@@ -133,27 +177,33 @@
       "metrics": {
         "L1_CD_x1000": {
           "higher_is_better": false,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Paper-reported L1 Chamfer distance multiplied by 1000; lower values indicate better surface reconstruction."
         },
         "L2_CD": {
           "higher_is_better": false,
-          "coefficient": 0.8
+          "coefficient": 0.8,
+          "description": "Paper-reported squared Chamfer distance; lower values emphasize larger reconstruction errors."
         },
         "FScore": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Paper-reported surface F-score; higher values indicate better precision-recall coverage at the evaluation threshold."
         },
         "DH": {
           "higher_is_better": false,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Paper-reported Hausdorff-style distance; lower values indicate fewer worst-case surface misses."
         },
         "Scos": {
           "higher_is_better": true,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Paper-reported normal consistency score; higher values indicate better local surface orientation agreement."
         },
         "NIC": {
           "higher_is_better": false,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Paper-reported normal inconsistency count; lower values indicate fewer orientation defects."
         }
       },
       "results": {
@@ -229,19 +279,23 @@
       "metrics": {
         "R_KID": {
           "higher_is_better": false,
-          "coefficient": 0.6
+          "coefficient": 0.6,
+          "description": "Kernel inception distance on rendered views; lower values indicate better visual distribution match."
         },
         "R_FID": {
           "higher_is_better": false,
-          "coefficient": 0.8
+          "coefficient": 0.8,
+          "description": "Frechet inception distance on rendered views; lower values indicate better visual distribution match."
         },
         "P_KID": {
           "higher_is_better": false,
-          "coefficient": 0.8
+          "coefficient": 0.8,
+          "description": "Kernel distance on point-feature distributions; lower values indicate better geometric distribution match."
         },
         "P_FID": {
           "higher_is_better": false,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Frechet distance on point-feature distributions; lower values indicate better geometric distribution match."
         }
       },
       "results": {
@@ -275,27 +329,33 @@
       "metrics": {
         "L1_CD": {
           "higher_is_better": false,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "L1 Chamfer distance for image-conditioned reconstruction; lower values indicate better geometry match."
         },
         "R_KID": {
           "higher_is_better": false,
-          "coefficient": 0.4
+          "coefficient": 0.4,
+          "description": "Kernel inception distance on rendered views; lower values indicate better visual distribution match."
         },
         "R_FID": {
           "higher_is_better": false,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Frechet inception distance on rendered views; lower values indicate better visual distribution match."
         },
         "P_KID": {
           "higher_is_better": false,
-          "coefficient": 0.6
+          "coefficient": 0.6,
+          "description": "Kernel distance on point-feature distributions; lower values indicate better geometric distribution match."
         },
         "P_FID": {
           "higher_is_better": false,
-          "coefficient": 0.7
+          "coefficient": 0.7,
+          "description": "Frechet distance on point-feature distributions; lower values indicate better geometric distribution match."
         },
         "ULIP_I": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Image-shape alignment score from ULIP; higher values indicate better conditioning fidelity."
         }
       },
       "results": {

@@ -7,7 +7,7 @@ only on two Nx3 point arrays: the reconstruction target and a prediction.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isfinite, sqrt
+from math import isfinite, log, sqrt
 from typing import Dict, Iterable, List, Sequence, Tuple
 
 try:
@@ -123,6 +123,8 @@ def point_cloud_metrics(
     distances. ``chamfer_l2`` is the sum of the two mean squared distances.
     ``fscore`` is the harmonic mean of precision and recall at the supplied
     distance threshold. ``hausdorff_max`` is a symmetric max nearest distance.
+    ``precision_recall_gap`` penalizes one-sided reconstructions, and
+    ``point_count_log_error`` penalizes changing output density as a shortcut.
     """
 
     if fscore_threshold <= 0:
@@ -152,6 +154,8 @@ def point_cloud_metrics(
         "fscore": fscore,
         "precision": precision,
         "recall": recall,
+        "precision_recall_gap": abs(precision - recall),
+        "point_count_log_error": abs(log(len(pred_to_target) / len(target_to_pred))),
         "hausdorff_max": max(max(pred_to_target), max(target_to_pred)),
     }
 

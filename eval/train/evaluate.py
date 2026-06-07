@@ -147,6 +147,7 @@ def evaluate(
         "split": SPLIT_DESCRIPTION,
         "experiments": {},
         "per_case": {},
+        "run_paths": {},
     }
     for experiment, runs in sorted(grouped_runs.items()):
         if experiment not in EXPERIMENTS:
@@ -168,6 +169,9 @@ def evaluate(
         }
         scores["per_case"][experiment] = {
             row["name"]: row["per_case"] for row in run_results
+        }
+        scores["run_paths"][experiment] = {
+            _run_name(run): str(_resolve_run_path(run, outputs_root)) for run in runs
         }
 
     scoring_dir.mkdir(parents=True, exist_ok=True)

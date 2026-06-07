@@ -67,11 +67,15 @@ def _enumerate_runs(outputs_root: Path) -> Dict[str, List[str]]:
 def _runs_from_train_scores(train_scores: Path) -> Dict[str, List[str]]:
     payload = json.loads(train_scores.read_text())
     grouped: Dict[str, List[str]] = {}
+    run_paths = payload.get("run_paths", {})
     for experiment, body in payload.get("experiments", {}).items():
         if experiment not in EXPERIMENTS:
             continue
         results = body.get("results", {})
-        grouped[experiment] = sorted(results)
+        experiment_paths = run_paths.get(experiment, {})
+        grouped[experiment] = [
+            str(experiment_paths.get(name, name)) for name in sorted(results)
+        ]
     return {experiment: runs for experiment, runs in grouped.items() if runs}
 
 
