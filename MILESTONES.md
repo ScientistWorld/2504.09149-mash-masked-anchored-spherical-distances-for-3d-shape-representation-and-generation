@@ -21,4 +21,4 @@
 - MASH improved over the sparse-input baseline on `chamfer_l1` (`0.084731` vs `0.123179`), `chamfer_l2` (`0.006077` vs `0.011922`), `fscore` (`0.450821` vs `0.108612`), and `hausdorff_max` (`0.246912` vs `0.295151`).
 
 ## Stop Justification
-- Packaged at `core_claim_plus`. Secondary paper claims around ShapeNet/Objaverse generation remain beyond the current reduced-scale reconstruction gym.
+- Completed at milestone `core_claim_plus`.

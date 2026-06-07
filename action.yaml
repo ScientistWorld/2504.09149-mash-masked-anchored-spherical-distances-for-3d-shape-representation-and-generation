@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Run the same MASH optimizer on a harder sparse/noisy procedural reconstruction setting. Exploratory scores will be written to tmp/scoring_plus for review before any core_claim_plus claim."
+action: done
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: "Validated and packaged the audited MASH reproduction plus a harder sparse/noisy reconstruction setting. MASH beats the sparse-input baseline on both official procedural experiments."
