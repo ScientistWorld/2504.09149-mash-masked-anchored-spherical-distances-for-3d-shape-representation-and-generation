@@ -4,14 +4,17 @@
 
 - Paper analysis and method-agnostic problem/evaluation briefings are drafted.
 - `method/mash.py` implements the core MASH fitting computation: anchor initialization, masked spherical harmonic patch distances, differentiable patch sampling, anchored inverse transformation, Chamfer fitting/coverage losses, and a boundary continuity term.
+- Continuation audit found the implementation is not a surrogate: the paper's core MASH computational steps are present and identifiable.
 - `data/procedural_shapes.py` creates deterministic sparse/noisy input point clouds with clean target surfaces for a scaled reconstruction benchmark.
 - `baseline/input_points.py` writes a simple sparse-input reconstruction baseline in the same output format as the method.
 - `eval/` computes method-agnostic point-cloud reconstruction metrics from saved artifacts only.
 - Continuation audit verified that `eval/` does not import from `method/`, scores are not hardcoded, and workspace validation passes before scores exist.
 - `python validate.py --compare` passes with import separation, artifact-based evaluation, and score/reference structure checks.
+- Boundary-continuity loss was corrected to compare each anchor boundary only against other anchors' patch samples, matching the paper's `union_{j != i}` definition.
 
 ## Results
 
+- Current continuation milestone is reset to `method_runs` until the corrected boundary-loss rerun finishes.
 - CPU smoke job `052a81b3-b44` completed successfully on two procedural cases and wrote `scoring/scores.json`.
 - Sparse input baseline: `chamfer_l1=0.131988`, `chamfer_l2=0.017621`, `fscore=0.252912`, `hausdorff_max=0.357855`.
 - MASH core run: `chamfer_l1=0.146171`, `chamfer_l2=0.017420`, `fscore=0.156574`, `hausdorff_max=0.338484`.

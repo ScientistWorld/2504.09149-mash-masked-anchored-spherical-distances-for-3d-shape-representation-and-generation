@@ -143,7 +143,7 @@ class MashModel(torch.nn.Module):
 
     def _sample_local(
         self, boundary: bool = False, dirs: int | None = None
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         if boundary:
             phi = self.boundary_phi.expand(self.cfg.anchors, -1)
             alpha = mask_alpha(self.mask, phi)
@@ -179,21 +179,25 @@ class MashModel(torch.nn.Module):
         rot = rotvec_to_matrix(self.rotvec)
         pts = torch.einsum("aij,adj->adi", rot, inv) + self.anchor_pos[:, None, :]
         weights = torch.ones(pts.shape[:2], device=pts.device) if boundary else gate
-        return pts.reshape(-1, 3), weights.reshape(-1)
+        anchor_ids = torch.arange(self.cfg.anchors, device=pts.device)[:, None].expand_as(weights)
+        return pts.reshape(-1, 3), weights.reshape(-1), anchor_ids.reshape(-1)
 
     def sample(self) -> torch.Tensor:
-        pts, weights = self._sample_local(boundary=False, dirs=self.cfg.sample_dirs)
+        pts, weights, _ = self._sample_local(boundary=False, dirs=self.cfg.sample_dirs)
         return pts[weights > self.cfg.sample_min_weight]
 
     def losses(self, target: torch.Tensor, step_frac: float) -> dict[str, torch.Tensor]:
-        pts, weights = self._sample_local(boundary=False)
+        pts, weights, anchor_ids = self._sample_local(boundary=False)
         dmat = torch.cdist(pts, target)
         nearest_to_target = dmat.min(dim=1).values
         nearest_from_target = dmat.min(dim=0).values
         fit = (nearest_to_target * weights).sum() / weights.sum().clamp_min(1.0)
         coverage = nearest_from_target.mean()
-        bpts, _ = self._sample_local(boundary=True)
-        bd = torch.cdist(bpts, pts.detach()).topk(k=2, dim=1, largest=False).values[:, 1]
+        bpts, _, boundary_anchor_ids = self._sample_local(boundary=True)
+        boundary_dist = torch.cdist(bpts, pts.detach())
+        same_anchor = boundary_anchor_ids[:, None] == anchor_ids[None, :]
+        boundary_dist = boundary_dist.masked_fill(same_anchor, float("inf"))
+        bd = boundary_dist.min(dim=1).values
         boundary = bd.mean()
         wc = 0.5 + 0.5 * min(step_frac / self.cfg.boundary_start, 1.0)
         wb = max((step_frac - self.cfg.boundary_start) / (1.0 - self.cfg.boundary_start), 0.0)
