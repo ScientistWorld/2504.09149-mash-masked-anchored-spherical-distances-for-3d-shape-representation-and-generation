@@ -13,4 +13,11 @@ set -e
 
 cd /home/user
 
+export MASH_SHAPES="${MASH_SHAPES:-sphere torus}"
+export MASH_N_INPUT="${MASH_N_INPUT:-160}"
+export MASH_N_TARGET="${MASH_N_TARGET:-1024}"
+export MASH_ANCHORS="${MASH_ANCHORS:-20}"
+export MASH_DIRS="${MASH_DIRS:-80}"
+export MASH_STEPS="${MASH_STEPS:-70}"
+
 bash scripts/reproduce.sh

@@ -19,15 +19,19 @@ set -e
 cd /home/user
 
 python -m data.procedural_shapes \
-  --out-dir data/generated/core \
-  --shapes sphere torus double_sphere \
-  --n-input 384 \
-  --n-target 4096 \
-  --noise 0.015 \
-  --seed 123
+  --out-dir "${MASH_DATA_DIR:-data/generated/core}" \
+  --shapes ${MASH_SHAPES:-sphere torus double_sphere} \
+  --n-input "${MASH_N_INPUT:-384}" \
+  --n-target "${MASH_N_TARGET:-4096}" \
+  --noise "${MASH_NOISE:-0.015}" \
+  --seed "${MASH_SEED:-123}"
 
-python -m baseline.input_points --manifest data/generated/core/manifest.json --output-dir outputs/input_baseline
-bash scripts/method.sh data/generated/core/manifest.json outputs/mash_core
-bash scripts/evaluate.sh outputs/input_baseline outputs/mash_core \
+MANIFEST="${MASH_DATA_DIR:-data/generated/core}/manifest.json"
+BASELINE_OUT="${MASH_BASELINE_OUT:-outputs/input_baseline}"
+METHOD_OUT="${MASH_METHOD_OUT:-outputs/mash_core}"
+
+python -m baseline.input_points --manifest "$MANIFEST" --output-dir "$BASELINE_OUT"
+bash scripts/method.sh "$MANIFEST" "$METHOD_OUT"
+bash scripts/evaluate.sh "$BASELINE_OUT" "$METHOD_OUT" \
   --experiment procedural_reconstruction \
-  --fscore-threshold 0.03
+  --fscore-threshold "${MASH_FSCORE_THRESHOLD:-0.03}"

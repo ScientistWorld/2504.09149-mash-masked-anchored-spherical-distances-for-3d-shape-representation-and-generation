@@ -10,6 +10,11 @@ from dataclasses import dataclass
 from math import isfinite, sqrt
 from typing import Dict, Iterable, List, Sequence, Tuple
 
+try:
+    import numpy as _np
+except ModuleNotFoundError:  # pragma: no cover - exercised on minimal login envs.
+    _np = None
+
 Point = Tuple[float, float, float]
 PointCloud = List[Point]
 
@@ -70,6 +75,22 @@ def nearest_distances(
 ) -> NearestDistances:
     """Compute nearest-neighbor distances in both directions."""
 
+    if _np is not None:
+        target_array = _np.asarray(list(target), dtype=_np.float64)
+        pred_array = _np.asarray(list(pred), dtype=_np.float64)
+        if target_array.ndim != 2 or target_array.shape[1] != 3:
+            raise ValueError(f"target must have shape (N, 3), got {target_array.shape}")
+        if pred_array.ndim != 2 or pred_array.shape[1] != 3:
+            raise ValueError(f"prediction must have shape (N, 3), got {pred_array.shape}")
+        if target_array.shape[0] == 0 or pred_array.shape[0] == 0:
+            raise ValueError("point clouds must contain at least one point")
+        if not _np.all(_np.isfinite(target_array)) or not _np.all(_np.isfinite(pred_array)):
+            raise ValueError("point clouds contain NaN or infinite coordinates")
+        return NearestDistances(
+            pred_to_target=_nearest_distances_numpy(pred_array, target_array, chunk_size),
+            target_to_pred=_nearest_distances_numpy(target_array, pred_array, chunk_size),
+        )
+
     target_cloud = as_point_cloud(target, name="target")
     pred_cloud = as_point_cloud(pred, name="prediction")
     del chunk_size
@@ -77,6 +98,16 @@ def nearest_distances(
         pred_to_target=_nearest_distances(pred_cloud, target_cloud),
         target_to_pred=_nearest_distances(target_cloud, pred_cloud),
     )
+
+
+def _nearest_distances_numpy(source, reference, chunk_size: int) -> List[float]:
+    distances = []
+    for start in range(0, source.shape[0], chunk_size):
+        chunk = source[start : start + chunk_size]
+        diff = chunk[:, None, :] - reference[None, :, :]
+        sq = _np.einsum("ijk,ijk->ij", diff, diff, optimize=True)
+        distances.extend(_np.sqrt(sq.min(axis=1)).tolist())
+    return distances
 
 
 def point_cloud_metrics(

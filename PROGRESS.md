@@ -7,6 +7,7 @@
 - `data/procedural_shapes.py` creates deterministic sparse/noisy input point clouds with clean target surfaces for a scaled reconstruction benchmark.
 - `baseline/input_points.py` writes a simple sparse-input reconstruction baseline in the same output format as the method.
 - `eval/` computes method-agnostic point-cloud reconstruction metrics from saved artifacts only.
+- Continuation audit verified that `eval/` does not import from `method/`, scores are not hardcoded, and workspace validation passes before scores exist.
 
 ## Results
 
@@ -23,6 +24,7 @@
 
 - The full ShapeNet-V2 reconstruction benchmark is not packaged for the first run. The current benchmark uses procedural 3D surfaces to validate the core reconstruction claim at small scale.
 - Local smoke execution could not run because the login environment does not have `numpy` or `torch`; these are installed by `environment/setup.sh` for compute jobs.
+- The previous submitted defaults were likely too large for a CPU test job. `scripts/run.sh` now uses a two-shape, lower-anchor smoke setting while `scripts/reproduce.sh` keeps environment-variable controls for larger reruns.
 
 ## Deviations from Paper
 
