@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Improvements: added precision/recall imbalance and point-count constraint metrics, preserved train run paths for held-out mirroring, completed metric descriptions. Notes: small split size and low-weight point-count metric called out in DESIGN_NOTES.md."
