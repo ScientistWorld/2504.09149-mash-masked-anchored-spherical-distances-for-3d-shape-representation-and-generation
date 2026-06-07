@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Core claim reproduced on the scaled procedural reconstruction benchmark: MASH improves Chamfer L1/L2 and F-score over the sparse-input baseline. Hausdorff remains a documented limitation."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
