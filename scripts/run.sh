@@ -13,11 +13,12 @@ set -e
 
 cd /home/user
 
-export MASH_SHAPES="${MASH_SHAPES:-sphere torus}"
-export MASH_N_INPUT="${MASH_N_INPUT:-160}"
-export MASH_N_TARGET="${MASH_N_TARGET:-1024}"
-export MASH_ANCHORS="${MASH_ANCHORS:-20}"
-export MASH_DIRS="${MASH_DIRS:-80}"
-export MASH_STEPS="${MASH_STEPS:-70}"
+export MASH_SHAPES="${MASH_SHAPES:-sphere torus double_sphere}"
+export MASH_N_INPUT="${MASH_N_INPUT:-384}"
+export MASH_N_TARGET="${MASH_N_TARGET:-4096}"
+export MASH_ANCHORS="${MASH_ANCHORS:-64}"
+export MASH_DIRS="${MASH_DIRS:-192}"
+export MASH_SAMPLE_DIRS="${MASH_SAMPLE_DIRS:-1024}"
+export MASH_STEPS="${MASH_STEPS:-420}"
 
 bash scripts/reproduce.sh

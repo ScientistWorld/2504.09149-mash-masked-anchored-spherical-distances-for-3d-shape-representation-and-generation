@@ -34,4 +34,5 @@ python -m baseline.input_points --manifest "$MANIFEST" --output-dir "$BASELINE_O
 bash scripts/method.sh "$MANIFEST" "$METHOD_OUT"
 bash scripts/evaluate.sh "$BASELINE_OUT" "$METHOD_OUT" \
   --experiment procedural_reconstruction \
-  --fscore-threshold "${MASH_FSCORE_THRESHOLD:-0.03}"
+  --fscore-threshold "${MASH_FSCORE_THRESHOLD:-0.03}" \
+  --chunk-size "${MASH_EVAL_CHUNK:-512}"

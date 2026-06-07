@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
+gpus: 1
 test: true
-milestone: none
-notes: "CPU smoke reproduction: generate procedural reconstruction data, run sparse baseline, fit scaled MASH patches, and write scoring/scores.json."
+milestone: method_runs
+notes: "Stronger GPU reproduction run: three procedural shapes, denser MASH export, more anchors/directions/steps, bounded evaluation chunks. Expect MASH to beat the sparse input baseline on reconstruction metrics."

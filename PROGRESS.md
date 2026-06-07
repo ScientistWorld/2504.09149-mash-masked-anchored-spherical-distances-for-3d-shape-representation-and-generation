@@ -11,22 +11,25 @@
 
 ## Results
 
-- No reproduced numbers yet. The login node lacks `numpy` and `torch`, so execution is being submitted to the managed container where `environment/setup.sh` installs dependencies.
+- CPU smoke job `052a81b3-b44` completed successfully on two procedural cases and wrote `scoring/scores.json`.
+- Sparse input baseline: `chamfer_l1=0.131988`, `chamfer_l2=0.017621`, `fscore=0.252912`, `hausdorff_max=0.357855`.
+- MASH core run: `chamfer_l1=0.146171`, `chamfer_l2=0.017420`, `fscore=0.156574`, `hausdorff_max=0.338484`.
+- This reaches `method_runs` because the actual MASH optimization executes end-to-end. It is not `core_claim` yet because the MASH output does not clearly beat the baseline on the primary reconstruction metrics.
 
 ## Remaining
 
-- Run the first job with `scripts/reproduce.sh`.
-- Inspect `scoring/scores.json` and confirm MASH improves over the sparse-input baseline before claiming `core_claim`.
-- If the first run is weak, tune anchor count, sampling density, steps, or benchmark scale while preserving the paper's optimization procedure.
-- Fill `scoring/TARGETS.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` after real scores exist.
+- Run the stronger GPU job with denser MASH export, more anchors, more optimization steps, and all three procedural cases.
+- Confirm MASH improves over the sparse-input baseline on Chamfer and at least one coverage-sensitive constraint before claiming `core_claim`.
+- If the stronger run is still weak, inspect per-case histories and tune the same MASH optimization procedure rather than changing the algorithm.
 
 ## Issues
 
 - The full ShapeNet-V2 reconstruction benchmark is not packaged for the first run. The current benchmark uses procedural 3D surfaces to validate the core reconstruction claim at small scale.
 - Local smoke execution could not run because the login environment does not have `numpy` or `torch`; these are installed by `environment/setup.sh` for compute jobs.
-- The previous submitted defaults were likely too large for a CPU test job. `scripts/run.sh` now uses a two-shape, lower-anchor smoke setting while `scripts/reproduce.sh` keeps environment-variable controls for larger reruns.
+- The compact CPU smoke run exported only 652 and 742 MASH samples for targets with 1024 points, which hurt dense-target F-score and `chamfer_l1`. `method/mash.py` now supports a separate dense final sampling budget via `--sample-dirs`.
+- `scoring/reference.json` now includes the scaled `procedural_reconstruction` gym entry so `scores.json` validates. The original paper-reported ShapeNet and Objaverse tables remain in the same file; the procedural entry is explicitly labeled as a local reproduction reference rather than a paper number.
 
 ## Deviations from Paper
 
-- Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current first-run setting: deterministic procedural surfaces with 384 sparse/noisy input points, 48 anchors, mask degree 3, and SH degree 2. This scales data and anchor count down for a fast initial job while preserving the MASH computation and optimization procedure.
+- Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current reproduction setting: deterministic procedural surfaces with up to 384 sparse/noisy input points, reduced anchor count, mask degree 3, and SH degree 2. This scales data and anchor count down while preserving the MASH computation and optimization procedure.
 - Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.

@@ -106,6 +106,7 @@ class MashConfig:
     mask_degree: int = 3
     sh_degree: int = 2
     dirs: int = 192
+    sample_dirs: int = 768
     boundary_dirs: int = 48
     steps: int = 220
     d_init: float = 0.22
@@ -139,14 +140,21 @@ class MashModel(torch.nn.Module):
         mask[:, 0] = -0.35
         self.mask = torch.nn.Parameter(mask)
 
-    def _sample_local(self, boundary: bool = False) -> tuple[torch.Tensor, torch.Tensor]:
+    def _sample_local(
+        self, boundary: bool = False, dirs: int | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         if boundary:
             phi = self.boundary_phi.expand(self.cfg.anchors, -1)
             alpha = mask_alpha(self.mask, phi)
             theta = alpha
         else:
-            theta = self.theta_pre.expand(self.cfg.anchors, -1)
-            phi = self.phi_pre.expand(self.cfg.anchors, -1)
+            if dirs is None or dirs == self.cfg.dirs:
+                theta_pre = self.theta_pre
+                phi_pre = self.phi_pre
+            else:
+                theta_pre, phi_pre = fibonacci_sphere(dirs, self.anchor_pos.device)
+            theta = theta_pre.expand(self.cfg.anchors, -1)
+            phi = phi_pre.expand(self.cfg.anchors, -1)
             alpha = mask_alpha(self.mask, phi)
             keep = (theta <= alpha).float()
             # A differentiable soft gate keeps tensor shapes fixed while making
@@ -173,8 +181,8 @@ class MashModel(torch.nn.Module):
         return pts.reshape(-1, 3), weights.reshape(-1)
 
     def sample(self) -> torch.Tensor:
-        pts, weights = self._sample_local(boundary=False)
-        return pts[weights > 0.08]
+        pts, weights = self._sample_local(boundary=False, dirs=self.cfg.sample_dirs)
+        return pts[weights > 0.03]
 
     def losses(self, target: torch.Tensor, step_frac: float) -> dict[str, torch.Tensor]:
         pts, weights = self._sample_local(boundary=False)
@@ -243,11 +251,18 @@ def main() -> None:
     parser.add_argument("--output-dir", default="outputs/mash_core")
     parser.add_argument("--anchors", type=int, default=48)
     parser.add_argument("--dirs", type=int, default=192)
+    parser.add_argument("--sample-dirs", type=int, default=768)
     parser.add_argument("--steps", type=int, default=220)
     parser.add_argument("--lr", type=float, default=0.035)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
-    cfg = MashConfig(anchors=args.anchors, dirs=args.dirs, steps=args.steps, lr=args.lr)
+    cfg = MashConfig(
+        anchors=args.anchors,
+        dirs=args.dirs,
+        sample_dirs=args.sample_dirs,
+        steps=args.steps,
+        lr=args.lr,
+    )
     run_manifest(Path(args.manifest), Path(args.output_dir), cfg, args.device)
 
 

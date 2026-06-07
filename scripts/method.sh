@@ -14,6 +14,7 @@ MANIFEST="${1:-data/generated/core/manifest.json}"
 OUT_DIR="${2:-outputs/mash_core}"
 ANCHORS="${MASH_ANCHORS:-48}"
 DIRS="${MASH_DIRS:-192}"
+SAMPLE_DIRS="${MASH_SAMPLE_DIRS:-768}"
 STEPS="${MASH_STEPS:-220}"
 LR="${MASH_LR:-0.035}"
 
@@ -22,7 +23,11 @@ python -m method.mash \
   --output-dir "$OUT_DIR" \
   --anchors "$ANCHORS" \
   --dirs "$DIRS" \
+  --sample-dirs "$SAMPLE_DIRS" \
   --steps "$STEPS" \
   --lr "$LR"
 
-bash scripts/evaluate.sh "$OUT_DIR" --experiment procedural_reconstruction --fscore-threshold 0.03
+bash scripts/evaluate.sh "$OUT_DIR" \
+  --experiment procedural_reconstruction \
+  --fscore-threshold "${MASH_FSCORE_THRESHOLD:-0.03}" \
+  --chunk-size "${MASH_EVAL_CHUNK:-512}"
