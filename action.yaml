@@ -1,4 +1,5 @@
 action: done
 gpus: 0
 test: false
-notes: "Complementary procedural shape split; 40 train metric values, 40 test metric values; proposed methods remain better than baselines on train/test with no order-of-magnitude collapse (mash_core chamfer_l1 0.0603 train vs 0.0428 test, mash_sparse_noisy 0.1010 train vs 0.0766 test); caveat: only three cases per experiment."
+milestone: core_claim_plus
+notes: "Core claim achieved on reduced procedural reconstruction: actual MASH method beats sparse-input baseline on chamfer_l1, chamfer_l2, and fscore over three core cases; sparse/noisy extension also improves hausdorff_max. scripts/run.sh restored to full reproduce.sh entry point."
