@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Completed and validated core_claim_plus MASH reproduction; scores.json now includes reproduced benefit and constraint metrics for both packaged procedural experiments."
+notes: "Final verification passed for core_claim_plus; fixed minor method-agnostic documentation leaks and constraint metric coefficients."

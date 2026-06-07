@@ -1,9 +1,9 @@
-"""Procedural point-cloud data for the MASH reconstruction benchmark.
+"""Procedural point-cloud data for the reconstruction benchmark.
 
-The paper evaluates on ShapeNet-V2, which is too large to make the first
-reproduction self-contained. These deterministic shapes preserve the relevant
-problem: reconstruct a clean 3D surface from an unoriented sparse/noisy point
-cloud, including curved, high-genus, and disconnected surfaces.
+These deterministic shapes preserve the relevant problem: reconstruct a clean
+3D surface from an unoriented sparse/noisy point cloud, including curved,
+high-genus, and disconnected surfaces. The generator is method-agnostic and is
+shared by baselines, reproduced methods, and future submissions.
 """
 
 from __future__ import annotations

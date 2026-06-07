@@ -47,12 +47,12 @@
         },
         "precision_recall_gap": {
           "higher_is_better": false,
-          "coefficient": 0.25,
+          "coefficient": -0.25,
           "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
         },
         "point_count_log_error": {
           "higher_is_better": false,
-          "coefficient": 0.25,
+          "coefficient": -0.25,
           "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
         }
       },
@@ -132,12 +132,12 @@
         },
         "precision_recall_gap": {
           "higher_is_better": false,
-          "coefficient": 0.25,
+          "coefficient": -0.25,
           "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
         },
         "point_count_log_error": {
           "higher_is_better": false,
-          "coefficient": 0.25,
+          "coefficient": -0.25,
           "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
         }
       },

@@ -7,19 +7,13 @@ unoriented point observations. The relevant question is whether a learned or
 optimized implicit/patch representation can recover complete surface geometry
 with good coverage and low geometric error from limited observations.
 
-## Core Contribution
-
-The paper's contribution is a compact local surface representation for 3D
-shape reconstruction and generation. Follow-up work should improve that same
-family of local geometric representations and their fitting procedure, rather
-than switching to a wholly different source of shape information.
-
 ## Approach Scope
 
-Scientist agents may improve anchor placement, local surface parameterization,
-masking, regularization, optimization schedules, initialization, sampling, or
-post-processing as long as the method remains a compact local 3D surface
-representation fitted from the provided point observations.
+Scientist agents may improve compact 3D surface representations and fitting
+procedures that operate from the provided point observations. Acceptable work
+includes changes to representation design, initialization, regularization,
+optimization, sampling, or output cleanup, as long as the method does not use
+additional supervision or external shape sources.
 
 ## Out of Bounds
 
