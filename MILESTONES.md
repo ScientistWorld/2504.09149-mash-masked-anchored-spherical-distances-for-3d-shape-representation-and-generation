@@ -30,4 +30,4 @@
 - Kept the milestone at `core_claim`: the core reconstruction claim is reproduced on the scaled procedural benchmark, while Hausdorff remains a documented limitation rather than a solved secondary constraint.
 
 ## Stop Justification
-- Stopped at `core_claim` after validating the method on three procedural reconstruction cases. Further progress would require implementing substantially more of the paper's ShapeNet/Objaverse generation evaluation or a deeper method change to address Hausdorff outliers; the reusable environment, scoring, scripts, and documentation are in place for follow-up agents.
+- Completed at milestone `core_claim`.
