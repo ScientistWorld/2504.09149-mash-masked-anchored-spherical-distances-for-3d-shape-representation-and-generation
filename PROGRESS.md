@@ -14,14 +14,17 @@
 
 ## Results
 
-- Current continuation milestone is reset to `method_runs` until the corrected boundary-loss rerun finishes.
+- Corrected-boundary GPU job `4261ed6c-345` completed successfully and restores `core_claim`.
+- Sparse input baseline: `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`.
+- Corrected MASH run: `chamfer_l1=0.054466`, `chamfer_l2=0.002521`, `fscore=0.704504`, `hausdorff_max=0.236403`.
+- Compared with the previous MASH run, the boundary-continuity fix improved `chamfer_l1` from `0.057638` to `0.054466`, `fscore` from `0.675996` to `0.704504`, and `hausdorff_max` from `0.252437` to `0.236403`.
 - CPU smoke job `052a81b3-b44` completed successfully on two procedural cases and wrote `scoring/scores.json`.
 - Sparse input baseline: `chamfer_l1=0.131988`, `chamfer_l2=0.017621`, `fscore=0.252912`, `hausdorff_max=0.357855`.
 - MASH core run: `chamfer_l1=0.146171`, `chamfer_l2=0.017420`, `fscore=0.156574`, `hausdorff_max=0.338484`.
 - This reaches `method_runs` because the actual MASH optimization executes end-to-end. It is not `core_claim` yet because the MASH output does not clearly beat the baseline on the primary reconstruction metrics.
 - GPU test job `42b56523-8f3` reached `core_claim` on three procedural cases. Sparse input baseline scored `chamfer_l1=0.085420`, `chamfer_l2=0.006388`, `fscore=0.314259`, `hausdorff_max=0.203513`; MASH scored `chamfer_l1=0.057638`, `chamfer_l2=0.002877`, `fscore=0.675996`, `hausdorff_max=0.252437`.
 - Follow-up job `fa2b3cc4-6e6` used stricter final sample filtering and reproduced the same metrics, so the run did not improve the Hausdorff limitation.
-- Current milestone is `core_claim`: the actual MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged cases.
+- Current milestone is `core_claim`: the audited and corrected MASH algorithm beats the sparse-input baseline on the main average reconstruction metrics and dense coverage metric across all packaged cases.
 
 ## Remaining
 
@@ -36,7 +39,7 @@
 - `scoring/reference.json` now includes the scaled `procedural_reconstruction` gym entry so `scores.json` validates. The original paper-reported ShapeNet and Objaverse tables remain in the same file; the procedural entry is explicitly labeled as a local reproduction reference rather than a paper number.
 - The core-claim run has a Hausdorff regression caused by a small number of distant final samples, especially on the sphere case. The next run raises the final sample confidence threshold while leaving the fitted MASH representation and training losses unchanged.
 - The stricter final sample threshold did not change sample counts or metrics in job `fa2b3cc4-6e6`; a future fix likely needs a stronger geometric regularizer or output pruning based on the fitted representation, not just the current soft-gate threshold.
-- The MASH run has worse `hausdorff_max` than the sparse-input baseline because a few final sampled patch points are distant outliers. This remains documented as a constraint metric and prevents claiming a higher milestone.
+- The corrected MASH run still has worse `hausdorff_max` than the sparse-input baseline because a few final sampled patch points are distant outliers. This remains documented as a constraint metric and prevents claiming a higher milestone.
 
 ## Deviations from Paper
 

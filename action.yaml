@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
-test: true
-milestone: method_runs
-notes: "Rerun procedural reconstruction after fixing MASH boundary-continuity loss to exclude same-anchor samples."
+test: false
+milestone: core_claim
+notes: "Corrected MASH boundary-continuity rerun supports the core reconstruction claim; validation passes and environment is packaged."
