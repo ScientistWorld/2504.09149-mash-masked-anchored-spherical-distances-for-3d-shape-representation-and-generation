@@ -1,7 +1,10 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Register the paper's method (reduced-scale MASH fitting) as a runnable method
+# and score it on the visible train split.
 #
-# This script trains/runs the paper's method using code in method/.
+# A method is registered by writing outputs/<run>/method.json; the evaluators
+# run its command on each experiment's input point clouds (see
+# eval/train/evaluate.py for the interface).
 #
 # Usage:
 #   bash scripts/method.sh
@@ -10,26 +13,14 @@ set -e
 
 cd /home/user
 
-MANIFEST="${1:-data/generated/core/manifest.json}"
-OUT_DIR="${2:-outputs/mash_core}"
-ANCHORS="${MASH_ANCHORS:-48}"
-DIRS="${MASH_DIRS:-192}"
-SAMPLE_DIRS="${MASH_SAMPLE_DIRS:-768}"
-SAMPLE_MIN_WEIGHT="${MASH_SAMPLE_MIN_WEIGHT:-0.03}"
-STEPS="${MASH_STEPS:-220}"
-LR="${MASH_LR:-0.035}"
+RUN_DIR=outputs/mash
+mkdir -p "$RUN_DIR"
+cat > "$RUN_DIR/method.json" <<'JSON'
+{
+  "name": "mash",
+  "description": "Paper method: differentiable MASH fitting at reduced scale (48/72/48 anchors, 220/520/220 steps, seed 7); dense samples of the fitted patches are the reconstruction.",
+  "command": ["python", "-m", "method.mash", "--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
+}
+JSON
 
-python -m method.mash \
-  --manifest "$MANIFEST" \
-  --output-dir "$OUT_DIR" \
-  --anchors "$ANCHORS" \
-  --dirs "$DIRS" \
-  --sample-dirs "$SAMPLE_DIRS" \
-  --sample-min-weight "$SAMPLE_MIN_WEIGHT" \
-  --steps "$STEPS" \
-  --lr "$LR"
-
-bash scripts/evaluate.sh "$OUT_DIR" \
-  --experiment procedural_reconstruction \
-  --fscore-threshold "${MASH_FSCORE_THRESHOLD:-0.03}" \
-  --chunk-size "${MASH_EVAL_CHUNK:-512}"
+bash scripts/evaluate_train.sh "$RUN_DIR"

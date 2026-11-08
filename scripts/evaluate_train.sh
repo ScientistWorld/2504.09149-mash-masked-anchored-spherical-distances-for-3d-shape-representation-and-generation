@@ -1,9 +1,8 @@
 #!/bin/bash
-# Evaluate the visible train slice of method output artifacts.
+# Score methods on the visible train split -> scoring/scores_train.json.
 #
-# Contract mirrors scripts/evaluate.sh: pass run names under outputs/ or direct
-# output directories plus the same optional evaluator flags. With no run
-# arguments, all method output directories under outputs/ are enumerated.
+# With no run arguments, every outputs/*/method.json is run on the train
+# inputs and scored. Pass run directories to score (and merge) only those.
 
 set -e
 

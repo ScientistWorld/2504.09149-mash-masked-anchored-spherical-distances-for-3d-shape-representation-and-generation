@@ -116,7 +116,7 @@ class MashConfig:
 
 
 class MashModel(torch.nn.Module):
-    def __init__(self, points: torch.Tensor, cfg: MashConfig):
+    def __init__(self, points: torch.Tensor, cfg: MashConfig, anchor_idx: torch.Tensor | None = None):
         super().__init__()
         self.cfg = cfg
         self.register_buffer("theta_pre", fibonacci_sphere(cfg.dirs, points.device)[0])
@@ -124,7 +124,10 @@ class MashModel(torch.nn.Module):
         boundary_phi = torch.linspace(0, 2.0 * math.pi, cfg.boundary_dirs + 1, device=points.device)[:-1]
         self.register_buffer("boundary_phi", boundary_phi)
 
-        idx = torch.linspace(0, points.shape[0] - 1, cfg.anchors, device=points.device).long()
+        if anchor_idx is None:
+            idx = torch.linspace(0, points.shape[0] - 1, cfg.anchors, device=points.device).long()
+        else:
+            idx = anchor_idx.to(points.device)
         q = points[idx]
         normals = F.normalize(q - points.mean(dim=0, keepdim=True), dim=-1)
         normals = torch.where(torch.isfinite(normals), normals, torch.tensor(0.0, device=points.device))
@@ -213,12 +216,32 @@ class MashModel(torch.nn.Module):
         return {"loss": total, "fit": fit, "coverage": coverage, "boundary": boundary}
 
 
-def fit_mash(points_np: np.ndarray, cfg: MashConfig, device: str) -> tuple[np.ndarray, list[dict[str, float]]]:
-    torch.manual_seed(7)
+def farthest_point_indices(points: torch.Tensor, k: int) -> torch.Tensor:
+    """Greedy farthest-point sampling (used only by the optional fps anchor init)."""
+
+    idx = torch.zeros(k, dtype=torch.long, device=points.device)
+    dist = torch.full((points.shape[0],), float("inf"), device=points.device)
+    current = 0
+    for i in range(k):
+        idx[i] = current
+        dist = torch.minimum(dist, ((points - points[current]) ** 2).sum(dim=-1))
+        current = int(torch.argmax(dist))
+    return idx
+
+
+def fit_mash(
+    points_np: np.ndarray,
+    cfg: MashConfig,
+    device: str,
+    seed: int = 7,
+    anchor_init: str = "random",
+) -> tuple[np.ndarray, list[dict[str, float]]]:
+    torch.manual_seed(seed)
     points = torch.as_tensor(points_np, dtype=torch.float32, device=device)
     order = torch.randperm(points.shape[0], device=device)
     points = points[order]
-    model = MashModel(points, cfg).to(device)
+    anchor_idx = farthest_point_indices(points, cfg.anchors) if anchor_init == "fps" else None
+    model = MashModel(points, cfg, anchor_idx).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
     history: list[dict[str, float]] = []
     for step in range(cfg.steps):
@@ -235,50 +258,84 @@ def fit_mash(points_np: np.ndarray, cfg: MashConfig, device: str) -> tuple[np.nd
     return pred, history
 
 
-def run_manifest(manifest_path: Path, output_dir: Path, cfg: MashConfig, device: str) -> None:
-    manifest = json.loads(manifest_path.read_text())
+EXPERIMENT_CONFIGS: dict[str, dict[str, float]] = {
+    # Reduced-scale settings (the paper uses M=400 anchors on 8,192-point inputs).
+    "procedural_reconstruction": {"anchors": 48, "dirs": 192, "sample_dirs": 768, "steps": 220, "lr": 0.035},
+    "procedural_sparse_noisy_reconstruction": {
+        "anchors": 72,
+        "dirs": 224,
+        "sample_dirs": 1280,
+        "steps": 520,
+        "lr": 0.03,
+    },
+    "procedural_nonuniform_reconstruction": {"anchors": 48, "dirs": 192, "sample_dirs": 768, "steps": 220, "lr": 0.035},
+}
+
+
+def config_for(experiment: str, args: argparse.Namespace) -> MashConfig:
+    base = dict(EXPERIMENT_CONFIGS.get(experiment, EXPERIMENT_CONFIGS["procedural_reconstruction"]))
+    for key in ("anchors", "dirs", "sample_dirs", "steps", "lr"):
+        value = getattr(args, key)
+        if value is not None:
+            base[key] = value
+    base["anchors"] = max(4, int(round(base["anchors"] * args.anchors_scale)))
+    base["steps"] = max(1, int(round(base["steps"] * args.steps_scale)))
+    return MashConfig(
+        anchors=int(base["anchors"]),
+        dirs=int(base["dirs"]),
+        sample_dirs=int(base["sample_dirs"]),
+        steps=int(base["steps"]),
+        lr=float(base["lr"]),
+    )
+
+
+def run_cases(
+    input_manifest: Path, output_dir: Path, cfg: MashConfig, device: str, seed: int, anchor_init: str
+) -> None:
+    """Fit one MASH per input point cloud and write ``<output_dir>/<id>.npy``.
+
+    Only the input point clouds listed in the manifest are read.
+    """
+
+    manifest = json.loads(Path(input_manifest).read_text())
     output_dir.mkdir(parents=True, exist_ok=True)
-    out_manifest = {"run": output_dir.name, "cases": []}
+    history_dir = output_dir / "_history"
+    history_dir.mkdir(exist_ok=True)
     for case in manifest["cases"]:
-        name = case["name"]
-        input_pts = np.load(case["input"])
-        target_pts = np.load(case["target"])
-        pred, history = fit_mash(input_pts, cfg, device)
-        pred_path = output_dir / f"pred_{name}.npz"
-        target_path = output_dir / f"target_{name}.npz"
-        input_path = output_dir / f"input_{name}.npz"
-        np.savez_compressed(pred_path, points=pred)
-        np.savez_compressed(target_path, points=target_pts)
-        np.savez_compressed(input_path, points=input_pts)
-        (output_dir / f"{name}_history.json").write_text(json.dumps(history, indent=2) + "\n")
-        out_manifest["cases"].append(
-            {"name": name, "prediction": str(pred_path), "target": str(target_path), "input": str(input_path)}
-        )
-        print(f"{name}: wrote {pred.shape[0]} MASH samples")
-    (output_dir / "manifest.json").write_text(json.dumps(out_manifest, indent=2) + "\n")
+        case_id = str(case["id"])
+        input_pts = np.load(case["input"]).astype(np.float32)
+        try:
+            pred, history = fit_mash(input_pts, cfg, device, seed=seed, anchor_init=anchor_init)
+            pred = pred[np.isfinite(pred).all(axis=1)]
+            if pred.shape[0] == 0:
+                raise RuntimeError("no finite MASH samples")
+        except Exception as exc:  # noqa: BLE001 - keep the batch going, report the failure
+            print(f"{case_id}: MASH fit failed ({exc}); writing the input points instead", flush=True)
+            pred, history = input_pts, [{"error": str(exc)}]
+        np.save(output_dir / f"{case_id}.npy", pred.astype(np.float32))
+        (history_dir / f"{case_id}.json").write_text(json.dumps(history, indent=2) + "\n")
+        print(f"{case_id}: wrote {pred.shape[0]} MASH samples", flush=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest", default="data/generated/core/manifest.json")
-    parser.add_argument("--output-dir", default="outputs/mash_core")
-    parser.add_argument("--anchors", type=int, default=48)
-    parser.add_argument("--dirs", type=int, default=192)
-    parser.add_argument("--sample-dirs", type=int, default=768)
-    parser.add_argument("--sample-min-weight", type=float, default=0.03)
-    parser.add_argument("--steps", type=int, default=220)
-    parser.add_argument("--lr", type=float, default=0.035)
+    parser = argparse.ArgumentParser(description="Fit MASH to each input point cloud of a manifest.")
+    parser.add_argument("--input-manifest", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--experiment", default="procedural_reconstruction")
+    parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--anchors", type=int, default=None)
+    parser.add_argument("--dirs", type=int, default=None)
+    parser.add_argument("--sample-dirs", type=int, default=None)
+    parser.add_argument("--steps", type=int, default=None)
+    parser.add_argument("--lr", type=float, default=None)
+    parser.add_argument("--anchors-scale", type=float, default=1.0)
+    parser.add_argument("--steps-scale", type=float, default=1.0)
+    parser.add_argument("--anchor-init", choices=["random", "fps"], default="random")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
-    cfg = MashConfig(
-        anchors=args.anchors,
-        dirs=args.dirs,
-        sample_dirs=args.sample_dirs,
-        sample_min_weight=args.sample_min_weight,
-        steps=args.steps,
-        lr=args.lr,
-    )
-    run_manifest(Path(args.manifest), Path(args.output_dir), cfg, args.device)
+    cfg = config_for(args.experiment, args)
+    print(f"MASH config for {args.experiment}: {cfg} seed={args.seed} init={args.anchor_init}", flush=True)
+    run_cases(Path(args.input_manifest), Path(args.output_dir), cfg, args.device, args.seed, args.anchor_init)
 
 
 if __name__ == "__main__":

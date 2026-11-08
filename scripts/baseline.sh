@@ -1,24 +1,31 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Register the baselines as runnable methods and score them on the visible
+# train split.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
+#   input_points : return the observed sparse/noisy points unchanged
+#   disk_splat   : local PCA plane fit + tangent-disk splats per input point
 #
 # Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh
 
 set -e
 
 cd /home/user
 
-MANIFEST="${1:-data/generated/core/manifest.json}"
-OUT_DIR="${2:-outputs/input_baseline}"
+mkdir -p outputs/input_points outputs/disk_splat
+cat > outputs/input_points/method.json <<'JSON'
+{
+  "name": "input_points",
+  "description": "Baseline: the observed input points are returned as the reconstruction.",
+  "command": ["python", "-m", "baseline.input_points", "--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
+}
+JSON
+cat > outputs/disk_splat/method.json <<'JSON'
+{
+  "name": "disk_splat",
+  "description": "Baseline: per-point PCA tangent-plane projection and disk splatting.",
+  "command": ["python", "-m", "baseline.disk_splat", "--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
+}
+JSON
 
-python -m baseline.input_points --manifest "$MANIFEST" --output-dir "$OUT_DIR"
-bash scripts/evaluate.sh "$OUT_DIR" --experiment procedural_reconstruction --fscore-threshold 0.03
+bash scripts/evaluate_train.sh outputs/input_points outputs/disk_splat

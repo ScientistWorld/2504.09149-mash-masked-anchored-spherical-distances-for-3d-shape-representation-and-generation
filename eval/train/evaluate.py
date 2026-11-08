@@ -1,214 +1,271 @@
-"""Evaluate the visible train slice of procedural reconstruction outputs.
+"""Visible train-split evaluator for the surface-reconstruction gym.
 
-This module is method-agnostic: it reads paired target/prediction point-cloud
-artifacts from output directories and never imports from method/.
+Method interface (identical for the train and the held-out test split)
+---------------------------------------------------------------------
+A method is a directory ``outputs/<run>/`` containing ``method.json``::
+
+    {
+      "command": ["python", "-m", "my_package.reconstruct",
+                  "--input-manifest", "{inputs}",
+                  "--output-dir", "{outputs}",
+                  "--experiment", "{experiment}"]
+    }
+
+Optionally ``"commands": {"<experiment>": [...]}`` overrides the command for
+one experiment.  For every experiment the evaluator writes ``{inputs}``, a JSON
+file ``{"experiment": ..., "cases": [{"id": ..., "input": "/abs/path.npy"}]}``
+whose input arrays are (N, 3) float32 unoriented point clouds, runs the
+command from the workspace root, and then reads exactly one file per case:
+``{outputs}/<id>.npy``, a (P, 3) array of points on the reconstructed surface.
+Nothing else the method writes is read.  Every number below is recomputed
+here from those arrays and the clean targets.
+
+A run fails an experiment (and receives the worst value of every metric) if
+the command exits non-zero or times out, if any case file is missing or not a
+finite (P, 3) array with 1 <= P <= 500000, or if its mean F-score is below the
+F-score of simply returning the input points.
+
+Usage::
+
+    python -m eval.train.evaluate                       # every outputs/*/method.json
+    python -m eval.train.evaluate outputs/my_run        # selected runs (merged into the file)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
+import sys
+import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
 
-from eval.evaluate_outputs import _load_npz_points, find_pairs
-from eval.metrics import mean_metrics, point_cloud_metrics
+import numpy as np
+
+from eval.train import metrics as M
 
 
+WORKSPACE = Path(__file__).resolve().parents[2]
 SLICE = "train"
-OUTPUT_FILE = "scores_train.json"
-SPLIT_DESCRIPTION = (
-    "Deterministic shape split over the procedural reconstruction outputs. "
-    "Across the two procedural experiments, train and test each score three "
-    "shape-condition cases."
+FORMAT_VERSION = 2
+DEFAULT_OUTPUT = WORKSPACE / "scoring" / "scores_train.json"
+OUTPUTS_ROOT = WORKSPACE / "outputs"
+DATA_ROOT = WORKSPACE / "data" / "generated" / "train"
+EXPERIMENTS = (
+    "procedural_reconstruction",
+    "procedural_sparse_noisy_reconstruction",
+    "procedural_nonuniform_reconstruction",
 )
-
-EXPERIMENTS: Dict[str, Dict[str, Any]] = {
-    "procedural_reconstruction": {
-        "case_ids": {"sphere", "torus"},
-        "fscore_threshold": 0.03,
-    },
-    "procedural_sparse_noisy_reconstruction": {
-        "case_ids": {"sphere"},
-        "fscore_threshold": 0.03,
-    },
-}
+COMMAND_TIMEOUT_SEC = 7200
 
 
-def _run_name(run: str) -> str:
-    return Path(run).name
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
 
 
-def _is_output_run(path: Path) -> bool:
-    if not path.is_dir():
-        return False
-    if any((path / name).exists() for name in ("manifest.json", "manifest.jsonl", "manifest.csv")):
-        return True
-    return bool(list(path.glob("target_*.npz")) and list(path.glob("pred_*.npz")))
+def load_cases(experiment: str) -> list[dict]:
+    manifest = DATA_ROOT / experiment / "manifest.json"
+    if not manifest.is_file():
+        from data import procedural_shapes
 
-
-def _infer_experiment(run: str) -> str:
-    name = _run_name(run).lower()
-    if "sparse_noisy" in name or ("sparse" in name and "noisy" in name):
-        return "procedural_sparse_noisy_reconstruction"
-    return "procedural_reconstruction"
-
-
-def _enumerate_runs(outputs_root: Path) -> Dict[str, List[str]]:
-    grouped: Dict[str, List[str]] = {experiment: [] for experiment in EXPERIMENTS}
-    if not outputs_root.exists():
-        return grouped
-    for path in sorted(outputs_root.iterdir()):
-        if _is_output_run(path):
-            grouped[_infer_experiment(str(path))].append(str(path))
-    return {experiment: runs for experiment, runs in grouped.items() if runs}
-
-
-def _group_runs(runs: Iterable[str], experiment: Optional[str], outputs_root: Path) -> Dict[str, List[str]]:
-    run_list = list(runs)
-    if not run_list:
-        return _enumerate_runs(outputs_root)
-    if experiment is not None:
-        if experiment not in EXPERIMENTS:
-            raise ValueError(f"unsupported train-slice experiment {experiment!r}")
-        return {experiment: run_list}
-    grouped: Dict[str, List[str]] = {}
-    for run in run_list:
-        grouped.setdefault(_infer_experiment(run), []).append(run)
-    return grouped
-
-
-def _resolve_run_path(run: str, outputs_root: Path) -> Path:
-    run_path = Path(run)
-    if run_path.exists():
-        return run_path
-    return outputs_root / run
-
-
-def _evaluate_one(
-    run: str,
-    *,
-    experiment: str,
-    outputs_root: Path,
-    manifest: Optional[Path],
-    chunk_size: int,
-    target_key: Optional[str],
-    pred_key: Optional[str],
-) -> Dict[str, Any]:
-    config = EXPERIMENTS[experiment]
-    selected_ids = set(config["case_ids"])
-    run_path = _resolve_run_path(run, outputs_root)
-    pairs = find_pairs(run_path, manifest=manifest, workspace=Path.cwd())
-    by_id = {str(pair["id"]): pair for pair in pairs}
-    missing = sorted(selected_ids - set(by_id))
-    if missing:
-        raise ValueError(
-            f"{run} is missing train-slice cases for {experiment}: {missing}"
+        procedural_shapes.write_split(DATA_ROOT, [experiment])
+    payload = json.loads(manifest.read_text())
+    cases = []
+    for row in payload["cases"]:
+        input_path = Path(row["input"])
+        target_path = Path(row["target"])
+        cases.append(
+            {
+                "id": str(row["id"]),
+                "input_path": input_path if input_path.is_absolute() else WORKSPACE / input_path,
+                "target_path": target_path if target_path.is_absolute() else WORKSPACE / target_path,
+            }
         )
+    return cases
 
-    per_case = []
-    for case_id in sorted(selected_ids):
-        pair = by_id[case_id]
-        target = _load_npz_points(pair["target"], key=target_key)
-        pred = _load_npz_points(pair["pred"], key=pred_key)
-        metrics = point_cloud_metrics(
-            target,
-            pred,
-            fscore_threshold=float(config["fscore_threshold"]),
-            chunk_size=chunk_size,
+
+# ---------------------------------------------------------------------------
+# Running a method
+# ---------------------------------------------------------------------------
+
+
+def discover_runs() -> list[Path]:
+    return sorted(path.parent for path in OUTPUTS_ROOT.glob("*/method.json"))
+
+
+def load_spec(run_dir: Path) -> dict:
+    spec = json.loads((run_dir / "method.json").read_text())
+    if not isinstance(spec, dict):
+        raise ValueError(f"{run_dir}/method.json must be a JSON object")
+    return spec
+
+
+def command_for(spec: dict, experiment: str, inputs: Path, outputs: Path) -> list[str]:
+    template = (spec.get("commands") or {}).get(experiment, spec.get("command"))
+    if not isinstance(template, list) or not template or not all(isinstance(p, str) for p in template):
+        raise ValueError("method.json needs a non-empty 'command' list of strings")
+    return [
+        part.replace("{inputs}", str(inputs)).replace("{outputs}", str(outputs)).replace("{experiment}", experiment)
+        for part in template
+    ]
+
+
+def run_method(run_dir: Path, experiment: str, cases: list[dict], reuse: bool) -> tuple[Path, str | None, float]:
+    """Run the method on the experiment's inputs; return (prediction dir, error, seconds)."""
+
+    work = run_dir / SLICE / experiment
+    pred_dir = work / "pred"
+    if reuse and all((pred_dir / f"{case['id']}.npy").is_file() for case in cases):
+        return pred_dir, None, 0.0
+    if pred_dir.exists():
+        shutil.rmtree(pred_dir)
+    pred_dir.mkdir(parents=True)
+    inputs = work / "inputs.json"
+    inputs.write_text(
+        json.dumps(
+            {
+                "experiment": experiment,
+                "cases": [{"id": case["id"], "input": str(case["input_path"])} for case in cases],
+            },
+            indent=2,
         )
-        per_case.append({"id": case_id, "slice": SLICE, **metrics})
-
-    aggregate = mean_metrics(
-        [{key: value for key, value in row.items() if key not in {"id", "slice"}} for row in per_case]
+        + "\n"
     )
-    aggregate["num_cases"] = len(per_case)
-    aggregate["fscore_threshold"] = float(config["fscore_threshold"])
-    return {"name": _run_name(run), "aggregate": aggregate, "per_case": per_case}
+    try:
+        cmd = command_for(load_spec(run_dir), experiment, inputs, pred_dir)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return pred_dir, f"invalid method.json: {exc}", 0.0
+    start = time.time()
+    try:
+        with open(work / "run.log", "w") as log:
+            proc = subprocess.run(
+                cmd, cwd=WORKSPACE, stdout=log, stderr=subprocess.STDOUT, timeout=COMMAND_TIMEOUT_SEC, check=False
+            )
+    except subprocess.TimeoutExpired:
+        return pred_dir, f"command timed out after {COMMAND_TIMEOUT_SEC}s", time.time() - start
+    except OSError as exc:
+        return pred_dir, f"command could not be started: {exc}", time.time() - start
+    if proc.returncode != 0:
+        return pred_dir, f"command exited with code {proc.returncode} (see {work / 'run.log'})", time.time() - start
+    return pred_dir, None, time.time() - start
 
 
-def evaluate(
-    grouped_runs: Dict[str, List[str]],
-    *,
-    outputs_root: Path,
-    manifest: Optional[Path],
-    scoring_dir: Path,
-    chunk_size: int,
-    target_key: Optional[str],
-    pred_key: Optional[str],
-) -> Dict[str, Any]:
-    if not grouped_runs:
-        raise FileNotFoundError(
-            "no output runs found; pass run directories or create outputs/<run>/ artifacts"
-        )
+# ---------------------------------------------------------------------------
+# Scoring
+# ---------------------------------------------------------------------------
 
-    scores: Dict[str, Any] = {
+
+def score_experiment(
+    run_dir: Path, experiment: str, cases: list[dict], baseline: dict[str, float], reuse: bool
+) -> dict:
+    pred_dir, error, seconds = run_method(run_dir, experiment, cases, reuse)
+    rows: list[dict] = []
+    if error is None:
+        for case in cases:
+            try:
+                pred = M.load_prediction(pred_dir / f"{case['id']}.npy")
+            except M.InvalidPrediction as exc:
+                error = f"case {case['id']}: {exc}"
+                break
+            target = np.load(case["target_path"])
+            rows.append({"id": case["id"], **M.case_metrics(pred, target)})
+    status = {"failed": False, "reason": None, "seconds": round(seconds, 2)}
+    if error is None:
+        mean = M.aggregate(rows)
+        if mean["fscore"] < baseline["fscore"]:
+            error = (
+                f"mean F-score {mean['fscore']:.4f} is below the copied-input reference "
+                f"{baseline['fscore']:.4f} (task not solved)"
+            )
+    if error is not None:
+        status.update({"failed": True, "reason": error})
+        return {"aggregate": M.failure_metrics(), "per_case": rows, "status": status}
+    return {"aggregate": mean, "per_case": rows, "status": status}
+
+
+def copied_input_reference(cases: list[dict]) -> dict[str, float]:
+    rows = [M.case_metrics(np.load(case["input_path"]), np.load(case["target_path"])) for case in cases]
+    return M.aggregate(rows)
+
+
+def load_existing(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return None
+    if payload.get("format_version") != FORMAT_VERSION or payload.get("slice") != SLICE:
+        return None
+    return payload
+
+
+def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: bool, reuse: bool) -> dict:
+    scores = (load_existing(output) if merge else None) or {
+        "format_version": FORMAT_VERSION,
         "slice": SLICE,
-        "split": SPLIT_DESCRIPTION,
+        "split": "Visible procedural train split generated by data/procedural_shapes.py.",
+        "evaluation": M.evaluation_settings(),
         "experiments": {},
         "per_case": {},
-        "run_paths": {},
+        "status": {},
+        "input_reference": {},
     }
-    for experiment, runs in sorted(grouped_runs.items()):
-        if experiment not in EXPERIMENTS:
-            raise ValueError(f"unsupported train-slice experiment {experiment!r}")
-        run_results = [
-            _evaluate_one(
-                run,
-                experiment=experiment,
-                outputs_root=outputs_root,
-                manifest=manifest,
-                chunk_size=chunk_size,
-                target_key=target_key,
-                pred_key=pred_key,
+    scores["evaluation"] = M.evaluation_settings()
+    for experiment in experiments:
+        cases = load_cases(experiment)
+        baseline = copied_input_reference(cases)
+        scores["input_reference"][experiment] = baseline
+        scores["evaluation"].setdefault("num_cases", {})[experiment] = len(cases)
+        results = scores["experiments"].setdefault(experiment, {"results": {}})["results"]
+        per_case = scores["per_case"].setdefault(experiment, {})
+        status = scores["status"].setdefault(experiment, {})
+        for run_dir in run_dirs:
+            name = run_dir.name
+            print(f"[{SLICE}] {experiment} :: {name}", flush=True)
+            outcome = score_experiment(run_dir, experiment, cases, baseline, reuse)
+            results[name] = outcome["aggregate"]
+            per_case[name] = outcome["per_case"]
+            status[name] = outcome["status"]
+            flag = "FAILED: " + outcome["status"]["reason"] if outcome["status"]["failed"] else "ok"
+            print(
+                f"    chamfer_l1={results[name]['chamfer_l1']:.5f} fscore={results[name]['fscore']:.4f} {flag}",
+                flush=True,
             )
-            for run in runs
-        ]
-        scores["experiments"][experiment] = {
-            "results": {row["name"]: row["aggregate"] for row in run_results}
-        }
-        scores["per_case"][experiment] = {
-            row["name"]: row["per_case"] for row in run_results
-        }
-        scores["run_paths"][experiment] = {
-            _run_name(run): str(_resolve_run_path(run, outputs_root)) for run in runs
-        }
-
-    scoring_dir.mkdir(parents=True, exist_ok=True)
-    output_path = scoring_dir / OUTPUT_FILE
-    output_path.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(scores, indent=2, sort_keys=False) + "\n")
+    print(f"wrote {output}")
     return scores
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("runs", nargs="*", help="Run names under outputs/ or direct output directories")
-    parser.add_argument("--outputs-root", default="outputs", type=Path)
-    parser.add_argument("--manifest", type=Path, help="Optional JSON/JSONL/CSV pair manifest")
-    parser.add_argument("--scoring-dir", default=Path("scoring"), type=Path)
-    parser.add_argument("--experiment", choices=sorted(EXPERIMENTS), help="Score all supplied runs under one experiment")
-    parser.add_argument("--fscore-threshold", type=float, help="Accepted for evaluate.sh CLI compatibility; split thresholds are fixed")
-    parser.add_argument("--chunk-size", default=4096, type=int)
-    parser.add_argument("--target-key", help="Array key inside target .npz files")
-    parser.add_argument("--pred-key", help="Array key inside prediction .npz files")
-    parser.add_argument("--merge-existing", action="store_true", help="Accepted for evaluate.sh CLI compatibility; ignored")
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = parse_args()
-    del args.fscore_threshold, args.merge_existing
-    grouped_runs = _group_runs(args.runs, args.experiment, args.outputs_root)
-    evaluate(
-        grouped_runs,
-        outputs_root=args.outputs_root,
-        manifest=args.manifest,
-        scoring_dir=args.scoring_dir,
-        chunk_size=args.chunk_size,
-        target_key=args.target_key,
-        pred_key=args.pred_key,
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Score methods on the visible train split.")
+    parser.add_argument("runs", nargs="*", help="run directories containing method.json (default: all under outputs/)")
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    parser.add_argument("--experiments", nargs="+", default=list(EXPERIMENTS), choices=list(EXPERIMENTS))
+    parser.add_argument(
+        "--reuse-predictions",
+        action="store_true",
+        help="skip running a method when all of its train predictions already exist",
     )
+    args = parser.parse_args(argv)
+    if args.runs:
+        run_dirs = []
+        for run in args.runs:
+            path = Path(run)
+            if not path.is_absolute() and not path.exists():
+                path = OUTPUTS_ROOT / run
+            if not (path / "method.json").is_file():
+                raise SystemExit(f"{path} has no method.json")
+            run_dirs.append(path.resolve())
+    else:
+        run_dirs = [path.resolve() for path in discover_runs()]
+    if not run_dirs:
+        raise SystemExit("no methods found: create outputs/<run>/method.json (see the docstring)")
+    evaluate(run_dirs, args.experiments, Path(args.output), merge=bool(args.runs), reuse=args.reuse_predictions)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

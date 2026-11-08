@@ -1,24 +1,16 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Standard evaluation entry point: score methods on the visible train split
+# and write scoring/scores.json.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+# Every method is a directory outputs/<run>/ with a method.json whose
+# "command" reconstructs the point clouds listed in {inputs} into
+# {outputs}/<id>.npy (see eval/train/evaluate.py). With no run arguments,
+# every outputs/*/method.json is scored. Uses only code in eval/ and data/.
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
+# Usage:
+#   bash scripts/evaluate.sh                      # all registered methods
+#   bash scripts/evaluate.sh outputs/my_run       # selected runs
+#   bash scripts/evaluate.sh --reuse-predictions  # reuse existing train predictions
 
 set -e
 
@@ -26,4 +18,4 @@ cd /home/user
 
 mkdir -p scoring
 
-python -m eval.evaluate_outputs "$@"
+python -m eval.train.evaluate --output scoring/scores.json "$@"

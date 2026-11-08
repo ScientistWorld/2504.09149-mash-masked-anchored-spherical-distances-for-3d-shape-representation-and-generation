@@ -1,9 +1,8 @@
 #!/bin/bash
-# Evaluate the held-out test slice of method output artifacts.
+# Score methods on the held-out test split -> scoring/scores_test.json.
 #
-# Contract mirrors scripts/evaluate.sh. With no run arguments, this scores every
-# method entry present in scoring/scores_train.json; if that file does not yet
-# exist, it falls back to enumerating method output directories under outputs/.
+# With no arguments, every outputs/*/method.json is run on held-out inputs
+# that eval/test/ generates at test time, and its raw outputs are scored.
 
 set -e
 
