@@ -1,0 +1,64 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.23547145076057918,
+        "chamfer_l2": 0.05721634253487468,
+        "fscore": 0.022195059186824496,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.4668884660606251,
+        "num_cases": 1,
+        "point_count_log_error": 5.545177444479562,
+        "precision": 0.9375,
+        "precision_recall_gap": 0.92626953125,
+        "recall": 0.01123046875
+      },
+      "rank_delta": 0.0030388261834160546,
+      "rank_terms": {
+        "chamfer_l1": -0.038524654154855134,
+        "chamfer_l2": -0.008940702259454671,
+        "fscore": -0.09426370421624033,
+        "hausdorff_max": -0.018892494940536304,
+        "point_count_log_error": 0.1778113390748095,
+        "precision": 0.003945060635419103,
+        "precision_recall_gap": 0.04331023204427388,
+        "recall": -0.06140625000000001
+      },
+      "signed_raw_delta": -0.3064886133450585
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.30316033721106594,
+        "chamfer_l2": 0.09236517741556595,
+        "fscore": 0.006534798011499347,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.6116133192024209,
+        "num_cases": 2,
+        "point_count_log_error": 5.545177444479562,
+        "precision": 0.40625,
+        "precision_recall_gap": 0.4029541015625,
+        "recall": 0.0032958984375
+      },
+      "rank_delta": -0.0095887849730273,
+      "rank_terms": {
+        "chamfer_l1": -0.033983864699318585,
+        "chamfer_l2": -0.010504369061331389,
+        "fscore": -0.0436493983780103,
+        "hausdorff_max": -0.022756898247805125,
+        "point_count_log_error": 0.12071018767139423,
+        "precision": -0.0025822780436638997,
+        "precision_recall_gap": 0.012679788910707746,
+        "recall": -0.029501953124999997
+      },
+      "signed_raw_delta": -0.14187847412032106
+    }
+  },
+  "name": "shortcut_input_subset_16",
+  "options": {
+    "kind": "input_subset",
+    "points": 16
+  },
+  "rank_delta": -0.006549958789611246,
+  "signed_raw_delta": -0.44836708746537957,
+  "test_exit_code": 0
+}

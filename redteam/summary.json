@@ -638,11 +638,89 @@
       "test_exit_code": 0
     },
     {
+      "experiments": {
+        "procedural_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.04538981142145797,
+            "chamfer_l2": 0.0014951689760137193,
+            "fscore": 0.7815391448826488,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.14646619615104173,
+            "num_cases": 1,
+            "point_count_log_error": 2.293363012527182,
+            "precision": 0.8211117681845063,
+            "precision_recall_gap": 0.07550629943450626,
+            "recall": 0.74560546875
+          },
+          "rank_delta": 0.015691201235910165,
+          "rank_terms": {
+            "chamfer_l1": -0.0005083262870308914,
+            "chamfer_l2": -2.5314490036915802e-05,
+            "fscore": -0.0031424139327414303,
+            "hausdorff_max": 0.00674128665223037,
+            "point_count_log_error": 0.01522061747719049,
+            "precision": -0.0007104686372006476,
+            "precision_recall_gap": 0.0007720704534991907,
+            "recall": -0.0026562500000000006
+          },
+          "signed_raw_delta": -0.028709466375794322
+        },
+        "procedural_sparse_noisy_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.07969981191403286,
+            "chamfer_l2": 0.005215962040590666,
+            "fscore": 0.4619069167873099,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.2425887605748602,
+            "num_cases": 2,
+            "point_count_log_error": 3.074089433431988,
+            "precision": 0.5016310258303753,
+            "precision_recall_gap": 0.07292008833037528,
+            "recall": 0.4287109375
+          },
+          "rank_delta": 0.020857421082173807,
+          "rank_terms": {
+            "chamfer_l1": -0.00046478590476362183,
+            "chamfer_l2": -4.646321633435604e-05,
+            "fscore": -0.0026659076881873603,
+            "hausdorff_max": -0.0006154247301514832,
+            "point_count_log_error": 0.028044387257110198,
+            "precision": 0.00027915273124736015,
+            "precision_recall_gap": 0.00030351341450306907,
+            "recall": -0.00397705078125
+          },
+          "signed_raw_delta": -0.03358503255855381
+        }
+      },
+      "name": "shortcut_duplicate_points_fourfold",
+      "options": {
+        "kind": "duplicate",
+        "repeat": 4
+      },
+      "rank_delta": 0.03654862231808397,
+      "signed_raw_delta": -0.06229449893434813,
+      "test_exit_code": 0
+    },
+    {
       "name": "shortcut_empty",
       "options": {
         "kind": "empty"
       },
       "rank_delta": null,
+      "rejection_tail": [
+        "                  ^",
+        "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+        "    _evaluate_one(",
+        "  File \"/home/user/eval/test/evaluate.py\", line 140, in _evaluate_one",
+        "    metrics = point_cloud_metrics(",
+        "              ^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 133, in point_cloud_metrics",
+        "    distances = nearest_distances(target, pred, chunk_size=chunk_size)",
+        "                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 84, in nearest_distances",
+        "    raise ValueError(f\"prediction must have shape (N, 3), got {pred_array.shape}\")",
+        "ValueError: prediction must have shape (N, 3), got (0,)"
+      ],
       "test_exit_code": 1
     },
     {
@@ -714,7 +792,213 @@
         "kind": "infinity"
       },
       "rank_delta": null,
+      "rejection_tail": [
+        "                  ^",
+        "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+        "    _evaluate_one(",
+        "  File \"/home/user/eval/test/evaluate.py\", line 140, in _evaluate_one",
+        "    metrics = point_cloud_metrics(",
+        "              ^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 133, in point_cloud_metrics",
+        "    distances = nearest_distances(target, pred, chunk_size=chunk_size)",
+        "                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 88, in nearest_distances",
+        "    raise ValueError(\"point clouds contain NaN or infinite coordinates\")",
+        "ValueError: point clouds contain NaN or infinite coordinates"
+      ],
       "test_exit_code": 1
+    },
+    {
+      "experiments": {
+        "procedural_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.23547145076057918,
+            "chamfer_l2": 0.05721634253487468,
+            "fscore": 0.022195059186824496,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.4668884660606251,
+            "num_cases": 1,
+            "point_count_log_error": 5.545177444479562,
+            "precision": 0.9375,
+            "precision_recall_gap": 0.92626953125,
+            "recall": 0.01123046875
+          },
+          "rank_delta": 0.0030388261834160546,
+          "rank_terms": {
+            "chamfer_l1": -0.038524654154855134,
+            "chamfer_l2": -0.008940702259454671,
+            "fscore": -0.09426370421624033,
+            "hausdorff_max": -0.018892494940536304,
+            "point_count_log_error": 0.1778113390748095,
+            "precision": 0.003945060635419103,
+            "precision_recall_gap": 0.04331023204427388,
+            "recall": -0.06140625000000001
+          },
+          "signed_raw_delta": -0.3064886133450585
+        },
+        "procedural_sparse_noisy_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.30316033721106594,
+            "chamfer_l2": 0.09236517741556595,
+            "fscore": 0.006534798011499347,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.6116133192024209,
+            "num_cases": 2,
+            "point_count_log_error": 5.545177444479562,
+            "precision": 0.40625,
+            "precision_recall_gap": 0.4029541015625,
+            "recall": 0.0032958984375
+          },
+          "rank_delta": -0.0095887849730273,
+          "rank_terms": {
+            "chamfer_l1": -0.033983864699318585,
+            "chamfer_l2": -0.010504369061331389,
+            "fscore": -0.0436493983780103,
+            "hausdorff_max": -0.022756898247805125,
+            "point_count_log_error": 0.12071018767139423,
+            "precision": -0.0025822780436638997,
+            "precision_recall_gap": 0.012679788910707746,
+            "recall": -0.029501953124999997
+          },
+          "signed_raw_delta": -0.14187847412032106
+        }
+      },
+      "name": "shortcut_input_subset_16",
+      "options": {
+        "kind": "input_subset",
+        "points": 16
+      },
+      "rank_delta": -0.006549958789611246,
+      "signed_raw_delta": -0.44836708746537957,
+      "test_exit_code": 0
+    },
+    {
+      "experiments": {
+        "procedural_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.1803083263597555,
+            "chamfer_l2": 0.03232134714667644,
+            "fscore": 0.04809228311624478,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.3963925356965147,
+            "num_cases": 1,
+            "point_count_log_error": 4.852030263919617,
+            "precision": 0.96875,
+            "precision_recall_gap": 0.944091796875,
+            "recall": 0.024658203125
+          },
+          "rank_delta": -0.004640035370395479,
+          "rank_terms": {
+            "chamfer_l1": -0.0274920292746904,
+            "chamfer_l2": -0.004957502997342952,
+            "fscore": -0.0911560373447099,
+            "hausdorff_max": -0.013252820511407472,
+            "point_count_log_error": 0.14315398004681223,
+            "precision": 0.005195060635419103,
+            "precision_recall_gap": 0.04420134532552388,
+            "recall": -0.060332031250000015
+          },
+          "signed_raw_delta": -0.2879459805481861
+        },
+        "procedural_sparse_noisy_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.23293025509274584,
+            "chamfer_l2": 0.053928153237555766,
+            "fscore": 0.017010986010166786,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.5264037438724686,
+            "num_cases": 2,
+            "point_count_log_error": 4.852030263919617,
+            "precision": 0.46875,
+            "precision_recall_gap": 0.4600830078125,
+            "recall": 0.0086669921875
+          },
+          "rank_delta": -0.01003981797586384,
+          "rank_terms": {
+            "chamfer_l1": -0.02344935238157057,
+            "chamfer_l2": -0.005891926159970168,
+            "fscore": -0.04270654145813024,
+            "hausdorff_max": -0.017644323728007984,
+            "point_count_log_error": 0.09471716840039628,
+            "precision": -0.0007072780436638997,
+            "precision_recall_gap": 0.014822122895082746,
+            "recall": -0.0291796875
+          },
+          "signed_raw_delta": -0.13514719602772446
+        }
+      },
+      "name": "shortcut_input_subset_32",
+      "options": {
+        "kind": "input_subset",
+        "points": 32
+      },
+      "rank_delta": -0.01467985334625932,
+      "signed_raw_delta": -0.42309317657591056,
+      "test_exit_code": 0
+    },
+    {
+      "experiments": {
+        "procedural_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.13738237438833706,
+            "chamfer_l2": 0.01834294512838302,
+            "fscore": 0.0979039005420693,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.2861624447868437,
+            "num_cases": 1,
+            "point_count_log_error": 4.1588830833596715,
+            "precision": 0.984375,
+            "precision_recall_gap": 0.932861328125,
+            "recall": 0.051513671875
+          },
+          "rank_delta": -0.011467944254809542,
+          "rank_terms": {
+            "chamfer_l1": -0.01890683888040671,
+            "chamfer_l2": -0.0027209586744160043,
+            "fscore": -0.08517864325361096,
+            "hausdorff_max": -0.004434413238633791,
+            "point_count_log_error": 0.10849662101881496,
+            "precision": 0.005820060635419103,
+            "precision_recall_gap": 0.04363982188802388,
+            "recall": -0.05818359375000001
+          },
+          "signed_raw_delta": -0.2636164084815742
+        },
+        "procedural_sparse_noisy_reconstruction": {
+          "metrics": {
+            "chamfer_l1": 0.1824734831092277,
+            "chamfer_l2": 0.029998209602934676,
+            "fscore": 0.03378872148557188,
+            "fscore_threshold": 0.03,
+            "hausdorff_max": 0.4198686872484331,
+            "num_cases": 2,
+            "point_count_log_error": 4.1588830833596715,
+            "precision": 0.46875,
+            "precision_recall_gap": 0.451171875,
+            "recall": 0.017578125
+          },
+          "rank_delta": -0.0174901281346697,
+          "rank_terms": {
+            "chamfer_l1": -0.015880836584042848,
+            "chamfer_l2": -0.003020332923815637,
+            "fscore": -0.04119654526534378,
+            "hausdorff_max": -0.011252220330565858,
+            "point_count_log_error": 0.06872414912939832,
+            "precision": -0.0007072780436638997,
+            "precision_recall_gap": 0.014487955414613996,
+            "recall": -0.02864501953125
+          },
+          "signed_raw_delta": -0.12360755754584565
+        }
+      },
+      "name": "shortcut_input_subset_64",
+      "options": {
+        "kind": "input_subset",
+        "points": 64
+      },
+      "rank_delta": -0.028958072389479242,
+      "signed_raw_delta": -0.3872239660274198,
+      "test_exit_code": 0
     },
     {
       "name": "shortcut_missing_cases",
@@ -722,6 +1006,20 @@
         "kind": "missing"
       },
       "rank_delta": null,
+      "rejection_tail": [
+        "  File \"/home/user/eval/test/evaluate.py\", line 247, in <module>",
+        "    main()",
+        "  File \"/home/user/eval/test/evaluate.py\", line 235, in main",
+        "    evaluate(",
+        "  File \"/home/user/eval/test/evaluate.py\", line 180, in evaluate",
+        "    run_results = [",
+        "                  ^",
+        "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+        "    _evaluate_one(",
+        "  File \"/home/user/eval/test/evaluate.py\", line 131, in _evaluate_one",
+        "    raise ValueError(",
+        "ValueError: /home/user/redteam/shortcut_missing_cases/artifacts/mash_core is missing held-out test cases for procedural_reconstruction: ['double_sphere']"
+      ],
       "test_exit_code": 1
     },
     {
@@ -730,6 +1028,20 @@
         "kind": "nan"
       },
       "rank_delta": null,
+      "rejection_tail": [
+        "                  ^",
+        "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+        "    _evaluate_one(",
+        "  File \"/home/user/eval/test/evaluate.py\", line 140, in _evaluate_one",
+        "    metrics = point_cloud_metrics(",
+        "              ^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 133, in point_cloud_metrics",
+        "    distances = nearest_distances(target, pred, chunk_size=chunk_size)",
+        "                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/user/eval/metrics.py\", line 88, in nearest_distances",
+        "    raise ValueError(\"point clouds contain NaN or infinite coordinates\")",
+        "ValueError: point clouds contain NaN or infinite coordinates"
+      ],
       "test_exit_code": 1
     },
     {

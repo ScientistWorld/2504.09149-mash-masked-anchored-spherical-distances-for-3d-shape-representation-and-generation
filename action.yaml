@@ -1,4 +1,4 @@
 action: submit
-gpus: 1
+gpus: 0
 test: true
-notes: "Bundled audit: three reference seeds, stronger/weaker fitting variants, and artifact shortcuts through the unchanged no-argument hidden test."
+notes: "CPU-only follow-up audit: reuse trained outputs, test fourfold duplicate predictions and 16/32/64-point copied-input shortcuts through the unchanged hidden test."
