@@ -1,0 +1,32 @@
+{
+  "first_bundle_cases": 21,
+  "followup_cases": 4,
+  "jobs": [
+    {
+      "completed_at": 1794100337.4820976,
+      "duration": 2341.487996816635,
+      "gpus": 1,
+      "preempted_and_resumed": true,
+      "returncode": 0,
+      "run_id": "d1fbb366-932",
+      "started_at": 1794097995.9941008,
+      "status": "completed",
+      "submitted_at": 1794097941.0188346,
+      "test": true
+    },
+    {
+      "completed_at": 1794100517.6252022,
+      "duration": 60.042553663253784,
+      "gpus": 0,
+      "preempted_and_resumed": false,
+      "returncode": 0,
+      "run_id": "d071d37f-ae1",
+      "started_at": 1794100457.5826485,
+      "status": "completed",
+      "submitted_at": 1794100445.7055311,
+      "test": true
+    }
+  ],
+  "notes": "Artifact-only audit; trained outputs reused by CPU follow-up. Original evaluators invoked without test arguments and without Python environment changes.",
+  "total_cases": 25
+}

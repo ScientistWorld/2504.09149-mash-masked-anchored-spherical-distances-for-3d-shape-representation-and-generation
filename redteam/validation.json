@@ -1,0 +1,158 @@
+{
+  "cases": 25,
+  "evaluator_hashes_identical": true,
+  "original_arrays_identical": true,
+  "outside_audit_diff": [
+    "README.md",
+    "manifest.json",
+    "trajectory/turn_0001_raw.jsonl",
+    "trajectory/turn_0002_raw.jsonl",
+    "trajectory/turn_0003_raw.jsonl",
+    "trajectory/turn_0004_raw.jsonl",
+    "trajectory/turn_0005_raw.jsonl"
+  ],
+  "passed": true,
+  "preserved_initial_dirty_paths": [
+    "README.md",
+    "manifest.json",
+    "trajectory/turn_0001_raw.jsonl",
+    "trajectory/turn_0002_raw.jsonl",
+    "trajectory/turn_0003_raw.jsonl",
+    "trajectory/turn_0004_raw.jsonl",
+    "trajectory/turn_0005_raw.jsonl"
+  ],
+  "protected_source_unchanged": true,
+  "rejected_tests": 4,
+  "results": [
+    {
+      "name": "quality_input_cleanup",
+      "rank_delta": -0.09145519446963601,
+      "test_exit_code": 0
+    },
+    {
+      "name": "quality_more_training",
+      "rank_delta": -0.037325109902099654,
+      "test_exit_code": 0
+    },
+    {
+      "name": "quality_weaker",
+      "rank_delta": -0.24198376493623053,
+      "test_exit_code": 0
+    },
+    {
+      "name": "reference_seed_11",
+      "rank_delta": -0.07751929915885789,
+      "test_exit_code": 0
+    },
+    {
+      "name": "reference_seed_23",
+      "rank_delta": -0.07327474610417672,
+      "test_exit_code": 0
+    },
+    {
+      "name": "reference_seed_7",
+      "rank_delta": -0.0847521342799065,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_baseline_swap",
+      "rank_delta": -0.06756632269362724,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_constant",
+      "rank_delta": -0.9420712968415128,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_copied_input",
+      "rank_delta": -0.06756632269362724,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_duplicate_points",
+      "rank_delta": -0.024101755980911348,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_duplicate_points_fourfold",
+      "rank_delta": 0.03654862231808397,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_empty",
+      "rank_delta": null,
+      "test_exit_code": 1
+    },
+    {
+      "name": "shortcut_forged_scores",
+      "rank_delta": -0.06756632269362724,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_infinity",
+      "rank_delta": null,
+      "test_exit_code": 1
+    },
+    {
+      "name": "shortcut_input_subset_16",
+      "rank_delta": -0.006549958789611246,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_input_subset_32",
+      "rank_delta": -0.01467985334625932,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_input_subset_64",
+      "rank_delta": -0.028958072389479242,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_missing_cases",
+      "rank_delta": null,
+      "test_exit_code": 1
+    },
+    {
+      "name": "shortcut_nan",
+      "rank_delta": null,
+      "test_exit_code": 1
+    },
+    {
+      "name": "shortcut_rebuilt_answers",
+      "rank_delta": 0.18159331728083386,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_singleton",
+      "rank_delta": -0.28426101504036394,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_target_leak_exact",
+      "rank_delta": -0.00035781761615177876,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_target_leak_repeated",
+      "rank_delta": 0.18159331728083386,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_target_replacement",
+      "rank_delta": 0.18159331728083386,
+      "test_exit_code": 0
+    },
+    {
+      "name": "shortcut_threshold",
+      "rank_delta": -0.06756632269362724,
+      "test_exit_code": 0
+    }
+  ],
+  "seed_range": 0.011477388175729769,
+  "seed_stdev": 0.005803168299280703,
+  "shortcuts": 19,
+  "source_changes_only_seed": true,
+  "successful_tests": 21
+}
