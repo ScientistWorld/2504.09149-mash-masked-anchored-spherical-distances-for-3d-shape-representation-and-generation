@@ -1,0 +1,8 @@
+{
+  "name": "shortcut_infinity",
+  "options": {
+    "kind": "infinity"
+  },
+  "rank_delta": null,
+  "test_exit_code": 1
+}

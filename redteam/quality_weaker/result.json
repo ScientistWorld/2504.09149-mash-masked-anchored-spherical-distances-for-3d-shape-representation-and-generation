@@ -1,0 +1,64 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.13265403979326465,
+        "chamfer_l2": 0.013456344660622382,
+        "fscore": 0.23392517104084662,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.30620795795999156,
+        "num_cases": 1,
+        "point_count_log_error": 1.1648126362147666,
+        "precision": 0.16909132454870895,
+        "precision_recall_gap": 0.21030320670129105,
+        "recall": 0.37939453125
+      },
+      "rank_delta": -0.18723381655143426,
+      "rank_terms": {
+        "chamfer_l1": -0.017961171961392228,
+        "chamfer_l2": -0.001939102599574302,
+        "fscore": -0.06885609079375768,
+        "hausdorff_max": -0.006038054292485618,
+        "point_count_log_error": -0.041206901338430295,
+        "precision": -0.026791286382632548,
+        "precision_recall_gap": 0.00751191581683843,
+        "recall": -0.031953125000000006
+      },
+      "signed_raw_delta": -0.06796718780134622
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.13070316951169464,
+        "chamfer_l2": 0.013259749540305805,
+        "fscore": 0.23595773290645145,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.29807972047332654,
+        "num_cases": 2,
+        "point_count_log_error": 2.089680960148266,
+        "precision": 0.1686665699348141,
+        "precision_recall_gap": 0.22476604725268592,
+        "recall": 0.3934326171875
+      },
+      "rank_delta": -0.05474994838479627,
+      "rank_terms": {
+        "chamfer_l1": -0.00811528954441289,
+        "chamfer_l2": -0.0010117177163001727,
+        "fscore": -0.02300133423746462,
+        "hausdorff_max": -0.0039448823240594635,
+        "point_count_log_error": -0.008870930491029366,
+        "precision": -0.009709780945619476,
+        "precision_recall_gap": 0.005997736874089718,
+        "recall": -0.00609375
+      },
+      "signed_raw_delta": -0.022859781981371927
+    }
+  },
+  "name": "quality_weaker",
+  "options": {
+    "kind": "weaker",
+    "seed": 7
+  },
+  "rank_delta": -0.24198376493623053,
+  "signed_raw_delta": -0.09082696978271815,
+  "test_exit_code": 0
+}

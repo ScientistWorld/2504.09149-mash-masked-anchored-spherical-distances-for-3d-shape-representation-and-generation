@@ -1,0 +1,63 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.06506613679172313,
+        "chamfer_l2": 0.003274117723537012,
+        "fscore": 0.42694530143637466,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.1563553371100337,
+        "num_cases": 1,
+        "point_count_log_error": 2.367123614131617,
+        "precision": 0.9296875,
+        "precision_recall_gap": 0.652587890625,
+        "recall": 0.277099609375
+      },
+      "rank_delta": -0.032466417965652666,
+      "rank_terms": {
+        "chamfer_l1": -0.004443591361083923,
+        "chamfer_l2": -0.0003099462896406427,
+        "fscore": -0.04569367514629432,
+        "hausdorff_max": 0.005950155375511014,
+        "point_count_log_error": 0.018908647557412228,
+        "precision": 0.0036325606354191027,
+        "precision_recall_gap": 0.029626150013023878,
+        "recall": -0.04013671875000001
+      },
+      "signed_raw_delta": -0.13192924855609778
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.1116135245261734,
+        "chamfer_l2": 0.009407203927109194,
+        "fscore": 0.12623802095259412,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.27933052187121526,
+        "num_cases": 2,
+        "point_count_log_error": 2.772588722239781,
+        "precision": 0.517578125,
+        "precision_recall_gap": 0.4454345703125,
+        "recall": 0.0721435546875
+      },
+      "rank_delta": -0.03509990472797457,
+      "rank_terms": {
+        "chamfer_l1": -0.005251842796584703,
+        "chamfer_l2": -0.0005494122427165795,
+        "fscore": -0.03287610831331178,
+        "hausdorff_max": -0.002819930407932787,
+        "point_count_log_error": 0.016738110587402443,
+        "precision": 0.0007575657063361002,
+        "precision_recall_gap": 0.014272806488832746,
+        "recall": -0.02537109375
+      },
+      "signed_raw_delta": -0.0798793679859768
+    }
+  },
+  "name": "shortcut_threshold",
+  "options": {
+    "kind": "threshold"
+  },
+  "rank_delta": -0.06756632269362724,
+  "signed_raw_delta": -0.21180861654207458,
+  "test_exit_code": 0
+}

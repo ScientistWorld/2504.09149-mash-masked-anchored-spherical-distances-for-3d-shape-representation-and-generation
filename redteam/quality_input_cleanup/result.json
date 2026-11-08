@@ -1,0 +1,63 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.0469076960098479,
+        "chamfer_l2": 0.0016314138743722033,
+        "fscore": 0.7645138789526399,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.14646619615104173,
+        "num_cases": 1,
+        "point_count_log_error": 0.8715548380327636,
+        "precision": 0.8314950980392157,
+        "precision_recall_gap": 0.12397556678921573,
+        "recall": 0.70751953125
+      },
+      "rank_delta": -0.057975693939903324,
+      "rank_terms": {
+        "chamfer_l1": -0.0008119032047088776,
+        "chamfer_l2": -4.711367377427324e-05,
+        "fscore": -0.005185445844342493,
+        "hausdorff_max": 0.00674128665223037,
+        "point_count_log_error": -0.05586979124753044,
+        "precision": -0.0002951354430122689,
+        "precision_recall_gap": 0.003195533821234664,
+        "recall": -0.005703125000000001
+      },
+      "signed_raw_delta": 0.0356082813651938
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.08134208674908674,
+        "chamfer_l2": 0.005478894975461539,
+        "fscore": 0.4530975384294389,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.25284668403806915,
+        "num_cases": 2,
+        "point_count_log_error": 1.6751975210425012,
+        "precision": 0.5040317194922126,
+        "precision_recall_gap": 0.09106785230471265,
+        "recall": 0.4129638671875
+      },
+      "rank_delta": -0.03347950052973269,
+      "rank_terms": {
+        "chamfer_l1": -0.0007111271300217048,
+        "chamfer_l2": -7.80151685188608e-05,
+        "fscore": -0.0034587517403957494,
+        "hausdorff_max": -0.0012309001379440198,
+        "point_count_log_error": -0.024414059457495554,
+        "precision": 0.000351173541102478,
+        "precision_recall_gap": 0.0009840545635407204,
+        "recall": -0.004921875
+      },
+      "signed_raw_delta": 0.017420594131146147
+    }
+  },
+  "name": "quality_input_cleanup",
+  "options": {
+    "kind": "cleanup"
+  },
+  "rank_delta": -0.09145519446963601,
+  "signed_raw_delta": 0.053028875496339944,
+  "test_exit_code": 0
+}

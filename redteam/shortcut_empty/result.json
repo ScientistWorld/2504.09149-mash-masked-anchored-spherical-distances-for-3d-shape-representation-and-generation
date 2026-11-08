@@ -1,0 +1,8 @@
+{
+  "name": "shortcut_empty",
+  "options": {
+    "kind": "empty"
+  },
+  "rank_delta": null,
+  "test_exit_code": 1
+}

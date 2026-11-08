@@ -1,0 +1,64 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.0381649390567337,
+        "chamfer_l2": 0.0009579733565727253,
+        "fscore": 0.8821140571699244,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.13888825505724958,
+        "num_cases": 1,
+        "point_count_log_error": 1.0403043172811746,
+        "precision": 0.887336093857833,
+        "precision_recall_gap": 0.010382968857832964,
+        "recall": 0.876953125
+      },
+      "rank_delta": -0.022854963994258952,
+      "rank_terms": {
+        "chamfer_l1": 0.0009366481859139617,
+        "chamfer_l2": 6.063680907364325e-05,
+        "fscore": 0.00892657554173165,
+        "hausdorff_max": 0.007347521939733742,
+        "point_count_log_error": -0.047432317285109896,
+        "precision": 0.001938504389732421,
+        "precision_recall_gap": -0.0024840960753344746,
+        "recall": 0.007851562500000001
+      },
+      "signed_raw_delta": 0.060288248857187095
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.07275130416980181,
+        "chamfer_l2": 0.004060554078827832,
+        "fscore": 0.4995831514832276,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.2400473542534821,
+        "num_cases": 2,
+        "point_count_log_error": 1.8679199183693207,
+        "precision": 0.48429460024468896,
+        "precision_recall_gap": 0.07666755345556533,
+        "recall": 0.5213623046875
+      },
+      "rank_delta": -0.014470145907840699,
+      "rank_terms": {
+        "chamfer_l1": 0.0005774902568710348,
+        "chamfer_l2": 9.218573907718393e-05,
+        "fscore": 0.0007249534344452363,
+        "hausdorff_max": -0.00046294035086879627,
+        "point_count_log_error": -0.017186969557739823,
+        "precision": -0.00024094003632323113,
+        "precision_recall_gap": 0.0004440433566976962,
+        "recall": 0.0015820312499999999
+      },
+      "signed_raw_delta": 0.01860223520408471
+    }
+  },
+  "name": "quality_more_training",
+  "options": {
+    "kind": "longer",
+    "seed": 7
+  },
+  "rank_delta": -0.037325109902099654,
+  "signed_raw_delta": 0.0788904840612718,
+  "test_exit_code": 0
+}

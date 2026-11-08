@@ -1,0 +1,64 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.04022604213388993,
+        "chamfer_l2": 0.0011290981786160434,
+        "fscore": 0.8479549598418619,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.12128221975231875,
+        "num_cases": 1,
+        "point_count_log_error": 0.9541395609149939,
+        "precision": 0.8904560413728255,
+        "precision_recall_gap": 0.08112986949782552,
+        "recall": 0.809326171875
+      },
+      "rank_delta": -0.032041424571899874,
+      "rank_terms": {
+        "chamfer_l1": 0.0005244275704827161,
+        "chamfer_l2": 3.325683754671235e-05,
+        "fscore": 0.004827483862364143,
+        "hausdorff_max": 0.00875600476412821,
+        "point_count_log_error": -0.051740555103418934,
+        "precision": 0.0020633022903321233,
+        "precision_recall_gap": 0.0010532489566651537,
+        "recall": 0.0024414062500000004
+      },
+      "signed_raw_delta": 0.05070580937729241
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.08424070496200678,
+        "chamfer_l2": 0.005914075156658348,
+        "fscore": 0.43949967689418906,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.25257248432002033,
+        "num_cases": 2,
+        "point_count_log_error": 1.5787700884322646,
+        "precision": 0.4368687839284294,
+        "precision_recall_gap": 0.031202770865363078,
+        "recall": 0.4432373046875
+      },
+      "rank_delta": -0.041233321532276844,
+      "rank_terms": {
+        "chamfer_l1": -0.00114591986195971,
+        "chamfer_l2": -0.00013023679026247795,
+        "fscore": -0.004682559278568235,
+        "hausdorff_max": -0.0012144481548610907,
+        "point_count_log_error": -0.028030088180379425,
+        "precision": -0.0016637145258110169,
+        "precision_recall_gap": -0.0012608859904348884,
+        "recall": -0.0031054687499999997
+      },
+      "signed_raw_delta": 0.02232983642351834
+    }
+  },
+  "name": "reference_seed_23",
+  "options": {
+    "kind": "reference",
+    "seed": 23
+  },
+  "rank_delta": -0.07327474610417672,
+  "signed_raw_delta": 0.07303564580081075,
+  "test_exit_code": 0
+}

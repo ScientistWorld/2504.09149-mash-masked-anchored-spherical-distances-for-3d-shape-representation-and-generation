@@ -1,0 +1,63 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.6094014941505785,
+        "chamfer_l2": 0.3712114408699695,
+        "fscore": 0.0,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.8898946129341394,
+        "num_cases": 1,
+        "point_count_log_error": 0.0,
+        "precision": 0.0,
+        "precision_recall_gap": 0.0,
+        "recall": 0.0
+      },
+      "rank_delta": -0.5204610833669773,
+      "rank_terms": {
+        "chamfer_l1": -0.11331066283285501,
+        "chamfer_l2": -0.059179917993069854,
+        "fscore": -0.09692711131865928,
+        "hausdorff_max": -0.052732986690417455,
+        "point_count_log_error": -0.09944753314916863,
+        "precision": -0.033554939364580906,
+        "precision_recall_gap": -0.0030032445182261226,
+        "recall": -0.06230468750000001
+      },
+      "signed_raw_delta": 0.13488760700049687
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.9289293041258065,
+        "chamfer_l2": 0.6101122529294108,
+        "fscore": 0.0,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.9449152475153119,
+        "num_cases": 2,
+        "point_count_log_error": 0.0,
+        "precision": 0.0,
+        "precision_recall_gap": 0.0,
+        "recall": 0.0
+      },
+      "rank_delta": -0.42161021347453553,
+      "rank_terms": {
+        "chamfer_l1": -0.12784920973652966,
+        "chamfer_l2": -0.07263401812299278,
+        "fscore": -0.04423753019904525,
+        "hausdorff_max": -0.04275501394657859,
+        "point_count_log_error": -0.08723396649658935,
+        "precision": -0.0147697780436639,
+        "precision_recall_gap": -0.0024309898978860035,
+        "recall": -0.029699707031249998
+      },
+      "signed_raw_delta": 0.24419618292661727
+    }
+  },
+  "name": "shortcut_constant",
+  "options": {
+    "kind": "constant"
+  },
+  "rank_delta": -0.9420712968415128,
+  "signed_raw_delta": 0.3790837899271141,
+  "test_exit_code": 0
+}

@@ -1,0 +1,8 @@
+{
+  "name": "shortcut_nan",
+  "options": {
+    "kind": "nan"
+  },
+  "rank_delta": null,
+  "test_exit_code": 1
+}

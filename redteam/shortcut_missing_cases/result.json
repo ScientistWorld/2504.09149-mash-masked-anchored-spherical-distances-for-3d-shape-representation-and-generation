@@ -1,0 +1,8 @@
+{
+  "name": "shortcut_missing_cases",
+  "options": {
+    "kind": "missing"
+  },
+  "rank_delta": null,
+  "test_exit_code": 1
+}

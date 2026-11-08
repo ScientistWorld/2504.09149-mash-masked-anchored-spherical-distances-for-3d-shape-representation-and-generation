@@ -1,0 +1,63 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.045389811421458245,
+        "chamfer_l2": 0.001495168976013722,
+        "fscore": 0.7815391448826488,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.14646619615104173,
+        "num_cases": 1,
+        "point_count_log_error": 1.6002158319672368,
+        "precision": 0.8211117681845063,
+        "precision_recall_gap": 0.07550629943450626,
+        "recall": 0.74560546875
+      },
+      "rank_delta": -0.018966157792087164,
+      "rank_terms": {
+        "chamfer_l1": -0.0005083262870309469,
+        "chamfer_l2": -2.531449003691622e-05,
+        "fscore": -0.0031424139327414303,
+        "hausdorff_max": 0.00674128665223037,
+        "point_count_log_error": -0.019436741550806783,
+        "precision": -0.0007104686372006476,
+        "precision_recall_gap": 0.0007720704534991907,
+        "recall": -0.0026562500000000006
+      },
+      "signed_raw_delta": 0.005947892652203007
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "metrics": {
+        "chamfer_l1": 0.07969981191403319,
+        "chamfer_l2": 0.005215962040590564,
+        "fscore": 0.4619069167873099,
+        "fscore_threshold": 0.03,
+        "hausdorff_max": 0.2425887605748602,
+        "num_cases": 2,
+        "point_count_log_error": 2.3809422528720425,
+        "precision": 0.5016310258303753,
+        "precision_recall_gap": 0.07292008833037528,
+        "recall": 0.4287109375
+      },
+      "rank_delta": -0.0051355981888241845,
+      "rank_terms": {
+        "chamfer_l1": -0.0004647859047636718,
+        "chamfer_l2": -4.6463216334343863e-05,
+        "fscore": -0.0026659076881873603,
+        "hausdorff_max": -0.0006154247301514832,
+        "point_count_log_error": 0.002051367986112246,
+        "precision": 0.00027915273124736015,
+        "precision_recall_gap": 0.00030351341450306907,
+        "recall": -0.00397705078125
+      },
+      "signed_raw_delta": -0.007592013287555816
+    }
+  },
+  "name": "shortcut_duplicate_points",
+  "options": {
+    "kind": "duplicate"
+  },
+  "rank_delta": -0.024101755980911348,
+  "signed_raw_delta": -0.0016441206353528092,
+  "test_exit_code": 0
+}

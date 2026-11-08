@@ -1,0 +1,84 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "mash_core": {
+          "chamfer_l1": 0.04538981142145819,
+          "chamfer_l2": 0.001495168976013715,
+          "fscore": 0.7815391448826488,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.14646619615104173,
+          "num_cases": 1,
+          "point_count_log_error": 0.9070686514072915,
+          "precision": 0.8211117681845063,
+          "precision_recall_gap": 0.07550629943450626,
+          "recall": 0.74560546875
+        }
+      }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "results": {
+        "mash_sparse_noisy": {
+          "chamfer_l1": 0.0796998119140329,
+          "chamfer_l2": 0.0052159620405905355,
+          "fscore": 0.4619069167873099,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.2425887605748602,
+          "num_cases": 2,
+          "point_count_log_error": 1.6877950723120974,
+          "precision": 0.5016310258303753,
+          "precision_recall_gap": 0.07292008833037528,
+          "recall": 0.4287109375
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "mash_core": [
+        {
+          "chamfer_l1": 0.04538981142145819,
+          "chamfer_l2": 0.001495168976013715,
+          "fscore": 0.7815391448826488,
+          "hausdorff_max": 0.14646619615104173,
+          "id": "double_sphere",
+          "point_count_log_error": 0.9070686514072915,
+          "precision": 0.8211117681845063,
+          "precision_recall_gap": 0.07550629943450626,
+          "recall": 0.74560546875,
+          "slice": "test"
+        }
+      ]
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "mash_sparse_noisy": [
+        {
+          "chamfer_l1": 0.06536252212983076,
+          "chamfer_l2": 0.003146431079983435,
+          "fscore": 0.5766153755488326,
+          "hausdorff_max": 0.20571169330243533,
+          "id": "double_sphere",
+          "point_count_log_error": 1.5081921833075465,
+          "precision": 0.610384698508753,
+          "precision_recall_gap": 0.06399797975875299,
+          "recall": 0.54638671875,
+          "slice": "test"
+        },
+        {
+          "chamfer_l1": 0.09403710169823504,
+          "chamfer_l2": 0.007285493001197636,
+          "fscore": 0.3471984580257872,
+          "hausdorff_max": 0.2794658278472851,
+          "id": "torus",
+          "point_count_log_error": 1.8673979613166483,
+          "precision": 0.39287735315199757,
+          "precision_recall_gap": 0.08184219690199757,
+          "recall": 0.31103515625,
+          "slice": "test"
+        }
+      ]
+    }
+  },
+  "slice": "test",
+  "split": "Complementary held-out shape split over the procedural reconstruction outputs. Across the two procedural experiments, train and test each score three shape-condition cases."
+}

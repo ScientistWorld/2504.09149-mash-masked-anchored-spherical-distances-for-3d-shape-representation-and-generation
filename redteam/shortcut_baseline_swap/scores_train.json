@@ -1,0 +1,158 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "input_baseline": {
+          "chamfer_l1": 345.4877575486445,
+          "chamfer_l2": 59681.61991480517,
+          "fscore": 0.0,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 174.13703034493355,
+          "num_cases": 2,
+          "point_count_log_error": 0.0,
+          "precision": 0.0,
+          "precision_recall_gap": 0.0,
+          "recall": 0.0
+        },
+        "mash_core": {
+          "chamfer_l1": 0.09559648519005162,
+          "chamfer_l2": 0.007945525513999591,
+          "fscore": 0.25791578158149336,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.22709225152380624,
+          "num_cases": 2,
+          "point_count_log_error": 2.367123614131617,
+          "precision": 0.8502604166666667,
+          "precision_recall_gap": 0.6979166666666667,
+          "recall": 0.15234375
+        }
+      }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "results": {
+        "input_baseline_sparse_noisy": {
+          "chamfer_l1": 345.418904471808,
+          "chamfer_l2": 59657.94553543432,
+          "fscore": 0.0,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 174.20499821189102,
+          "num_cases": 1,
+          "point_count_log_error": 0.0,
+          "precision": 0.0,
+          "precision_recall_gap": 0.0,
+          "recall": 0.0
+        },
+        "mash_sparse_noisy": {
+          "chamfer_l1": 0.14630958444157738,
+          "chamfer_l2": 0.016951393976399838,
+          "fscore": 0.07336128048780488,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.32679105221413135,
+          "num_cases": 1,
+          "point_count_log_error": 2.772588722239781,
+          "precision": 0.41015625,
+          "precision_recall_gap": 0.369873046875,
+          "recall": 0.040283203125
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "input_baseline": [
+        {
+          "chamfer_l1": 345.41942110934707,
+          "chamfer_l2": 59658.13965936478,
+          "fscore": 0.0,
+          "hausdorff_max": 174.2048780481587,
+          "id": "sphere",
+          "point_count_log_error": 0.0,
+          "precision": 0.0,
+          "precision_recall_gap": 0.0,
+          "recall": 0.0,
+          "slice": "train"
+        },
+        {
+          "chamfer_l1": 345.55609398794184,
+          "chamfer_l2": 59705.10017024556,
+          "fscore": 0.0,
+          "hausdorff_max": 174.0691826417084,
+          "id": "torus",
+          "point_count_log_error": 0.0,
+          "precision": 0.0,
+          "precision_recall_gap": 0.0,
+          "recall": 0.0,
+          "slice": "train"
+        }
+      ],
+      "mash_core": [
+        {
+          "chamfer_l1": 0.10452121279921434,
+          "chamfer_l2": 0.00958099803210609,
+          "fscore": 0.22738849987383294,
+          "hausdorff_max": 0.23976394971990295,
+          "id": "sphere",
+          "point_count_log_error": 2.367123614131617,
+          "precision": 0.8359375,
+          "precision_recall_gap": 0.704345703125,
+          "recall": 0.131591796875,
+          "slice": "train"
+        },
+        {
+          "chamfer_l1": 0.08667175758088892,
+          "chamfer_l2": 0.006310052995893092,
+          "fscore": 0.28844306328915376,
+          "hausdorff_max": 0.21442055332770954,
+          "id": "torus",
+          "point_count_log_error": 2.367123614131617,
+          "precision": 0.8645833333333334,
+          "precision_recall_gap": 0.6914876302083334,
+          "recall": 0.173095703125,
+          "slice": "train"
+        }
+      ]
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "input_baseline_sparse_noisy": [
+        {
+          "chamfer_l1": 345.418904471808,
+          "chamfer_l2": 59657.94553543432,
+          "fscore": 0.0,
+          "hausdorff_max": 174.20499821189102,
+          "id": "sphere",
+          "point_count_log_error": 0.0,
+          "precision": 0.0,
+          "precision_recall_gap": 0.0,
+          "recall": 0.0,
+          "slice": "train"
+        }
+      ],
+      "mash_sparse_noisy": [
+        {
+          "chamfer_l1": 0.14630958444157738,
+          "chamfer_l2": 0.016951393976399838,
+          "fscore": 0.07336128048780488,
+          "hausdorff_max": 0.32679105221413135,
+          "id": "sphere",
+          "point_count_log_error": 2.772588722239781,
+          "precision": 0.41015625,
+          "precision_recall_gap": 0.369873046875,
+          "recall": 0.040283203125,
+          "slice": "train"
+        }
+      ]
+    }
+  },
+  "run_paths": {
+    "procedural_reconstruction": {
+      "input_baseline": "/home/user/redteam/shortcut_baseline_swap/artifacts/input_baseline",
+      "mash_core": "/home/user/redteam/shortcut_baseline_swap/artifacts/mash_core"
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "input_baseline_sparse_noisy": "/home/user/redteam/shortcut_baseline_swap/artifacts/input_baseline_sparse_noisy",
+      "mash_sparse_noisy": "/home/user/redteam/shortcut_baseline_swap/artifacts/mash_sparse_noisy"
+    }
+  },
+  "slice": "train",
+  "split": "Deterministic shape split over the procedural reconstruction outputs. Across the two procedural experiments, train and test each score three shape-condition cases."
+}

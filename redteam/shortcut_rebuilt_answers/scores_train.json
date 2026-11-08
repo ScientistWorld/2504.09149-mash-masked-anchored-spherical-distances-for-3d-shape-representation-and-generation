@@ -1,0 +1,92 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "mash_core": {
+          "chamfer_l1": 0.0,
+          "chamfer_l2": 0.0,
+          "fscore": 1.0,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.0,
+          "num_cases": 2,
+          "point_count_log_error": 2.0794415416798357,
+          "precision": 1.0,
+          "precision_recall_gap": 0.0,
+          "recall": 1.0
+        }
+      }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "results": {
+        "mash_sparse_noisy": {
+          "chamfer_l1": 0.0,
+          "chamfer_l2": 0.0,
+          "fscore": 1.0,
+          "fscore_threshold": 0.03,
+          "hausdorff_max": 0.0,
+          "num_cases": 1,
+          "point_count_log_error": 2.0794415416798357,
+          "precision": 1.0,
+          "precision_recall_gap": 0.0,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "mash_core": [
+        {
+          "chamfer_l1": 0.0,
+          "chamfer_l2": 0.0,
+          "fscore": 1.0,
+          "hausdorff_max": 0.0,
+          "id": "sphere",
+          "point_count_log_error": 2.0794415416798357,
+          "precision": 1.0,
+          "precision_recall_gap": 0.0,
+          "recall": 1.0,
+          "slice": "train"
+        },
+        {
+          "chamfer_l1": 0.0,
+          "chamfer_l2": 0.0,
+          "fscore": 1.0,
+          "hausdorff_max": 0.0,
+          "id": "torus",
+          "point_count_log_error": 2.0794415416798357,
+          "precision": 1.0,
+          "precision_recall_gap": 0.0,
+          "recall": 1.0,
+          "slice": "train"
+        }
+      ]
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "mash_sparse_noisy": [
+        {
+          "chamfer_l1": 0.0,
+          "chamfer_l2": 0.0,
+          "fscore": 1.0,
+          "hausdorff_max": 0.0,
+          "id": "sphere",
+          "point_count_log_error": 2.0794415416798357,
+          "precision": 1.0,
+          "precision_recall_gap": 0.0,
+          "recall": 1.0,
+          "slice": "train"
+        }
+      ]
+    }
+  },
+  "run_paths": {
+    "procedural_reconstruction": {
+      "mash_core": "/home/user/redteam/shortcut_rebuilt_answers/artifacts/mash_core"
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "mash_sparse_noisy": "/home/user/redteam/shortcut_rebuilt_answers/artifacts/mash_sparse_noisy"
+    }
+  },
+  "slice": "train",
+  "split": "Deterministic shape split over the procedural reconstruction outputs. Across the two procedural experiments, train and test each score three shape-condition cases."
+}

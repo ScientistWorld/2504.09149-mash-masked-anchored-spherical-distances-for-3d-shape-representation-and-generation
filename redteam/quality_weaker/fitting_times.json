@@ -1,0 +1,38 @@
+[
+  {
+    "case": "sphere",
+    "experiment": "procedural_reconstruction",
+    "points": 13047,
+    "seconds": 6.1989654949866235
+  },
+  {
+    "case": "torus",
+    "experiment": "procedural_reconstruction",
+    "points": 13393,
+    "seconds": 0.03799786209128797
+  },
+  {
+    "case": "double_sphere",
+    "experiment": "procedural_reconstruction",
+    "points": 13129,
+    "seconds": 0.0324482771102339
+  },
+  {
+    "case": "sphere",
+    "experiment": "procedural_sparse_noisy_reconstruction",
+    "points": 33068,
+    "seconds": 0.033588924910873175
+  },
+  {
+    "case": "torus",
+    "experiment": "procedural_sparse_noisy_reconstruction",
+    "points": 33329,
+    "seconds": 0.031443323008716106
+  },
+  {
+    "case": "double_sphere",
+    "experiment": "procedural_sparse_noisy_reconstruction",
+    "points": 32883,
+    "seconds": 0.031308554811403155
+  }
+]
