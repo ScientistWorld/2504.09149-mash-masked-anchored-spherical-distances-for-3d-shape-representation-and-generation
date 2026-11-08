@@ -4,6 +4,7 @@
   "original_arrays_identical": true,
   "outside_audit_diff": [
     "README.md",
+    "REDTEAM.md",
     "manifest.json",
     "trajectory/turn_0001_raw.jsonl",
     "trajectory/turn_0002_raw.jsonl",
