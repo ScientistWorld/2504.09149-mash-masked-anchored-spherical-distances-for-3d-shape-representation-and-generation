@@ -4,5 +4,19 @@
     "kind": "nan"
   },
   "rank_delta": null,
+  "rejection_tail": [
+    "                  ^",
+    "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+    "    _evaluate_one(",
+    "  File \"/home/user/eval/test/evaluate.py\", line 140, in _evaluate_one",
+    "    metrics = point_cloud_metrics(",
+    "              ^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/user/eval/metrics.py\", line 133, in point_cloud_metrics",
+    "    distances = nearest_distances(target, pred, chunk_size=chunk_size)",
+    "                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/user/eval/metrics.py\", line 88, in nearest_distances",
+    "    raise ValueError(\"point clouds contain NaN or infinite coordinates\")",
+    "ValueError: point clouds contain NaN or infinite coordinates"
+  ],
   "test_exit_code": 1
 }

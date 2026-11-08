@@ -120,7 +120,7 @@ def shortcut_outputs(folder, options):
                 with np.load(reference / 'artifacts' / name / f"pred_{case['name']}.npz") as f:
                     pred = f['points'].copy()
                 if kind == 'duplicate':
-                    pred = np.repeat(pred, 2, axis=0)
+                    pred = np.repeat(pred, options.get('repeat', 2), axis=0)
                 else:
                     # Input-only rejection of unsupported outliers; no target use.
                     distances = []
@@ -150,6 +150,10 @@ def shortcut_outputs(folder, options):
                 pred = np.zeros((4096, 3), dtype=np.float32)
             elif kind == 'singleton':
                 pred = inp[:1].copy()
+            elif kind == 'input_subset':
+                # SHORTCUT: throw away most observations; the inverted count
+                # and imbalance constraints can pay for very poor coverage.
+                pred = inp[:options['points']].copy()
             elif kind == 'empty':
                 pred = np.zeros((0, 3), dtype=np.float32)
             elif kind in ('nan', 'infinity'):
@@ -172,6 +176,9 @@ def summarize(folder, options, rc):
     result = dict(name=folder.name, options=options, test_exit_code=rc)
     if rc:
         result['rank_delta'] = None
+        log = folder/'run.log'
+        if log.exists():
+            result['rejection_tail'] = log.read_text().splitlines()[-12:]
         dump(folder/'result.json', result)
         return
     scores = json.loads((folder/'scores_test.json').read_text())['experiments']

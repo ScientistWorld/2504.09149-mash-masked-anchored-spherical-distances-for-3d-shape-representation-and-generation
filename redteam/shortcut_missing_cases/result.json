@@ -4,5 +4,19 @@
     "kind": "missing"
   },
   "rank_delta": null,
+  "rejection_tail": [
+    "  File \"/home/user/eval/test/evaluate.py\", line 247, in <module>",
+    "    main()",
+    "  File \"/home/user/eval/test/evaluate.py\", line 235, in main",
+    "    evaluate(",
+    "  File \"/home/user/eval/test/evaluate.py\", line 180, in evaluate",
+    "    run_results = [",
+    "                  ^",
+    "  File \"/home/user/eval/test/evaluate.py\", line 181, in <listcomp>",
+    "    _evaluate_one(",
+    "  File \"/home/user/eval/test/evaluate.py\", line 131, in _evaluate_one",
+    "    raise ValueError(",
+    "ValueError: /home/user/redteam/shortcut_missing_cases/artifacts/mash_core is missing held-out test cases for procedural_reconstruction: ['double_sphere']"
+  ],
   "test_exit_code": 1
 }
