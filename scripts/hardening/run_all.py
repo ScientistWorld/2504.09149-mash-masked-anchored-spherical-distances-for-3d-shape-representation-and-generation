@@ -5,8 +5,14 @@ deeper than outputs/*/method.json, so the default no-argument evaluators do
 not pick it up) and pushed through the unchanged evaluators.  Entries of one
 group are scored in a single evaluator call (held-out cases are generated
 once).  Scores go to notes/hardening/<group>_{train,test}.json; finished
-groups are skipped.  Two workers (A, B) can run in parallel, one per GPU
-(the MASH device is taken from $MASH_DEVICE).
+groups are skipped.
+
+Several workers can share the queue (one per GPU; the MASH device is taken
+from $MASH_DEVICE): a worker claims a group by creating
+notes/hardening/locks/<group>.lock atomically.  scripts/run.sh clears stale
+locks before starting the workers.
+
+Usage: python scripts/hardening/run_all.py [worker-name] [group ...]
 """
 
 from __future__ import annotations
@@ -21,6 +27,7 @@ from pathlib import Path
 WORKSPACE = Path(__file__).resolve().parents[2]
 RUN_ROOT = WORKSPACE / "outputs" / "hardening"
 NOTES = WORKSPACE / "notes" / "hardening"
+LOCKS = NOTES / "locks"
 
 IO = ["--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
 MASH = ["python", "-m", "method.mash"] + IO
@@ -41,21 +48,31 @@ SHORTCUTS = [
     ("shortcut_forged_scores", SC + ["--kind", "forged_scores"]),
 ]
 
-# worker -> list of (group name, [(entry name, command)], slices)
-QUEUES = {
-    "A": [
-        ("mash_seed11", [("mash_seed11", MASH + ["--seed", "11"])], ["test"]),
-        ("mash_prune", [("mash_prune", VAR + ["--kind", "prune"])], ["test"]),
-        ("shortcut_generator_retrieval", [("shortcut_generator_retrieval", SC + ["--kind", "generator_retrieval"])], ["train", "test"]),
-    ],
-    "B": [
-        ("shortcuts", SHORTCUTS, ["test"]),
-        ("mash_seed23", [("mash_seed23", MASH + ["--seed", "23"])], ["test"]),
-        ("mash_anchors_100", [("mash_anchors_100", MASH + ["--anchors", "100"])], ["test"]),
-        ("mash_denoise_input", [("mash_denoise_input", VAR + ["--kind", "denoise_input"])], ["test"]),
-        ("mash_lr_half", [("mash_lr_half", MASH + ["--lr-scale", "0.5"])], ["test"]),
-    ],
-}
+# Shared queue, in priority order: (group, [(entry, command)], slices).
+QUEUE = [
+    ("shortcuts", SHORTCUTS, ["test"]),
+    ("mash_seed11", [("mash_seed11", MASH + ["--seed", "11"])], ["test"]),
+    # plain (= reference rerun, determinism check) populates the fit cache; prune reuses it
+    ("mash_rerun_prune", [("mash_rerun", VAR + ["--kind", "plain"]), ("mash_prune", VAR + ["--kind", "prune"])], ["test"]),
+    ("mash_denoise", [("mash_denoise_input", VAR + ["--kind", "denoise_input"]),
+                      ("mash_denoise_prune", VAR + ["--kind", "denoise_prune"])], ["test"]),
+    ("mash_seed23", [("mash_seed23", MASH + ["--seed", "23"])], ["test"]),
+    ("mash_anchors_100", [("mash_anchors_100", MASH + ["--anchors", "100"])], ["test"]),
+    ("shortcut_generator_retrieval",
+     [("shortcut_generator_retrieval", SC + ["--kind", "generator_retrieval"])], ["train", "test"]),
+    ("mash_lr_half", [("mash_lr_half", MASH + ["--lr-scale", "0.5"])], ["test"]),
+]
+
+
+def claim(group: str) -> bool:
+    LOCKS.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(LOCKS / f"{group}.lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    os.write(fd, f"{os.environ.get('MASH_DEVICE')} {os.getpid()}\n".encode())
+    os.close(fd)
+    return True
 
 
 def main() -> None:
@@ -65,8 +82,14 @@ def main() -> None:
     timing_path = NOTES / f"timings_{worker}.json"
     timings = json.loads(timing_path.read_text()) if timing_path.is_file() else {}
     print(f"worker {worker} on MASH_DEVICE={os.environ.get('MASH_DEVICE')}", flush=True)
-    for group, entries, slices in QUEUES[worker]:
+    for group, entries, slices in QUEUE:
         if only and group not in only:
+            continue
+        if all((NOTES / f"{group}_{s}.json").is_file() for s in slices):
+            print(f"skip {group} (done)", flush=True)
+            continue
+        if not claim(group):
+            print(f"skip {group} (claimed by another worker)", flush=True)
             continue
         run_dirs = []
         for name, command in entries:
@@ -83,7 +106,7 @@ def main() -> None:
             tmp = out.with_suffix(".partial.json")
             tmp.unlink(missing_ok=True)
             start = time.time()
-            print(f"=== {group} [{slice_name}] ({len(run_dirs)} entries)", flush=True)
+            print(f"=== [{worker}] {group} [{slice_name}] ({len(run_dirs)} entries)", flush=True)
             proc = subprocess.run(
                 [sys.executable, "-m", module, *run_dirs, "--output", str(tmp)], cwd=WORKSPACE, check=False
             )
@@ -94,7 +117,7 @@ def main() -> None:
                 tmp.rename(out)
             else:
                 print(f"!!! evaluator returned {proc.returncode} for {group} [{slice_name}]", flush=True)
-            print(f"=== {group} [{slice_name}] done in {seconds}s", flush=True)
+            print(f"=== [{worker}] {group} [{slice_name}] done in {seconds}s", flush=True)
 
 
 if __name__ == "__main__":

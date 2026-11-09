@@ -1,5 +1,5 @@
 #!/bin/bash
-# Register the paper's method (reduced-scale MASH fitting) as a runnable method
+# Register the paper's method (MASH fitting at the paper's settings) as a runnable method
 # and score it on the visible train split.
 #
 # A method is registered by writing outputs/<run>/method.json; the evaluators
@@ -18,7 +18,7 @@ mkdir -p "$RUN_DIR"
 cat > "$RUN_DIR/method.json" <<'JSON'
 {
   "name": "mash",
-  "description": "Paper method: differentiable MASH fitting at reduced scale (48/72/48 anchors, 220/520/220 steps, seed 7); dense samples of the fitted patches are the reconstruction.",
+  "description": "Paper method: differentiable MASH fitting with the paper settings (M=400 anchors, K=3, L=2, two-stage optimization until convergence, seed 7); dense samples of the fitted patches are the reconstruction.",
   "command": ["python", "-m", "method.mash", "--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
 }
 JSON
