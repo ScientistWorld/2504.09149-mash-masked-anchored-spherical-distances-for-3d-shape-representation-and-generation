@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening job 2: reference end-to-end rerun from final code (determinism check vs job 1), rerun of the jitter-duplicate shortcut that hit the /tmp limit, CPU timing of the reference."
+notes: "Hardened: hidden procedural test generated in eval/test and run via method.json commands; density-invariant metrics + failure gate; better variants +3-5 paired SE, all major shortcuts fail or tie; disk-splat baseline outranks reduced-scale MASH (reported in HARDENING.md)."
