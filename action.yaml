@@ -1,4 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: done
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Hardened: hidden procedural test generated in eval/test and run via method.json commands; density-invariant metrics + failure gate; better variants +3-5 paired SE, all major shortcuts fail or tie; disk-splat baseline outranks reduced-scale MASH (reported in HARDENING.md)."
+notes: "Calibration: smoke checks + paper-scale MASH (M=400, 8192-pt inputs) timing/convergence vs baselines on 6 visible train shapes per condition"
