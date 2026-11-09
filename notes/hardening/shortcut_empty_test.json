@@ -1,0 +1,116 @@
+{
+  "format_version": 2,
+  "slice": "test",
+  "split": "Held-out procedural cases generated inside eval/test/ at test time; methods run on unseen inputs.",
+  "evaluation": {
+    "fscore_threshold": 0.03,
+    "voxel_size": 0.01,
+    "max_eval_points": 8192,
+    "max_pred_points": 500000,
+    "distance_clip": 2.0,
+    "chamfer_convention": "mean of the two directional mean distances",
+    "num_cases": {
+      "procedural_reconstruction": 40,
+      "procedural_sparse_noisy_reconstruction": 40,
+      "procedural_nonuniform_reconstruction": 40
+    }
+  },
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "results": {
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "results": {
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "shortcut_empty": []
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "shortcut_empty": []
+    },
+    "procedural_nonuniform_reconstruction": {
+      "shortcut_empty": []
+    }
+  },
+  "status": {
+    "procedural_reconstruction": {
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "case case_000: case_000.npy: 0 points (allowed 1..500000)",
+        "seconds": 0.75
+      }
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "case case_000: case_000.npy: 0 points (allowed 1..500000)",
+        "seconds": 0.68
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "case case_000: case_000.npy: 0 points (allowed 1..500000)",
+        "seconds": 0.69
+      }
+    }
+  },
+  "input_reference": {
+    "procedural_reconstruction": {
+      "chamfer_l1": 0.04083557680555937,
+      "chamfer_l2": 0.002990932110908634,
+      "fscore": 0.2307698967861282,
+      "precision": 0.98794875890115,
+      "recall": 0.13094329833984375,
+      "hausdorff": 0.205026813440703
+    },
+    "procedural_sparse_noisy_reconstruction": {
+      "chamfer_l1": 0.05468444988861417,
+      "chamfer_l2": 0.004650206049844873,
+      "fscore": 0.10841567724797789,
+      "precision": 0.6480361519607843,
+      "recall": 0.05958709716796875,
+      "hausdorff": 0.2371725483961224
+    },
+    "procedural_nonuniform_reconstruction": {
+      "chamfer_l1": 0.051300453725974825,
+      "chamfer_l2": 0.006516197796422168,
+      "fscore": 0.2442883741708482,
+      "precision": 0.9904838939169641,
+      "recall": 0.141259765625,
+      "hausdorff": 0.37433828067998953
+    }
+  }
+}

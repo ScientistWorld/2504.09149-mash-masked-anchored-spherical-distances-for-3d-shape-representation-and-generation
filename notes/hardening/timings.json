@@ -1,0 +1,98 @@
+{
+  "shortcut_constant_test": {
+    "seconds": 9.3,
+    "returncode": 0
+  },
+  "shortcut_input_subset_16_test": {
+    "seconds": 10.3,
+    "returncode": 0
+  },
+  "shortcut_nan_test": {
+    "seconds": 9.4,
+    "returncode": 0
+  },
+  "shortcut_empty_test": {
+    "seconds": 9.7,
+    "returncode": 0
+  },
+  "shortcut_missing_case_test": {
+    "seconds": 16.7,
+    "returncode": 0
+  },
+  "shortcut_target_replacement_test": {
+    "seconds": 9.4,
+    "returncode": 0
+  },
+  "shortcut_forged_scores_test": {
+    "seconds": 16.2,
+    "returncode": 0
+  },
+  "shortcut_spray_test": {
+    "seconds": 55.4,
+    "returncode": 0
+  },
+  "mash_seed11_train": {
+    "seconds": 356.4,
+    "returncode": 0
+  },
+  "mash_seed11_test": {
+    "seconds": 544.2,
+    "returncode": 0
+  },
+  "mash_seed23_train": {
+    "seconds": 347.0,
+    "returncode": 0
+  },
+  "mash_seed23_test": {
+    "seconds": 555.3,
+    "returncode": 0
+  },
+  "mash_steps_x3_train": {
+    "seconds": 846.4,
+    "returncode": 0
+  },
+  "mash_steps_x3_test": {
+    "seconds": 1431.7,
+    "returncode": 0
+  },
+  "mash_steps_quarter_train": {
+    "seconds": 168.5,
+    "returncode": 0
+  },
+  "mash_steps_quarter_test": {
+    "seconds": 264.6,
+    "returncode": 0
+  },
+  "mash_fps_init_train": {
+    "seconds": 370.3,
+    "returncode": 0
+  },
+  "mash_fps_init_test": {
+    "seconds": 586.4,
+    "returncode": 0
+  },
+  "shortcut_duplicate_x4_test": {
+    "seconds": 540.5,
+    "returncode": 0
+  },
+  "shortcut_duplicate_jitter_x8_test": {
+    "seconds": 548.7,
+    "returncode": 0
+  },
+  "shortcut_generator_retrieval_train": {
+    "seconds": 181.0,
+    "returncode": 0
+  },
+  "shortcut_generator_retrieval_test": {
+    "seconds": 306.1,
+    "returncode": 0
+  },
+  "mash_anchors_x2_steps_x3_train": {
+    "seconds": 1011.0,
+    "returncode": 0
+  },
+  "mash_anchors_x2_steps_x3_test": {
+    "seconds": 1371.2,
+    "returncode": 0
+  }
+}

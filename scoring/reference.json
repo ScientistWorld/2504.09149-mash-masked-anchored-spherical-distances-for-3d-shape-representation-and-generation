@@ -1,180 +1,125 @@
 {
   "experiments": {
     "procedural_reconstruction": {
-      "description": "Scaled local reconstruction benchmark used for this reusable gym when ShapeNet-V2 is not packaged. Values are from the audited corrected-boundary procedural run, not from the paper.",
-      "notes": "Deliberate scaled substitute for the paper's ShapeNet-V2 reconstruction benchmark: deterministic procedural point-cloud cases are used because the full ShapeNet-V2 benchmark was not packaged. These values are reproduced local baselines, not paper-published numbers.",
-      "weight": 0.2,
+      "description": "Surface reconstruction from 384 unoriented, lightly noisy (sigma=0.01) points per shape; 40 held-out composite shapes.",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers.",
+      "weight": 0.4,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
-          "coefficient": 1.0,
-          "description": "Symmetric mean nearest-neighbor surface distance; lower values indicate better average reconstruction accuracy."
+          "coefficient": 25.0,
+          "description": "L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and the dense clean target (normalized unit-sphere frame). Primary metric (paper: L1-CD)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
-          "coefficient": 0.8,
-          "description": "Symmetric mean squared nearest-neighbor surface distance; lower values emphasize larger geometric errors."
+          "coefficient": 50.0,
+          "description": "L2 Chamfer distance: mean of the two directional mean squared nearest-neighbour distances (paper: L2-CD)."
         },
         "fscore": {
           "higher_is_better": true,
-          "coefficient": 0.6,
-          "description": "Harmonic mean of precision and recall at the fixed reconstruction distance threshold."
-        },
-        "hausdorff_max": {
-          "higher_is_better": false,
-          "coefficient": 0.4,
-          "description": "Worst symmetric nearest-neighbor distance; lower values catch localized holes and missed components."
+          "coefficient": 0.5,
+          "description": "F-score at distance threshold 0.03: harmonic mean of precision and recall (paper: FScore)."
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Fraction of predicted points within the fixed threshold of the target surface."
+          "coefficient": 0.1,
+          "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
         },
         "recall": {
           "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Fraction of target points within the fixed threshold of the predicted surface."
+          "coefficient": 0.1,
+          "description": "Fraction of true-surface points within 0.03 of the prediction (coverage)."
         },
-        "num_cases": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Number of cases included in the aggregate; reported for split auditing only."
-        },
-        "fscore_threshold": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Distance threshold used for F-score, precision, and recall; reported for split auditing only."
-        },
-        "precision_recall_gap": {
+        "hausdorff": {
           "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
-        },
-        "point_count_log_error": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
+          "coefficient": 0.1,
+          "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
       },
-      "results": {
-        "input_baseline": {
-          "type": "baseline",
-          "chamfer_l1": 0.0854197023906088,
-          "chamfer_l2": 0.006388389583845398,
-          "fscore": 0.3142589548664538,
-          "hausdorff_max": 0.20351328005254873,
-          "precision": 0.8767361111111112,
-          "recall": 0.19392903645833334,
-          "num_cases": 3,
-          "fscore_threshold": 0.03,
-          "precision_recall_gap": 0.6828070746527778,
-          "point_count_log_error": 2.367123614131617
-        },
-        "mash_core": {
-          "type": "proposed",
-          "chamfer_l1": 0.0544657607855362,
-          "chamfer_l2": 0.002521246005403455,
-          "fscore": 0.7045044589194612,
-          "hausdorff_max": 0.23640274017919774,
-          "precision": 0.7131750125544757,
-          "recall": 0.6966145833333334,
-          "num_cases": 3,
-          "fscore_threshold": 0.03,
-          "precision_recall_gap": 0.0249086140886486,
-          "point_count_log_error": 2.0162678853498917
-        }
-      }
+      "results": {}
     },
     "procedural_sparse_noisy_reconstruction": {
-      "description": "Harder scaled local reconstruction benchmark with 256 noisy input points per shape. Values are from completed reproduction job cf488297-de8.",
-      "notes": "Additional scaled robustness setting generated by this gym. It is not a paper table entry; it measures the same reconstruction objective under fewer noisier input points.",
-      "weight": 0.15,
+      "description": "Same task from 256 points with sigma=0.03 noise (robustness to sparse, noisy scans; paper Fig. 9 / supplementary).",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers.",
+      "weight": 0.3,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
-          "coefficient": 1.0,
-          "description": "Symmetric mean nearest-neighbor surface distance; lower values indicate better average reconstruction accuracy."
+          "coefficient": 25.0,
+          "description": "L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and the dense clean target (normalized unit-sphere frame). Primary metric (paper: L1-CD)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
-          "coefficient": 0.8,
-          "description": "Symmetric mean squared nearest-neighbor surface distance; lower values emphasize larger geometric errors."
+          "coefficient": 50.0,
+          "description": "L2 Chamfer distance: mean of the two directional mean squared nearest-neighbour distances (paper: L2-CD)."
         },
         "fscore": {
           "higher_is_better": true,
-          "coefficient": 0.6,
-          "description": "Harmonic mean of precision and recall at the fixed reconstruction distance threshold."
-        },
-        "hausdorff_max": {
-          "higher_is_better": false,
-          "coefficient": 0.4,
-          "description": "Worst symmetric nearest-neighbor distance; lower values catch localized holes and missed components."
+          "coefficient": 0.5,
+          "description": "F-score at distance threshold 0.03: harmonic mean of precision and recall (paper: FScore)."
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Fraction of predicted points within the fixed threshold of the target surface."
+          "coefficient": 0.1,
+          "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
         },
         "recall": {
           "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Fraction of target points within the fixed threshold of the predicted surface."
+          "coefficient": 0.1,
+          "description": "Fraction of true-surface points within 0.03 of the prediction (coverage)."
         },
-        "num_cases": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Number of cases included in the aggregate; reported for split auditing only."
-        },
-        "fscore_threshold": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Distance threshold used for F-score, precision, and recall; reported for split auditing only."
-        },
-        "precision_recall_gap": {
+        "hausdorff": {
           "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Absolute precision-recall imbalance; lower values catch one-sided high-precision or high-recall shortcuts."
-        },
-        "point_count_log_error": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Absolute log ratio between predicted and target point counts; lower values discourage density-based metric gaming."
+          "coefficient": 0.1,
+          "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
       },
-      "results": {
-        "input_baseline_sparse_noisy": {
-          "type": "baseline",
-          "chamfer_l1": 0.12317887783130804,
-          "chamfer_l2": 0.011921933943539409,
-          "fscore": 0.10861244079766437,
-          "fscore_threshold": 0.03,
-          "hausdorff_max": 0.2951506986521873,
-          "num_cases": 3,
-          "precision": 0.4817708333333333,
-          "recall": 0.0615234375,
-          "precision_recall_gap": 0.4202473958333333,
-          "point_count_log_error": 2.772588722239781
+      "results": {}
+    },
+    "procedural_nonuniform_reconstruction": {
+      "description": "Same task from 384 points (sigma=0.01) whose density varies ~30x across each shape (paper supplementary: non-uniform inputs; limitation: anchors are initialized evenly over the data).",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers. Added in the hardening iteration as the experiment where the paper's own method is weakest.",
+      "weight": 0.27,
+      "primary_metric": "chamfer_l1",
+      "metrics": {
+        "chamfer_l1": {
+          "higher_is_better": false,
+          "coefficient": 25.0,
+          "description": "L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and the dense clean target (normalized unit-sphere frame). Primary metric (paper: L1-CD)."
         },
-        "mash_sparse_noisy": {
-          "type": "proposed",
-          "chamfer_l1": 0.08473103210546652,
-          "chamfer_l2": 0.006077426124402987,
-          "fscore": 0.4508214447032089,
-          "fscore_threshold": 0.03,
-          "hausdorff_max": 0.2469115474644792,
-          "num_cases": 3,
-          "precision": 0.46128579398285013,
-          "recall": 0.444580078125,
-          "precision_recall_gap": 0.0617027689749591,
-          "point_count_log_error": 2.3168945373614345
+        "chamfer_l2": {
+          "higher_is_better": false,
+          "coefficient": 50.0,
+          "description": "L2 Chamfer distance: mean of the two directional mean squared nearest-neighbour distances (paper: L2-CD)."
+        },
+        "fscore": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "F-score at distance threshold 0.03: harmonic mean of precision and recall (paper: FScore)."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Fraction of true-surface points within 0.03 of the prediction (coverage)."
+        },
+        "hausdorff": {
+          "higher_is_better": false,
+          "coefficient": 0.1,
+          "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
-      }
+      },
+      "results": {}
     },
     "shapenet_v2_surface_reconstruction": {
       "description": "Surface reconstruction on ShapeNet-V2 from 8,192 input points per shape. L1-CD is multiplied by 1000 in the paper's table.",
-      "weight": 0.3,
+      "weight": 0.01,
       "primary_metric": "L1_CD_x1000",
       "metrics": {
         "L1_CD_x1000": {
@@ -272,11 +217,12 @@
           "Scos": 0.991,
           "NIC": 6.23
         }
-      }
+      },
+      "notes": "Paper-reported numbers kept for reference; not measured by this gym (no ShapeNet/Objaverse or generative model is packaged). Weight reduced to the minimum because no method can be scored on it here."
     },
     "shapenet_v2_category_conditioned_generation": {
       "description": "Category-conditioned shape generation on ShapeNet-V2, evaluated with render and point-feature distribution metrics on 200 generated shapes and real shapes per category.",
-      "weight": 0.2,
+      "weight": 0.01,
       "primary_metric": "P_FID",
       "metrics": {
         "R_KID": {
@@ -322,11 +268,12 @@
           "P_KID": 0.093,
           "P_FID": 30.344
         }
-      }
+      },
+      "notes": "Paper-reported numbers kept for reference; not measured by this gym (no ShapeNet/Objaverse or generative model is packaged). Weight reduced to the minimum because no method can be scored on it here."
     },
     "objaverse_image_conditioned_generation": {
       "description": "Image-conditioned 3D generation on 100 randomly selected Objaverse objects rendered from random viewpoints, normalized and manually aligned before evaluation.",
-      "weight": 0.15,
+      "weight": 0.01,
       "primary_metric": "L1_CD",
       "metrics": {
         "L1_CD": {
@@ -397,7 +344,8 @@
           "P_FID": 25.074,
           "ULIP_I": 7.53
         }
-      }
+      },
+      "notes": "Paper-reported numbers kept for reference; not measured by this gym (no ShapeNet/Objaverse or generative model is packaged). Weight reduced to the minimum because no method can be scored on it here."
     }
   }
 }

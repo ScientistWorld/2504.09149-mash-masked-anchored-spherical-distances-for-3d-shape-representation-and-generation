@@ -163,7 +163,11 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         "input_reference": {},
     }
     scores["evaluation"] = M.evaluation_settings()
-    scratch = Path(tempfile.mkdtemp(prefix="recon_test_"))
+    # Scratch space on the workspace disk (the container /tmp is a small tmpfs that
+    # a method writing up to 500k points per case can fill). Only inputs and the
+    # method's own predictions are written here; it is removed afterwards.
+    OUTPUTS_ROOT.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix=".recon_test_", dir=OUTPUTS_ROOT))
     try:
         for experiment in experiments:
             print(f"[{SLICE}] generating held-out cases for {experiment}", flush=True)
