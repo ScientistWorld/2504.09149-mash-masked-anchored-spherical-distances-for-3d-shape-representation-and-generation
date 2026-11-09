@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening validation: smoke checks, reference reproduction on the new hidden procedural test (MASH + 2 baselines), then resumable audit of MASH seeds/variants and shortcuts through the unchanged evaluators."
+notes: "Hardening job 2: reference end-to-end rerun from final code (determinism check vs job 1), rerun of the jitter-duplicate shortcut that hit the /tmp limit, CPU timing of the reference."

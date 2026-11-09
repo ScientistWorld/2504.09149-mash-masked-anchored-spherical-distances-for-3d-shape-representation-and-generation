@@ -1,0 +1,7 @@
+{
+  "seconds_per_case_cpu": {
+    "procedural_reconstruction": 18.9,
+    "procedural_sparse_noisy_reconstruction": 206.1,
+    "procedural_nonuniform_reconstruction": 16.3
+  }
+}

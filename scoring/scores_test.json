@@ -3372,17 +3372,17 @@
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 0.99
+        "seconds": 1.06
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.69
+        "seconds": 0.67
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 104.47
+        "seconds": 90.69
       }
     },
     "procedural_sparse_noisy_reconstruction": {
@@ -3394,29 +3394,29 @@
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.7
+        "seconds": 0.69
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 225.53
+        "seconds": 254.15
       }
     },
     "procedural_nonuniform_reconstruction": {
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 1.05
+        "seconds": 1.17
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.68
+        "seconds": 1.86
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 143.68
+        "seconds": 109.96
       }
     }
   },
