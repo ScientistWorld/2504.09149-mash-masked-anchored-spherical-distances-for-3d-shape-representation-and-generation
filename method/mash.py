@@ -412,7 +412,7 @@ def fit_mash(
                     "stage": stage,
                     "w_c": round(wc, 4),
                     "w_b": round(wb, 4),
-                    "loss": float(loss),
+                    "loss": float(loss.detach()),
                     "fit": float(fit),
                     "coverage": float(coverage),
                     "boundary": None if boundary is None else float(boundary),

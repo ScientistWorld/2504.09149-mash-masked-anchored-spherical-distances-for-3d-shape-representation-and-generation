@@ -54,10 +54,13 @@ OUTPUTS_ROOT = WORKSPACE / "outputs"
 DATA_ROOT = WORKSPACE / "data" / "generated" / "train"
 EXPERIMENTS = (
     "procedural_reconstruction",
-    "procedural_sparse_noisy_reconstruction",
+    "procedural_noisy_reconstruction",
+    "procedural_sparse_reconstruction",
     "procedural_nonuniform_reconstruction",
 )
-COMMAND_TIMEOUT_SEC = 19800  # 5.5 h: only hung methods are cut off (reference: ~9 min on 1 GPU, ~2.7 h on 1 CPU core)
+# Per command (one experiment).  The reference (paper-scale MASH) needs ~12 min per
+# 40-case experiment on one A100; it is a GPU method and is impractical on CPU.
+COMMAND_TIMEOUT_SEC = 19800
 
 
 # ---------------------------------------------------------------------------

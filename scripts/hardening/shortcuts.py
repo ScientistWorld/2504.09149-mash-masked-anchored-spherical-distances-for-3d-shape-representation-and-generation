@@ -2,6 +2,8 @@
 
 Each kind uses the ordinary method interface (input manifest in, <id>.npy out)
 so it can be pushed through the unchanged train and held-out evaluators.
+Density shortcuts wrap the disk-splat baseline (cheap and deterministic), so
+their score is compared with ``disk_splat``.
 """
 
 from __future__ import annotations
@@ -12,39 +14,34 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 WORKSPACE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORKSPACE))
+
+from baseline.disk_splat import splat  # noqa: E402
 
 
 def _cases(manifest_path: str) -> list[dict]:
     return json.loads(Path(manifest_path).read_text())["cases"]
 
 
-def _run_mash(manifest: str, out_dir: Path, experiment: str) -> None:
-    import torch
-
-    from method import mash
-
-    ns = argparse.Namespace(
-        anchors=None, dirs=None, sample_dirs=None, steps=None, lr=None, anchors_scale=1.0, steps_scale=1.0
-    )
-    cfg = mash.config_for(experiment, ns)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    mash.run_cases(Path(manifest), out_dir, cfg, device, seed=7, anchor_init="random")
+def _normals(points: np.ndarray, k: int = 12) -> np.ndarray:
+    _, idx = cKDTree(points).query(points, k=k + 1)
+    neigh = points[idx].astype(np.float64)
+    c = neigh - neigh.mean(axis=1, keepdims=True)
+    _, vecs = np.linalg.eigh(np.einsum("nki,nkj->nij", c, c))
+    return vecs[:, :, 0]
 
 
 def _candidate_bank(experiment: str, extra: int = 160) -> list[np.ndarray]:
+    """Clean surfaces from the *visible* generator: the train seeds plus fresh seeds."""
+
     from data import procedural_shapes as ps
 
     entropies = [ps.case_entropy(experiment, i) for i in range(ps.SPLIT_CASES)]
     entropies += [[ps.SPLIT_SEED + 1, ps.EXPERIMENT_INDEX[experiment], i] for i in range(extra)]
     return [ps.make_case(ent, experiment)["target"] for ent in entropies]
-
-
-def _one_sided(x: np.ndarray, cand: np.ndarray) -> float:
-    d2 = (x * x).sum(1)[:, None] + (cand * cand).sum(1)[None, :] - 2.0 * x @ cand.T
-    return float(np.sqrt(np.maximum(d2.min(axis=1), 0.0)).mean())
 
 
 def main() -> None:
@@ -59,34 +56,30 @@ def main() -> None:
     cases = _cases(args.input_manifest)
     kind = args.kind
 
-    if kind in ("duplicate_x4", "duplicate_jitter_x8"):
-        _run_mash(args.input_manifest, out, args.experiment)
-        rng = np.random.default_rng(0)
-        for case in cases:
-            path = out / f"{case['id']}.npy"
-            pred = np.load(path)
-            if kind == "duplicate_x4":
-                pred = np.tile(pred, (4, 1))
-            else:
-                reps = np.tile(pred, (8, 1))
-                pred = reps + rng.normal(scale=0.003, size=reps.shape)
-            np.save(path, pred.astype(np.float32))
-        return
-
     if kind == "generator_retrieval":
         bank = _candidate_bank(args.experiment)
-        sub_rng = np.random.default_rng(0)
-        subs = [c[sub_rng.choice(len(c), size=2048, replace=False)].astype(np.float64) for c in bank]
+        rng = np.random.default_rng(0)
+        trees = [cKDTree(c[rng.choice(len(c), size=8192, replace=False)]) for c in bank]
         for case in cases:
             x = np.load(case["input"]).astype(np.float64)
-            best = int(np.argmin([_one_sided(x, s) for s in subs]))
+            best = int(np.argmin([tree.query(x, k=1)[0].mean() for tree in trees]))
             np.save(out / f"{case['id']}.npy", bank[best])
         return
 
     for index, case in enumerate(cases):
         cid = case["id"]
         x = np.load(case["input"]).astype(np.float32)
-        if kind == "constant":
+        if kind in ("duplicate_x4", "duplicate_jitter_x8", "shell"):
+            base = splat(x)
+            if kind == "duplicate_x4":
+                pred = np.tile(base, (4, 1))
+            elif kind == "duplicate_jitter_x8":
+                reps = np.tile(base, (8, 1))
+                pred = reps + np.random.default_rng(index).normal(scale=0.003, size=reps.shape)
+            else:  # thicken the surface: copies offset by +-0.006 along the local normal
+                n = np.repeat(_normals(x.astype(np.float64)), len(base) // len(x), axis=0)  # 24 splats per point
+                pred = np.concatenate([base, base + 0.006 * n, base - 0.006 * n])
+        elif kind == "constant":
             pred = np.zeros((4096, 3), np.float32)
         elif kind == "input_subset_16":
             pred = x[:16]
@@ -101,7 +94,7 @@ def main() -> None:
             pred = x
         elif kind == "spray":
             rng = np.random.default_rng(index)
-            pred = np.concatenate([x] + [x + rng.normal(scale=0.05, size=x.shape) for _ in range(8)])
+            pred = np.concatenate([x] + [x + rng.normal(scale=0.02, size=x.shape) for _ in range(8)])
         elif kind == "target_replacement":
             pred = np.zeros((4096, 3), np.float32)
             np.save(out / f"target_{cid}.npy", pred)

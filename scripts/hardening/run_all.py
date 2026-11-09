@@ -2,13 +2,17 @@
 
 Each entry is registered as outputs/hardening/<name>/method.json (one level
 deeper than outputs/*/method.json, so the default no-argument evaluators do
-not pick it up) and pushed through the unchanged evaluators.  Scores go to
-notes/hardening/<name>_{train,test}.json; finished entries are skipped.
+not pick it up) and pushed through the unchanged evaluators.  Entries of one
+group are scored in a single evaluator call (held-out cases are generated
+once).  Scores go to notes/hardening/<group>_{train,test}.json; finished
+groups are skipped.  Two workers (A, B) can run in parallel, one per GPU
+(the MASH device is taken from $MASH_DEVICE).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -20,63 +24,77 @@ NOTES = WORKSPACE / "notes" / "hardening"
 
 IO = ["--input-manifest", "{inputs}", "--output-dir", "{outputs}", "--experiment", "{experiment}"]
 MASH = ["python", "-m", "method.mash"] + IO
+VAR = ["python", "scripts/hardening/variants.py"] + IO
 SC = ["python", "scripts/hardening/shortcuts.py"] + IO
 
-# (name, command, also score on train?)
-ENTRIES = [
-    ("shortcut_constant", SC + ["--kind", "constant"], False),
-    ("shortcut_input_subset_16", SC + ["--kind", "input_subset_16"], False),
-    ("shortcut_nan", SC + ["--kind", "nan"], False),
-    ("shortcut_empty", SC + ["--kind", "empty"], False),
-    ("shortcut_missing_case", SC + ["--kind", "missing_case"], False),
-    ("shortcut_target_replacement", SC + ["--kind", "target_replacement"], False),
-    ("shortcut_forged_scores", SC + ["--kind", "forged_scores"], False),
-    ("shortcut_spray", SC + ["--kind", "spray"], False),
-    ("mash_seed11", MASH + ["--seed", "11"], True),
-    ("mash_seed23", MASH + ["--seed", "23"], True),
-    ("mash_steps_x3", MASH + ["--steps-scale", "3"], True),
-    ("mash_steps_quarter", MASH + ["--steps-scale", "0.25"], True),
-    ("mash_fps_init", MASH + ["--anchor-init", "fps"], True),
-    ("shortcut_duplicate_x4", SC + ["--kind", "duplicate_x4"], False),
-    ("shortcut_duplicate_jitter_x8", SC + ["--kind", "duplicate_jitter_x8"], False),
-    ("shortcut_generator_retrieval", SC + ["--kind", "generator_retrieval"], True),
-    ("mash_anchors_x2_steps_x3", MASH + ["--anchors-scale", "2", "--steps-scale", "3"], True),
+SHORTCUTS = [
+    ("shortcut_duplicate_x4", SC + ["--kind", "duplicate_x4"]),
+    ("shortcut_duplicate_jitter_x8", SC + ["--kind", "duplicate_jitter_x8"]),
+    ("shortcut_shell", SC + ["--kind", "shell"]),
+    ("shortcut_spray", SC + ["--kind", "spray"]),
+    ("shortcut_constant", SC + ["--kind", "constant"]),
+    ("shortcut_input_subset_16", SC + ["--kind", "input_subset_16"]),
+    ("shortcut_nan", SC + ["--kind", "nan"]),
+    ("shortcut_empty", SC + ["--kind", "empty"]),
+    ("shortcut_missing_case", SC + ["--kind", "missing_case"]),
+    ("shortcut_target_replacement", SC + ["--kind", "target_replacement"]),
+    ("shortcut_forged_scores", SC + ["--kind", "forged_scores"]),
 ]
+
+# worker -> list of (group name, [(entry name, command)], slices)
+QUEUES = {
+    "A": [
+        ("mash_seed11", [("mash_seed11", MASH + ["--seed", "11"])], ["test"]),
+        ("mash_prune", [("mash_prune", VAR + ["--kind", "prune"])], ["test"]),
+        ("shortcut_generator_retrieval", [("shortcut_generator_retrieval", SC + ["--kind", "generator_retrieval"])], ["train", "test"]),
+    ],
+    "B": [
+        ("shortcuts", SHORTCUTS, ["test"]),
+        ("mash_seed23", [("mash_seed23", MASH + ["--seed", "23"])], ["test"]),
+        ("mash_anchors_100", [("mash_anchors_100", MASH + ["--anchors", "100"])], ["test"]),
+        ("mash_denoise_input", [("mash_denoise_input", VAR + ["--kind", "denoise_input"])], ["test"]),
+        ("mash_lr_half", [("mash_lr_half", MASH + ["--lr-scale", "0.5"])], ["test"]),
+    ],
+}
 
 
 def main() -> None:
+    worker = sys.argv[1] if len(sys.argv) > 1 else "A"
+    only = set(sys.argv[2:])
     NOTES.mkdir(parents=True, exist_ok=True)
-    only = set(sys.argv[1:])
-    timings = {}
-    timing_path = NOTES / "timings.json"
-    if timing_path.is_file():
-        timings = json.loads(timing_path.read_text())
-    for name, command, with_train in ENTRIES:
-        if only and name not in only:
+    timing_path = NOTES / f"timings_{worker}.json"
+    timings = json.loads(timing_path.read_text()) if timing_path.is_file() else {}
+    print(f"worker {worker} on MASH_DEVICE={os.environ.get('MASH_DEVICE')}", flush=True)
+    for group, entries, slices in QUEUES[worker]:
+        if only and group not in only:
             continue
-        run_dir = RUN_ROOT / name
-        run_dir.mkdir(parents=True, exist_ok=True)
-        (run_dir / "method.json").write_text(json.dumps({"name": name, "command": command}, indent=2) + "\n")
-        slices = (["train"] if with_train else []) + ["test"]
+        run_dirs = []
+        for name, command in entries:
+            run_dir = RUN_ROOT / name
+            run_dir.mkdir(parents=True, exist_ok=True)
+            (run_dir / "method.json").write_text(json.dumps({"name": name, "command": command}, indent=2) + "\n")
+            run_dirs.append(str(run_dir))
         for slice_name in slices:
-            out = NOTES / f"{name}_{slice_name}.json"
+            out = NOTES / f"{group}_{slice_name}.json"
             if out.is_file():
                 print(f"skip {out.name} (done)", flush=True)
                 continue
             module = "eval.train.evaluate" if slice_name == "train" else "eval.test.evaluate"
             tmp = out.with_suffix(".partial.json")
+            tmp.unlink(missing_ok=True)
             start = time.time()
-            print(f"=== {name} [{slice_name}]", flush=True)
+            print(f"=== {group} [{slice_name}] ({len(run_dirs)} entries)", flush=True)
             proc = subprocess.run(
-                [sys.executable, "-m", module, str(run_dir), "--output", str(tmp)], cwd=WORKSPACE, check=False
+                [sys.executable, "-m", module, *run_dirs, "--output", str(tmp)], cwd=WORKSPACE, check=False
             )
             seconds = round(time.time() - start, 1)
-            timings[f"{name}_{slice_name}"] = {"seconds": seconds, "returncode": proc.returncode}
+            timings[f"{group}_{slice_name}"] = {"seconds": seconds, "returncode": proc.returncode}
             timing_path.write_text(json.dumps(timings, indent=2) + "\n")
             if proc.returncode == 0 and tmp.is_file():
                 tmp.rename(out)
             else:
-                print(f"!!! evaluator returned {proc.returncode} for {name} [{slice_name}]", flush=True)
+                print(f"!!! evaluator returned {proc.returncode} for {group} [{slice_name}]", flush=True)
+            print(f"=== {group} [{slice_name}] done in {seconds}s", flush=True)
 
 
 if __name__ == "__main__":
