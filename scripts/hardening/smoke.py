@@ -56,9 +56,9 @@ def main() -> None:
         start = time.time()
         perfect = metrics.case_metrics(t, t)
         # a perfect reconstruction is only limited by the evaluation sampling floor
-        assert perfect["chamfer_l1"] < 0.02 and perfect["fscore"] > 0.95, perfect
-        dup = metrics.case_metrics(np.tile(t[:5000], (4, 1)), t)
-        single = metrics.case_metrics(t[:5000], t)
+        assert perfect["chamfer_l1"] < 0.006 and perfect["fscore"] > 0.9, perfect
+        dup = metrics.case_metrics(np.tile(t[:50000], (4, 1)), t)
+        single = metrics.case_metrics(t[:50000], t)
         assert abs(dup["chamfer_l1"] - single["chamfer_l1"]) < 1e-12, (dup, single)
         copied = metrics.case_metrics(case["input"], t)
         print(f"metrics perfect={perfect}\n        copied-input={copied}\n        ({time.time() - start:.2f}s)", flush=True)
@@ -74,12 +74,15 @@ def main() -> None:
 
     from method import mash
 
-    cfg = mash.MashConfig(steps=5)
+    from dataclasses import replace
+
+    cfg = replace(mash.MashConfig(), max_steps=60, stage1_min_steps=10, stage1_max_steps=20, wc_ramp_steps=10, wb_ramp_steps=10)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     start = time.time()
-    pred, _ = mash.fit_mash(case["input"], cfg, device)
-    pred_fps, _ = mash.fit_mash(case["input"], cfg, device, seed=11, anchor_init="fps")
-    print(f"mash 5-step fit on {device}: {pred.shape}, {pred_fps.shape} ({time.time() - start:.1f}s)", flush=True)
+    pred, info = mash.fit_mash(case["input"], cfg, device)
+    assert info["stage2_start"] is not None, info
+    pred_fps, _ = mash.fit_mash(case["input"], replace(cfg, boundary_to="patch"), device, seed=11, anchor_init="fps")
+    print(f"mash 60-step fits on {device}: {pred.shape}, {pred_fps.shape} ({time.time() - start:.1f}s)", flush=True)
     print(f"smoke OK in {time.time() - t0:.1f}s", flush=True)
 
 

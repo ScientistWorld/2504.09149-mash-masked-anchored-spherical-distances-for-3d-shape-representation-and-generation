@@ -3,14 +3,17 @@
 All metrics are computed from raw arrays only:
 
 * the prediction is the (P, 3) array a method wrote for a case;
-* the target is a dense uniform sample of the clean surface owned by eval/.
+* the target is a dense uniform sample (2^17 points) of the clean surface owned
+  by eval/.
 
 Before scoring, the prediction is made density-invariant: points are snapped
 to a fixed voxel grid and one representative point per occupied voxel is kept
-(duplicating or jittering points therefore changes nothing), and if more than
-``MAX_EVAL_POINTS`` representatives remain, a fixed-seed uniform subset is
-used.  Per-point distances are clipped at ``DIST_CLIP`` (the diameter of the
-normalized domain) so no single stray point can dominate an average.
+(duplicating points, or jittering them inside a voxel, therefore changes
+nothing).  If more than ``MAX_EVAL_POINTS`` representatives remain (only
+possible for clouds that fill a volume rather than a surface), a fixed-seed
+uniform subset is used.  Per-point distances are clipped at ``DIST_CLIP`` (the
+diameter of the normalized domain) so no single stray point can dominate an
+average.  Nearest neighbours are exact (k-d tree, float64).
 """
 
 from __future__ import annotations
@@ -18,16 +21,16 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 
-FSCORE_THRESHOLD = 0.03
+FSCORE_THRESHOLD = 0.01
 VOXEL_SIZE = 0.01
-MAX_EVAL_POINTS = 8192
+MAX_EVAL_POINTS = 200_000
 MAX_PRED_POINTS = 500_000
 COORD_CLIP = 100.0
 DIST_CLIP = 2.0
 SUBSAMPLE_SEED = 1234
-CHUNK = 512
 
 # Worst attainable value of every metric; used for failed runs.
 FAILURE_VALUES = {
@@ -79,17 +82,9 @@ def canonicalize_prediction(pred: np.ndarray) -> np.ndarray:
 
 
 def _nearest_both(pred: np.ndarray, target: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    t2 = (target * target).sum(axis=1)
-    p2 = (pred * pred).sum(axis=1)
-    pred_to_target = np.empty(len(pred))
-    target_to_pred = np.full(len(target), np.inf)
-    for start in range(0, len(pred), CHUNK):
-        block = pred[start : start + CHUNK]
-        d2 = p2[start : start + CHUNK, None] + t2[None, :] - 2.0 * (block @ target.T)
-        np.maximum(d2, 0.0, out=d2)
-        pred_to_target[start : start + CHUNK] = d2.min(axis=1)
-        np.minimum(target_to_pred, d2.min(axis=0), out=target_to_pred)
-    return np.sqrt(pred_to_target), np.sqrt(target_to_pred)
+    pred_to_target, _ = cKDTree(target).query(pred, k=1)
+    target_to_pred, _ = cKDTree(pred).query(target, k=1)
+    return np.asarray(pred_to_target, dtype=np.float64), np.asarray(target_to_pred, dtype=np.float64)
 
 
 def case_metrics(pred: np.ndarray, target: np.ndarray) -> dict[str, float]:

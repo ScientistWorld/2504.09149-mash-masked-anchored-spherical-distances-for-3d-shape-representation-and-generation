@@ -1,84 +1,129 @@
-"""Differentiable MASH fitting for point-cloud surface approximation.
+"""Differentiable MASH fitting (Masked Anchored SpHerical distances), paper settings.
 
-This implements the paper's core computation at reduced scale: each anchor owns
-a masked spherical harmonic distance patch; sampled patch points are optimized
-against an unoriented input point cloud with Chamfer and boundary continuity
-terms, including the anchored inverse transformation.
+Implements Sec. 3 of the paper for converting an unoriented point cloud Q into
+a MASH representation and returns dense samples of the fitted patches.
+
+Representation (Sec. 3.1).  Each of M anchors owns
+    A_i = {p_i, v_i, C_i, V_i}
+* p_i   anchor position;
+* v_i   axis-angle vector of the rotation R_v that turns the local z axis into
+        the view direction (Eq. 9-10);
+* C_i   spherical-harmonic coefficients of the distance function
+        d_C(theta, phi) = sum_{l<=L} sum_m C_l^m Y_l^m(theta, phi) (Eq. 1-2), L = 2;
+* V_i   mask {a_0, a_k, b_k}_{k<=K}, K = 3, defining the anisotropic view-cone
+        angle alpha(phi) = pi * sigmoid(a_0 + sum_k a_k cos k phi + b_k sin k phi)
+        (Eq. 3-5).
+
+Differentiable sampling (Sec. 3.2).  N_dir directions are pre-sampled on the
+unit sphere with Fibonacci sampling (Eq. 11-12).  Every iteration each
+direction is expressed in mask coordinates omega = theta / alpha(phi) and
+only rays with omega in [0, 1] are kept (a non-differentiable filter).  A kept
+ray is r(omega, phi) = slerp(z, r_phi, omega), i.e. polar angle
+omega * alpha(phi) with omega held fixed, so the samples move with the mask
+parameters.  The patch point is p + R_v * IT(d(omega alpha, phi) r) (Eq. 8),
+where IT is the anchored inverse transformation about O = -h z with radius
+R = 2h, h being the C_0^0 term of the distance (Eq. 13-15).  Mask-boundary
+points are the rays with omega = 1.
+
+Losses (Eq. 16-19): fitting L_f (patch samples -> Q), coverage L_c (Q -> patch
+samples), boundary continuity L_b (mask-boundary samples of anchor i -> the
+mask-boundary samples of all other anchors), L = w_f L_f + w_c L_c + w_b L_b.
+
+Optimisation (Sec. 3.2).  M input points are sampled uniformly at random and
+moved by d_init along their locally estimated (PCA) normal to give the anchor
+positions; each anchor looks at its sampled point.  All other parameters are
+0 except C_0^0 = d_init / Y_0^0, so after the inverse transformation every
+patch starts as a planar disk on the tangent plane of its sampled point.
+Stage 1: w_f = 1, w_b = 0, w_c increases linearly from 0.5 to 1.  Once 80% of
+the input points are covered, stage 2 increases w_b linearly from 0 to 1, and
+the optimisation then continues until the loss converges.
+
+Paper settings: M = 400 anchors, K = 3, L = 2 in all experiments.
 """
 
 from __future__ import annotations
 
-import argparse
-import json
-import math
-from dataclasses import dataclass
-from pathlib import Path
+import os
 
-import numpy as np
-import torch
-import torch.nn.functional as F
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
+import argparse  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import time  # noqa: E402
+from dataclasses import asdict, dataclass, replace  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Callable  # noqa: E402
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
+torch.use_deterministic_algorithms(True, warn_only=True)
 
 Y00 = 0.28209479177387814
+SOFTPLUS_BETA = 200.0  # keeps spherical distances positive; identity for d >~ 0.02
+NN_MAX_ELEMS = 1 << 26  # elements per chunk of a pairwise-distance matrix
 
 
-def fibonacci_sphere(n: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
-    j = torch.arange(1, n + 1, dtype=torch.float32, device=device)
+# ---------------------------------------------------------------------------
+# Geometry helpers
+# ---------------------------------------------------------------------------
+
+
+def fibonacci_sphere(n: int, device: torch.device | str) -> tuple[torch.Tensor, torch.Tensor]:
+    """Eq. (11)-(12): theta_j = arccos(1 - (2j - 1)/N), phi_j = (1 + sqrt 5) pi (j - 0.5)."""
+
+    j = torch.arange(1, n + 1, dtype=torch.float64)
     theta = torch.arccos(1.0 - (2.0 * j - 1.0) / n)
     phi = torch.remainder((1.0 + math.sqrt(5.0)) * math.pi * (j - 0.5), 2.0 * math.pi)
-    return theta, phi
+    return theta.float().to(device), phi.float().to(device)
 
 
 def real_sh_basis_l2(theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
-    """Real spherical harmonics through degree 2 in l,m order."""
+    """Real spherical harmonics Y_l^m for l <= 2 (9 functions, l-major order)."""
+
     x = torch.sin(theta) * torch.cos(phi)
     y = torch.sin(theta) * torch.sin(phi)
     z = torch.cos(theta)
     return torch.stack(
         [
             torch.full_like(theta, Y00),
-            0.4886025119 * y,
-            0.4886025119 * z,
-            0.4886025119 * x,
-            1.0925484306 * x * y,
-            1.0925484306 * y * z,
-            0.3153915653 * (3.0 * z * z - 1.0),
-            1.0925484306 * x * z,
-            0.5462742153 * (x * x - y * y),
+            0.4886025119029199 * y,
+            0.4886025119029199 * z,
+            0.4886025119029199 * x,
+            1.0925484305920792 * x * y,
+            1.0925484305920792 * y * z,
+            0.31539156525252005 * (3.0 * z * z - 1.0),
+            1.0925484305920792 * x * z,
+            0.5462742152960396 * (x * x - y * y),
         ],
         dim=-1,
     )
 
 
 def mask_alpha(mask: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
-    # mask stores a0, a1, b1, ..., aK, bK.
-    logits = mask[..., 0:1].expand(*mask.shape[:-1], phi.shape[-1])
+    """Eq. (3): alpha(phi) = pi * sigmoid(a0 + sum_k a_k cos(k phi) + b_k sin(k phi)).
+
+    ``mask`` is (M, 2K + 1) storing a0, a1, b1, ..., aK, bK; ``phi`` is (M, n).
+    """
+
+    logits = mask[:, 0:1].expand(-1, phi.shape[-1])
     k_count = (mask.shape[-1] - 1) // 2
     for k in range(1, k_count + 1):
-        logits = logits + mask[..., 2 * k - 1 : 2 * k] * torch.cos(k * phi)
-        logits = logits + mask[..., 2 * k : 2 * k + 1] * torch.sin(k * phi)
+        logits = logits + mask[:, 2 * k - 1 : 2 * k] * torch.cos(k * phi)
+        logits = logits + mask[:, 2 * k : 2 * k + 1] * torch.sin(k * phi)
     return math.pi * torch.sigmoid(logits)
 
 
 def rotvec_to_matrix(rotvec: torch.Tensor) -> torch.Tensor:
-    theta = torch.linalg.norm(rotvec, dim=-1, keepdim=True).clamp_min(1e-8)
+    """Eq. (9)-(10): Rodrigues rotation from the axis-angle vector v."""
+
+    theta = torch.sqrt(rotvec.square().sum(dim=-1, keepdim=True) + 1e-16)
     k = rotvec / theta
     kx, ky, kz = k.unbind(-1)
     zeros = torch.zeros_like(kx)
-    K = torch.stack(
-        [
-            zeros,
-            -kz,
-            ky,
-            kz,
-            zeros,
-            -kx,
-            -ky,
-            kx,
-            zeros,
-        ],
-        dim=-1,
-    ).reshape(*rotvec.shape[:-1], 3, 3)
+    K = torch.stack([zeros, -kz, ky, kz, zeros, -kx, -ky, kx, zeros], dim=-1).reshape(*rotvec.shape[:-1], 3, 3)
     eye = torch.eye(3, dtype=rotvec.dtype, device=rotvec.device).expand_as(K)
     kk = k[..., :, None] * k[..., None, :]
     ct = torch.cos(theta)[..., None]
@@ -87,9 +132,10 @@ def rotvec_to_matrix(rotvec: torch.Tensor) -> torch.Tensor:
 
 
 def rotation_vector_from_z(direction: torch.Tensor) -> torch.Tensor:
+    """Axis-angle vector rotating +z onto ``direction``."""
+
     direction = F.normalize(direction, dim=-1)
-    z = torch.tensor([0.0, 0.0, 1.0], dtype=direction.dtype, device=direction.device)
-    z = z.expand_as(direction)
+    z = torch.tensor([0.0, 0.0, 1.0], dtype=direction.dtype, device=direction.device).expand_as(direction)
     axis = torch.cross(z, direction, dim=-1)
     sin_angle = torch.linalg.norm(axis, dim=-1, keepdim=True)
     cos_angle = (z * direction).sum(-1, keepdim=True).clamp(-1.0, 1.0)
@@ -100,133 +146,199 @@ def rotation_vector_from_z(direction: torch.Tensor) -> torch.Tensor:
     return axis * angle
 
 
-@dataclass
-class MashConfig:
-    anchors: int = 48
-    mask_degree: int = 3
-    sh_degree: int = 2
-    dirs: int = 192
-    sample_dirs: int = 768
-    sample_min_weight: float = 0.03
-    boundary_dirs: int = 48
-    steps: int = 220
-    d_init: float = 0.22
-    lr: float = 0.035
-    boundary_start: float = 0.55
+def estimate_normals(points: torch.Tensor, seeds: torch.Tensor, k: int) -> torch.Tensor:
+    """Unoriented PCA normals at ``seeds`` from their k nearest input points.
+
+    The sign is chosen to point away from the centroid of the input (anchors
+    are placed on the outer side of the surface where that is defined).
+    """
+
+    k = min(k, points.shape[0] - 1)
+    nn = torch.cdist(seeds, points).topk(k + 1, dim=1, largest=False).indices
+    neigh = points[nn].double().cpu()
+    centred = neigh - neigh.mean(dim=1, keepdim=True)
+    cov = centred.transpose(1, 2) @ centred
+    _, vecs = torch.linalg.eigh(cov)
+    normal = vecs[:, :, 0].float().to(points.device)
+    outward = ((seeds - points.mean(dim=0, keepdim=True)) * normal).sum(-1, keepdim=True)
+    sign = torch.where(outward < 0, -1.0, 1.0)
+    return normal * sign
 
 
-class MashModel(torch.nn.Module):
-    def __init__(self, points: torch.Tensor, cfg: MashConfig, anchor_idx: torch.Tensor | None = None):
-        super().__init__()
-        self.cfg = cfg
-        self.register_buffer("theta_pre", fibonacci_sphere(cfg.dirs, points.device)[0])
-        self.register_buffer("phi_pre", fibonacci_sphere(cfg.dirs, points.device)[1])
-        boundary_phi = torch.linspace(0, 2.0 * math.pi, cfg.boundary_dirs + 1, device=points.device)[:-1]
-        self.register_buffer("boundary_phi", boundary_phi)
-
-        if anchor_idx is None:
-            idx = torch.linspace(0, points.shape[0] - 1, cfg.anchors, device=points.device).long()
-        else:
-            idx = anchor_idx.to(points.device)
-        q = points[idx]
-        normals = F.normalize(q - points.mean(dim=0, keepdim=True), dim=-1)
-        normals = torch.where(torch.isfinite(normals), normals, torch.tensor(0.0, device=points.device))
-        anchor_pos = q + cfg.d_init * normals
-        view_dir = F.normalize(q - anchor_pos, dim=-1)
-        rotvec = rotation_vector_from_z(view_dir)
-
-        self.anchor_pos = torch.nn.Parameter(anchor_pos)
-        self.rotvec = torch.nn.Parameter(rotvec)
-        coeff = torch.zeros(cfg.anchors, 9, device=points.device)
-        coeff[:, 0] = cfg.d_init / Y00
-        self.coeff = torch.nn.Parameter(coeff)
-        mask = torch.zeros(cfg.anchors, 2 * cfg.mask_degree + 1, device=points.device)
-        mask[:, 0] = -0.35
-        self.mask = torch.nn.Parameter(mask)
-
-    def _sample_local(
-        self, boundary: bool = False, dirs: int | None = None
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        valid: torch.Tensor | None = None
-        if boundary:
-            phi = self.boundary_phi.expand(self.cfg.anchors, -1)
-            alpha = mask_alpha(self.mask, phi)
-            theta = alpha
-        else:
-            if dirs is None or dirs == self.cfg.dirs:
-                theta_pre = self.theta_pre
-                phi_pre = self.phi_pre
-            else:
-                theta_pre, phi_pre = fibonacci_sphere(dirs, self.anchor_pos.device)
-            theta = theta_pre.expand(self.cfg.anchors, -1)
-            phi = phi_pre.expand(self.cfg.anchors, -1)
-            alpha = mask_alpha(self.mask, phi)
-            # The paper's sampler filters pre-sampled Fibonacci rays by the
-            # current vision cone at each iteration. The filtering operation is
-            # intentionally non-differentiable; gradients flow only through the
-            # selected rays' MASH parameters.
-            valid = theta <= alpha
-        basis = real_sh_basis_l2(theta, phi)
-        raw_d = (basis * self.coeff[:, None, :]).sum(dim=-1)
-        dist = F.softplus(raw_d - 0.03) + 0.03
-        ray = torch.stack(
-            [torch.sin(theta) * torch.cos(phi), torch.sin(theta) * torch.sin(phi), torch.cos(theta)],
-            dim=-1,
-        )
-        local = dist[..., None] * ray
-        h = (self.coeff[:, 0] * Y00).abs().clamp_min(0.05)
-        O = torch.zeros(self.cfg.anchors, 1, 3, device=local.device)
-        O[..., 2] = -h[:, None]
-        R = (2.0 * h)[:, None, None]
-        diff = local - O
-        inv = O + (R * R / diff.square().sum(dim=-1, keepdim=True).clamp_min(1e-5)) * diff
-        rot = rotvec_to_matrix(self.rotvec)
-        pts = torch.einsum("aij,adj->adi", rot, inv) + self.anchor_pos[:, None, :]
-        weights = torch.ones(pts.shape[:2], device=pts.device)
-        anchor_ids = torch.arange(self.cfg.anchors, device=pts.device)[:, None].expand_as(weights)
-        if valid is not None:
-            pts = pts[valid]
-            weights = weights[valid]
-            anchor_ids = anchor_ids[valid]
-            if pts.numel() == 0:
-                raise RuntimeError("MASH sampler selected no rays inside any vision cone")
-            return pts.reshape(-1, 3), weights.reshape(-1), anchor_ids.reshape(-1)
-        return pts.reshape(-1, 3), weights.reshape(-1), anchor_ids.reshape(-1)
-
-    def sample(self) -> torch.Tensor:
-        pts, weights, _ = self._sample_local(boundary=False, dirs=self.cfg.sample_dirs)
-        return pts[weights > self.cfg.sample_min_weight]
-
-    def losses(self, target: torch.Tensor, step_frac: float) -> dict[str, torch.Tensor]:
-        pts, weights, anchor_ids = self._sample_local(boundary=False)
-        dmat = torch.cdist(pts, target)
-        nearest_to_target = dmat.min(dim=1).values
-        nearest_from_target = dmat.min(dim=0).values
-        fit = (nearest_to_target * weights).sum() / weights.sum().clamp_min(1.0)
-        coverage = nearest_from_target.mean()
-        bpts, _, boundary_anchor_ids = self._sample_local(boundary=True)
-        boundary_dist = torch.cdist(bpts, pts.detach())
-        same_anchor = boundary_anchor_ids[:, None] == anchor_ids[None, :]
-        boundary_dist = boundary_dist.masked_fill(same_anchor, float("inf"))
-        bd = boundary_dist.min(dim=1).values
-        boundary = bd.mean()
-        wc = 0.5 + 0.5 * min(step_frac / self.cfg.boundary_start, 1.0)
-        wb = max((step_frac - self.cfg.boundary_start) / (1.0 - self.cfg.boundary_start), 0.0)
-        total = fit + wc * coverage + 0.15 * wb * boundary
-        return {"loss": total, "fit": fit, "coverage": coverage, "boundary": boundary}
-
-
-def farthest_point_indices(points: torch.Tensor, k: int) -> torch.Tensor:
-    """Greedy farthest-point sampling (used only by the optional fps anchor init)."""
+def farthest_point_indices(points: torch.Tensor, k: int, start: int = 0) -> torch.Tensor:
+    """Greedy farthest-point sampling (only used by the optional ``fps`` anchor init)."""
 
     idx = torch.zeros(k, dtype=torch.long, device=points.device)
     dist = torch.full((points.shape[0],), float("inf"), device=points.device)
-    current = 0
+    current = int(start)
     for i in range(k):
         idx[i] = current
         dist = torch.minimum(dist, ((points - points[current]) ** 2).sum(dim=-1))
         current = int(torch.argmax(dist))
     return idx
+
+
+# ---------------------------------------------------------------------------
+# Exact nearest neighbours (chunked; indices without gradient, distances with)
+# ---------------------------------------------------------------------------
+
+
+@torch.no_grad()
+def nearest_both(P: torch.Tensor, Q: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Nearest Q index for every P row, nearest P index (and distance) for every Q row."""
+
+    n, m = P.shape[0], Q.shape[0]
+    chunk = max(1, NN_MAX_ELEMS // max(m, 1))
+    idx_pq = torch.empty(n, dtype=torch.long, device=P.device)
+    best_d = torch.full((m,), float("inf"), device=P.device)
+    best_i = torch.zeros(m, dtype=torch.long, device=P.device)
+    for s in range(0, n, chunk):
+        d = torch.cdist(P[s : s + chunk], Q)
+        idx_pq[s : s + chunk] = d.argmin(dim=1)
+        cmin, carg = d.min(dim=0)
+        better = cmin < best_d
+        best_d = torch.where(better, cmin, best_d)
+        best_i = torch.where(better, carg + s, best_i)
+    return idx_pq, best_i, best_d
+
+
+@torch.no_grad()
+def nearest_other_anchor(B: torch.Tensor, b_ids: torch.Tensor, T: torch.Tensor, t_ids: torch.Tensor) -> torch.Tensor:
+    """For every B row, index of the nearest T row that belongs to a different anchor."""
+
+    n, m = B.shape[0], T.shape[0]
+    chunk = max(1, NN_MAX_ELEMS // max(m, 1))
+    out = torch.empty(n, dtype=torch.long, device=B.device)
+    for s in range(0, n, chunk):
+        d = torch.cdist(B[s : s + chunk], T)
+        d.masked_fill_(b_ids[s : s + chunk, None] == t_ids[None, :], float("inf"))
+        out[s : s + chunk] = d.argmin(dim=1)
+    return out
+
+
+def _dist(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    return torch.sqrt((a - b).square().sum(dim=-1) + 1e-12)
+
+
+@torch.no_grad()
+def mean_nn_spacing(points: torch.Tensor) -> float:
+    n = points.shape[0]
+    chunk = max(1, NN_MAX_ELEMS // max(n, 1))
+    total = 0.0
+    for s in range(0, n, chunk):
+        d = torch.cdist(points[s : s + chunk], points)
+        rows = torch.arange(d.shape[0], device=points.device)
+        d[rows, rows + s] = float("inf")
+        total += float(d.min(dim=1).values.sum())
+    return total / n
+
+
+# ---------------------------------------------------------------------------
+# MASH model
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class MashConfig:
+    anchors: int = 400  # M (paper: 400)
+    mask_degree: int = 3  # K (paper: 3); SH degree L = 2 (paper) is fixed by the basis
+    dirs: int = 256  # pre-sampled Fibonacci directions per anchor used by the losses
+    boundary_dirs: int = 32  # mask-boundary samples per anchor (L_b)
+    sample_dirs: int = 1024  # pre-sampled directions per anchor for the returned dense samples
+    max_output_points: int = 400_000
+    d_init: float = 0.05  # initial anchor offset along the normal (unit-sphere frame)
+    normal_k: int = 16  # neighbours for the local normal estimate
+    lr_position: float = 0.002
+    lr_rotation: float = 0.01
+    lr_sh: float = 0.005
+    lr_mask: float = 0.02
+    coverage_target: float = 0.8  # stage switch: fraction of input points covered
+    wc_ramp_steps: int = 200  # w_c: 0.5 -> 1
+    stage1_min_steps: int = 50
+    stage1_max_steps: int = 800
+    wb_ramp_steps: int = 200  # w_b: 0 -> 1 in stage 2
+    converge_window: int = 50
+    converge_tol: float = 2e-3  # relative loss decrease per window below which the fit has converged
+    max_steps: int = 2500
+    boundary_to: str = "boundary"  # L_b target set: other anchors' mask-boundary samples (paper Eq. 18)
+    stop_on_converge: bool = True  # False: record the convergence step but keep going (diagnostics only)
+
+
+class MashModel(torch.nn.Module):
+    def __init__(self, points: torch.Tensor, cfg: MashConfig, anchor_idx: torch.Tensor):
+        super().__init__()
+        self.cfg = cfg
+        device = points.device
+        self.M = int(anchor_idx.shape[0])
+        theta, phi = fibonacci_sphere(cfg.dirs, device)
+        self.register_buffer("theta_pre", theta)
+        self.register_buffer("phi_pre", phi)
+        boundary_phi = torch.linspace(0.0, 2.0 * math.pi, cfg.boundary_dirs + 1, device=device)[:-1]
+        self.register_buffer("boundary_phi", boundary_phi)
+
+        q = points[anchor_idx]
+        normals = estimate_normals(points, q, cfg.normal_k)
+        anchor_pos = q + cfg.d_init * normals
+        rotvec = rotation_vector_from_z(-normals)  # local z looks at the sampled point
+
+        self.anchor_pos = torch.nn.Parameter(anchor_pos)
+        self.rotvec = torch.nn.Parameter(rotvec)
+        coeff = torch.zeros(self.M, 9, device=device)
+        coeff[:, 0] = cfg.d_init / Y00
+        self.coeff = torch.nn.Parameter(coeff)
+        self.mask = torch.nn.Parameter(torch.zeros(self.M, 2 * cfg.mask_degree + 1, device=device))
+
+    def _patch_points(self, theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
+        """World-space points of rays (theta, phi), each (M, n), Eq. (1), (8), (13)-(15)."""
+
+        basis = real_sh_basis_l2(theta, phi)
+        dist = F.softplus((basis * self.coeff[:, None, :]).sum(dim=-1), beta=SOFTPLUS_BETA)
+        sin_t = torch.sin(theta)
+        ray = torch.stack([sin_t * torch.cos(phi), sin_t * torch.sin(phi), torch.cos(theta)], dim=-1)
+        local = dist[..., None] * ray
+        h = (self.coeff[:, 0] * Y00).clamp_min(1e-3)
+        zeros = torch.zeros_like(h)
+        O = torch.stack([zeros, zeros, -h], dim=-1)[:, None, :]
+        R2 = (2.0 * h).square()[:, None, None]
+        diff = local - O
+        fit_local = O + R2 / diff.square().sum(dim=-1, keepdim=True).clamp_min(1e-8) * diff
+        rot = rotvec_to_matrix(self.rotvec)
+        return torch.einsum("aij,anj->ani", rot, fit_local) + self.anchor_pos[:, None, :]
+
+    def interior(self, theta_pre: torch.Tensor | None = None, phi_pre: torch.Tensor | None = None):
+        theta_pre = self.theta_pre if theta_pre is None else theta_pre
+        phi_pre = self.phi_pre if phi_pre is None else phi_pre
+        phi = phi_pre.expand(self.M, -1)
+        alpha = mask_alpha(self.mask, phi)
+        with torch.no_grad():
+            omega = theta_pre[None, :] / alpha
+            valid = omega <= 1.0
+        theta = omega * alpha  # = theta_pre, but differentiable in the mask (omega fixed)
+        pts = self._patch_points(theta, phi)
+        ids = torch.arange(self.M, device=pts.device)[:, None].expand_as(valid)
+        return pts[valid], ids[valid]
+
+    def boundary(self):
+        phi = self.boundary_phi.expand(self.M, -1)
+        pts = self._patch_points(mask_alpha(self.mask, phi), phi)
+        ids = torch.arange(self.M, device=pts.device)[:, None].expand(self.M, phi.shape[1])
+        return pts.reshape(-1, 3), ids.reshape(-1)
+
+    @torch.no_grad()
+    def dense_samples(self, n_dirs: int, max_points: int, seed: int) -> torch.Tensor:
+        theta, phi = fibonacci_sphere(n_dirs, self.anchor_pos.device)
+        pts, _ = self.interior(theta, phi)
+        pts = pts[torch.isfinite(pts).all(dim=1)]
+        if pts.shape[0] > max_points:
+            g = torch.Generator(device="cpu").manual_seed(seed)
+            keep = torch.randperm(pts.shape[0], generator=g)[:max_points].sort().values.to(pts.device)
+            pts = pts[keep]
+        return pts
+
+
+# ---------------------------------------------------------------------------
+# Fitting
+# ---------------------------------------------------------------------------
 
 
 def fit_mash(
@@ -235,58 +347,124 @@ def fit_mash(
     device: str,
     seed: int = 7,
     anchor_init: str = "random",
-) -> tuple[np.ndarray, list[dict[str, float]]]:
+    checkpoint_steps: set[int] | None = None,
+    on_checkpoint: Callable[[int, np.ndarray], None] | None = None,
+) -> tuple[np.ndarray, dict]:
     torch.manual_seed(seed)
-    points = torch.as_tensor(points_np, dtype=torch.float32, device=device)
-    order = torch.randperm(points.shape[0], device=device)
-    points = points[order]
-    anchor_idx = farthest_point_indices(points, cfg.anchors) if anchor_init == "fps" else None
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    points = torch.as_tensor(np.asarray(points_np, dtype=np.float32), device=device)
+    n = points.shape[0]
+    m = min(cfg.anchors, n)
+    if anchor_init == "fps":
+        start = int(torch.randint(n, (1,), generator=gen))
+        anchor_idx = farthest_point_indices(points, m, start=start)
+    else:  # the paper: M points sampled uniformly from the input
+        anchor_idx = torch.randperm(n, generator=gen)[:m].to(device)
     model = MashModel(points, cfg, anchor_idx).to(device)
-    opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
-    history: list[dict[str, float]] = []
-    for step in range(cfg.steps):
+    opt = torch.optim.Adam(
+        [
+            {"params": [model.anchor_pos], "lr": cfg.lr_position},
+            {"params": [model.rotvec], "lr": cfg.lr_rotation},
+            {"params": [model.coeff], "lr": cfg.lr_sh},
+            {"params": [model.mask], "lr": cfg.lr_mask},
+        ]
+    )
+    delta = mean_nn_spacing(points)  # an input point is covered if a patch sample is this close
+
+    stage, stage2_start = 1, None
+    window: list[float] = []
+    prev_window: float | None = None
+    history: list[dict] = []
+    converged = False
+    converged_at = None
+    step = 0
+    for step in range(cfg.max_steps):
+        wc = 0.5 + 0.5 * min(step / max(cfg.wc_ramp_steps, 1), 1.0)
+        wb = 0.0 if stage == 1 else min((step - stage2_start) / max(cfg.wb_ramp_steps, 1), 1.0)
+
+        P, p_ids = model.interior()
+        idx_pq, idx_qp, d_qp = nearest_both(P, points)
+        fit = _dist(P, points[idx_pq]).mean()
+        coverage = _dist(points, P[idx_qp]).mean()
+        covered = float((d_qp <= delta).float().mean())
+        loss = fit + wc * coverage
+        boundary = None
+        if stage == 2:
+            B, b_ids = model.boundary()
+            if cfg.boundary_to == "boundary":
+                j = nearest_other_anchor(B, b_ids, B, b_ids)
+                boundary = _dist(B, B[j]).mean()
+            else:  # other anchors' patch samples
+                j = nearest_other_anchor(B, b_ids, P, p_ids)
+                boundary = _dist(B, P[j]).mean()
+            loss = loss + wb * boundary
+
         opt.zero_grad(set_to_none=True)
-        loss_dict = model.losses(points, step / max(cfg.steps - 1, 1))
-        loss_dict["loss"].backward()
+        loss.backward()
         opt.step()
         with torch.no_grad():
-            model.coeff[:, 0].clamp_(0.05 / Y00, 2.0 / Y00)
-        if step % 20 == 0 or step == cfg.steps - 1:
-            history.append({k: float(v.detach().cpu()) for k, v in loss_dict.items()})
-    with torch.no_grad():
-        pred = model.sample().detach().cpu().numpy().astype(np.float32)
-    return pred, history
+            model.coeff[:, 0].clamp_(0.002 / Y00, 1.0 / Y00)
+
+        if step % 50 == 0:
+            history.append(
+                {
+                    "step": step,
+                    "stage": stage,
+                    "w_c": round(wc, 4),
+                    "w_b": round(wb, 4),
+                    "loss": float(loss),
+                    "fit": float(fit),
+                    "coverage": float(coverage),
+                    "boundary": None if boundary is None else float(boundary),
+                    "covered_fraction": covered,
+                    "samples": int(P.shape[0]),
+                }
+            )
+        if checkpoint_steps and on_checkpoint and (step + 1) in checkpoint_steps:
+            on_checkpoint(step + 1, model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy())
+
+        if stage == 1 and step + 1 >= cfg.stage1_min_steps:
+            if covered >= cfg.coverage_target or step + 1 >= cfg.stage1_max_steps:
+                stage, stage2_start = 2, step + 1
+        elif stage == 2 and wb >= 1.0 and wc >= 1.0:
+            window.append(float(loss))
+            if len(window) == cfg.converge_window:
+                cur = sum(window) / len(window)
+                if prev_window is not None and (prev_window - cur) <= cfg.converge_tol * abs(prev_window):
+                    converged = True
+                    converged_at = converged_at or step + 1
+                    if cfg.stop_on_converge:
+                        break
+                prev_window, window = cur, []
+
+    pred = model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy().astype(np.float32)
+    info = {
+        "steps": step + 1,
+        "stage2_start": stage2_start,
+        "converged": converged,
+        "converged_at": converged_at,
+        "coverage_delta": delta,
+        "anchors": m,
+        "history": history,
+    }
+    return pred, info
 
 
-EXPERIMENT_CONFIGS: dict[str, dict[str, float]] = {
-    # Reduced-scale settings (the paper uses M=400 anchors on 8,192-point inputs).
-    "procedural_reconstruction": {"anchors": 48, "dirs": 192, "sample_dirs": 768, "steps": 220, "lr": 0.035},
-    "procedural_sparse_noisy_reconstruction": {
-        "anchors": 72,
-        "dirs": 224,
-        "sample_dirs": 1280,
-        "steps": 520,
-        "lr": 0.03,
-    },
-    "procedural_nonuniform_reconstruction": {"anchors": 48, "dirs": 192, "sample_dirs": 768, "steps": 220, "lr": 0.035},
-}
-
-
-def config_for(experiment: str, args: argparse.Namespace) -> MashConfig:
-    base = dict(EXPERIMENT_CONFIGS.get(experiment, EXPERIMENT_CONFIGS["procedural_reconstruction"]))
-    for key in ("anchors", "dirs", "sample_dirs", "steps", "lr"):
-        value = getattr(args, key)
-        if value is not None:
-            base[key] = value
-    base["anchors"] = max(4, int(round(base["anchors"] * args.anchors_scale)))
-    base["steps"] = max(1, int(round(base["steps"] * args.steps_scale)))
-    return MashConfig(
-        anchors=int(base["anchors"]),
-        dirs=int(base["dirs"]),
-        sample_dirs=int(base["sample_dirs"]),
-        steps=int(base["steps"]),
-        lr=float(base["lr"]),
-    )
+def config_from_args(args: argparse.Namespace) -> MashConfig:
+    cfg = MashConfig()
+    updates = {}
+    if args.anchors is not None:
+        updates["anchors"] = int(args.anchors)
+    if args.max_steps is not None:
+        updates["max_steps"] = int(args.max_steps)
+    if args.dirs is not None:
+        updates["dirs"] = int(args.dirs)
+    if args.lr_scale != 1.0:
+        for key in ("lr_position", "lr_rotation", "lr_sh", "lr_mask"):
+            updates[key] = getattr(cfg, key) * args.lr_scale
+    if args.boundary_to is not None:
+        updates["boundary_to"] = args.boundary_to
+    return replace(cfg, **updates)
 
 
 def run_cases(
@@ -304,38 +482,43 @@ def run_cases(
     for case in manifest["cases"]:
         case_id = str(case["id"])
         input_pts = np.load(case["input"]).astype(np.float32)
+        start = time.time()
         try:
-            pred, history = fit_mash(input_pts, cfg, device, seed=seed, anchor_init=anchor_init)
+            pred, info = fit_mash(input_pts, cfg, device, seed=seed, anchor_init=anchor_init)
             pred = pred[np.isfinite(pred).all(axis=1)]
             if pred.shape[0] == 0:
                 raise RuntimeError("no finite MASH samples")
         except Exception as exc:  # noqa: BLE001 - keep the batch going, report the failure
             print(f"{case_id}: MASH fit failed ({exc}); writing the input points instead", flush=True)
-            pred, history = input_pts, [{"error": str(exc)}]
+            pred, info = input_pts, {"error": str(exc)}
+        info["seconds"] = round(time.time() - start, 2)
         np.save(output_dir / f"{case_id}.npy", pred.astype(np.float32))
-        (history_dir / f"{case_id}.json").write_text(json.dumps(history, indent=2) + "\n")
-        print(f"{case_id}: wrote {pred.shape[0]} MASH samples", flush=True)
+        (history_dir / f"{case_id}.json").write_text(json.dumps(info, indent=1) + "\n")
+        print(
+            f"{case_id}: {pred.shape[0]} MASH samples, steps={info.get('steps')} "
+            f"stage2@{info.get('stage2_start')} converged={info.get('converged')} {info['seconds']}s",
+            flush=True,
+        )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fit MASH to each input point cloud of a manifest.")
     parser.add_argument("--input-manifest", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--experiment", default="procedural_reconstruction")
+    parser.add_argument("--experiment", default=None, help="logged only; the paper settings are used everywhere")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--anchors", type=int, default=None)
+    parser.add_argument("--anchors", type=int, default=None, help="override M (paper: 400)")
+    parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--dirs", type=int, default=None)
-    parser.add_argument("--sample-dirs", type=int, default=None)
-    parser.add_argument("--steps", type=int, default=None)
-    parser.add_argument("--lr", type=float, default=None)
-    parser.add_argument("--anchors-scale", type=float, default=1.0)
-    parser.add_argument("--steps-scale", type=float, default=1.0)
+    parser.add_argument("--lr-scale", type=float, default=1.0)
+    parser.add_argument("--boundary-to", choices=["boundary", "patch"], default=None)
     parser.add_argument("--anchor-init", choices=["random", "fps"], default="random")
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--device", default=None, help="default: $MASH_DEVICE, else cuda if available, else cpu")
     args = parser.parse_args()
-    cfg = config_for(args.experiment, args)
-    print(f"MASH config for {args.experiment}: {cfg} seed={args.seed} init={args.anchor_init}", flush=True)
-    run_cases(Path(args.input_manifest), Path(args.output_dir), cfg, args.device, args.seed, args.anchor_init)
+    device = args.device or os.environ.get("MASH_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
+    cfg = config_from_args(args)
+    print(f"MASH ({args.experiment}): {asdict(cfg)} seed={args.seed} init={args.anchor_init} device={device}", flush=True)
+    run_cases(Path(args.input_manifest), Path(args.output_dir), cfg, device, args.seed, args.anchor_init)
 
 
 if __name__ == "__main__":

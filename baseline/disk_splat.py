@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 
 def splat(points: np.ndarray, k: int = 12, radius_k: int = 6, per_point: int = 24, seed: int = 0) -> np.ndarray:
@@ -22,8 +23,8 @@ def splat(points: np.ndarray, k: int = 12, radius_k: int = 6, per_point: int = 2
     n = len(pts)
     k = min(k, n - 1)
     radius_k = min(radius_k, k)
-    d2 = ((pts[:, None, :] - pts[None, :, :]) ** 2).sum(axis=-1)
-    order = np.argsort(d2, axis=1)[:, 1 : k + 1]
+    dist, idx = cKDTree(pts).query(pts, k=k + 1)
+    dist, order = dist[:, 1:], idx[:, 1:]  # drop the point itself
     neigh = np.concatenate([pts[:, None, :], pts[order]], axis=1)
     mu = neigh.mean(axis=1)
     centred = neigh - mu[:, None, :]
@@ -31,7 +32,7 @@ def splat(points: np.ndarray, k: int = 12, radius_k: int = 6, per_point: int = 2
     _, vecs = np.linalg.eigh(cov)
     normal, t2, t1 = vecs[:, :, 0], vecs[:, :, 1], vecs[:, :, 2]
     centre = pts - ((pts - mu) * normal).sum(axis=1, keepdims=True) * normal
-    radius = np.sqrt(np.take_along_axis(d2, order[:, :radius_k], axis=1)).mean(axis=1)
+    radius = dist[:, :radius_k].mean(axis=1)
     r = radius[:, None] * np.sqrt(rng.random((n, per_point)))
     a = rng.uniform(0.0, 2.0 * np.pi, (n, per_point))
     out = (

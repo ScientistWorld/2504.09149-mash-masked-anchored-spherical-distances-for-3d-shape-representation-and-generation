@@ -13,12 +13,17 @@ from __future__ import annotations
 import numpy as np
 
 
-TARGET_POINTS = 16384
+# Generator version 3: paper-scale inputs (8,192 points as in the paper's
+# reconstruction benchmark; 2,048 in the sparse condition) and a dense clean
+# target (2^17 points) so that distances at the 0.01 F-score threshold are
+# resolved.
+GENERATOR_VERSION = 3
+TARGET_POINTS = 131072
 
 EXPERIMENTS = {
-    "procedural_reconstruction": {"n_input": 384, "noise": 0.01, "nonuniform": False},
-    "procedural_sparse_noisy_reconstruction": {"n_input": 256, "noise": 0.03, "nonuniform": False},
-    "procedural_nonuniform_reconstruction": {"n_input": 384, "noise": 0.01, "nonuniform": True},
+    "procedural_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": False},
+    "procedural_sparse_noisy_reconstruction": {"n_input": 2048, "noise": 0.015, "nonuniform": False},
+    "procedural_nonuniform_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": True},
 }
 EXPERIMENT_INDEX = {name: index for index, name in enumerate(EXPERIMENTS)}
 

@@ -17,4 +17,4 @@
 set -e
 
 command -v uv >/dev/null 2>&1 || python -m pip install uv
-uv pip install --system numpy torch
+uv pip install --system numpy scipy torch

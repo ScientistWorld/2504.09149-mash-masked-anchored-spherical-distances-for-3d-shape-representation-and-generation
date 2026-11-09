@@ -27,12 +27,17 @@ from pathlib import Path
 import numpy as np
 
 
-TARGET_POINTS = 16384
+# Generator version 3: paper-scale inputs (8,192 points as in the paper's
+# reconstruction benchmark; 2,048 in the sparse condition) and a dense clean
+# target (2^17 points) so that distances at the 0.01 F-score threshold are
+# resolved.
+GENERATOR_VERSION = 3
+TARGET_POINTS = 131072
 
 EXPERIMENTS = {
-    "procedural_reconstruction": {"n_input": 384, "noise": 0.01, "nonuniform": False},
-    "procedural_sparse_noisy_reconstruction": {"n_input": 256, "noise": 0.03, "nonuniform": False},
-    "procedural_nonuniform_reconstruction": {"n_input": 384, "noise": 0.01, "nonuniform": True},
+    "procedural_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": False},
+    "procedural_sparse_noisy_reconstruction": {"n_input": 2048, "noise": 0.015, "nonuniform": False},
+    "procedural_nonuniform_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": True},
 }
 EXPERIMENT_INDEX = {name: index for index, name in enumerate(EXPERIMENTS)}
 
@@ -321,9 +326,27 @@ def write_split(out_root: Path, experiments: list[str] | None = None, n_cases: i
             np.save(target_path, case["target"])
             cases.append({"id": case_id, "input": str(input_path), "target": str(target_path)})
         manifest = out_dir / "manifest.json"
-        manifest.write_text(json.dumps({"experiment": experiment, "cases": cases}, indent=2) + "\n")
+        manifest.write_text(
+            json.dumps(
+                {"experiment": experiment, "generator_version": GENERATOR_VERSION, "cases": cases}, indent=2
+            )
+            + "\n"
+        )
         manifests.append(manifest)
     return manifests
+
+
+def split_is_current(out_root: Path, experiment: str) -> bool:
+    """True if the materialized split exists and was written by this generator version."""
+
+    manifest = Path(out_root) / experiment / "manifest.json"
+    if not manifest.is_file():
+        return False
+    try:
+        payload = json.loads(manifest.read_text())
+    except json.JSONDecodeError:
+        return False
+    return payload.get("generator_version") == GENERATOR_VERSION and len(payload.get("cases", [])) == SPLIT_CASES
 
 
 def main() -> None:
@@ -334,9 +357,7 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="regenerate even if manifests exist")
     args = parser.parse_args()
     out_root = Path(args.out_root)
-    todo = [
-        exp for exp in args.experiments if args.force or not (out_root / exp / "manifest.json").is_file()
-    ]
+    todo = [exp for exp in args.experiments if args.force or not split_is_current(out_root, exp)]
     for manifest in write_split(out_root, todo, args.n_cases):
         print(manifest)
     if not todo:

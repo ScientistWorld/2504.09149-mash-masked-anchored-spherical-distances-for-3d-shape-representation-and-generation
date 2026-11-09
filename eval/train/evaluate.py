@@ -66,10 +66,10 @@ COMMAND_TIMEOUT_SEC = 19800  # 5.5 h: only hung methods are cut off (reference: 
 
 
 def load_cases(experiment: str) -> list[dict]:
-    manifest = DATA_ROOT / experiment / "manifest.json"
-    if not manifest.is_file():
-        from data import procedural_shapes
+    from data import procedural_shapes
 
+    manifest = DATA_ROOT / experiment / "manifest.json"
+    if not procedural_shapes.split_is_current(DATA_ROOT, experiment):
         procedural_shapes.write_split(DATA_ROOT, [experiment])
     payload = json.loads(manifest.read_text())
     cases = []
