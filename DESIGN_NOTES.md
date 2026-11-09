@@ -1,3 +1,5 @@
+> **Superseded by HARDENING.md (iteration 11):** the evaluation described below (3 fixed shapes, point-count and precision-recall-gap metrics, artifact manifests) was replaced.
+
 # Train/Test Evaluation Design Notes
 
 ## Checked

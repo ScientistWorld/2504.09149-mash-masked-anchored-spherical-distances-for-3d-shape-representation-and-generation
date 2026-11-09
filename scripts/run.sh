@@ -1,11 +1,9 @@
 #!/bin/bash
-# Hardening job 2: reference end to end from the final code (determinism check
-# against job 1), the one audit entry that hit the old /tmp scratch limit, and a
-# CPU timing of the reference for the hidden-test cost estimate.
+# Reproduce the reference end to end (data, baselines, the paper's method,
+# train and held-out scores). Runs inside the container with the workspace at
+# /home/user and no internet.
 set -euo pipefail
 
 cd /home/user
 
 bash scripts/reproduce.sh
-python scripts/hardening/run_all.py shortcut_duplicate_jitter_x8
-python scripts/hardening/cpu_timing.py

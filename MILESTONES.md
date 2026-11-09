@@ -28,5 +28,10 @@
 - Verification rerun job `8a2532a7-91a` completed successfully with the corrected ray sampler.
 - Corrected MASH still beats the sparse-input baseline on both packaged experiments: core `chamfer_l1=0.057206` vs `0.085420`, `fscore=0.653011` vs `0.314259`; sparse/noisy `chamfer_l1=0.083384` vs `0.123179`, `fscore=0.438019` vs `0.108612`.
 
+### [2026-11-09] - core_claim_plus (hardening)
+- Rebuilt the benchmark: random composite procedural solids; held-out cases generated inside eval/test at test time; methods run on hidden inputs via outputs/<run>/method.json; density-invariant metrics with a failure gate; added a non-uniform-density experiment.
+- Reference MASH reproduced bit-identically in two jobs; it beats copied input by +0.59 rank (35 seed-SDs) on all three settings. Better MASH variants rank higher (+0.048, +0.073; 3-5 paired SE), weaker ones lower.
+- A simple disk-splatting baseline outranks the reduced-scale MASH under noise and non-uniform sampling (ties on core). See HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

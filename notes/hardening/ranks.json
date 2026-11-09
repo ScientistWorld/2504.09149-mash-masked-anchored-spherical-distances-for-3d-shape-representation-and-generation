@@ -1,0 +1,422 @@
+{
+  "disk_splat": {
+    "rank": 0.1543712496567728,
+    "paired_se": 0.016844598094789977,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.007866179019526156,
+        "paired_se": 0.008285899401000944,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.03662393827881533,
+        "paired_se": 0.006204929821789674,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.12561349039748362,
+        "paired_se": 0.01328846123515283,
+        "failed": false
+      }
+    }
+  },
+  "input_points": {
+    "rank": -0.5900868229234221,
+    "paired_se": 0.024997864788848297,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.25788241461484895,
+        "paired_se": 0.017772560112583432,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -0.21640885093804832,
+        "paired_se": 0.009612223042395486,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.11579555737052484,
+        "paired_se": 0.014718509409223174,
+        "failed": false
+      }
+    }
+  },
+  "mash": {
+    "rank": 0.0,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      }
+    }
+  },
+  "mash_anchors_x2_steps_x3": {
+    "rank": 0.07301546984360113,
+    "paired_se": 0.016108630851760498,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": 0.023976065093292698,
+        "paired_se": 0.007212426832411478,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.00040986086349059577,
+        "paired_se": 0.005974105698531059,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.04862954388681783,
+        "paired_se": 0.013106446818576718,
+        "failed": false
+      }
+    }
+  },
+  "mash_fps_init": {
+    "rank": -0.04559401569892955,
+    "paired_se": 0.015011518239203527,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.005299222890581052,
+        "paired_se": 0.007540382937659124,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.0029932296551085295,
+        "paired_se": 0.005017295299583503,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.043288022463457025,
+        "paired_se": 0.011971426518012654,
+        "failed": false
+      }
+    }
+  },
+  "mash_seed11": {
+    "rank": -0.004593031458808211,
+    "paired_se": 0.015904477171711354,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.008464092510146936,
+        "paired_se": 0.007258224964374363,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.009158099835868634,
+        "paired_se": 0.005867749749738925,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.005287038784529909,
+        "paired_se": 0.012877891028676208,
+        "failed": false
+      }
+    }
+  },
+  "mash_seed23": {
+    "rank": -0.031140006241205654,
+    "paired_se": 0.016012471326837485,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.008197434724852005,
+        "paired_se": 0.0076665253912559395,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.007647212928878014,
+        "paired_se": 0.00475374450830806,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.030589784445231662,
+        "paired_se": 0.013229721825032889,
+        "failed": false
+      }
+    }
+  },
+  "mash_steps_quarter": {
+    "rank": -0.1770292390540116,
+    "paired_se": 0.013802578129172852,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.07714439501085518,
+        "paired_se": 0.00680765855914237,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -0.00894520853778836,
+        "paired_se": 0.004465079593449383,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.09093963550536806,
+        "paired_se": 0.01114585179240323,
+        "failed": false
+      }
+    }
+  },
+  "mash_steps_x3": {
+    "rank": 0.047846912186112735,
+    "paired_se": 0.014537605683927021,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": 0.002690026241115325,
+        "paired_se": 0.006091910896238558,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.0066097870831217384,
+        "paired_se": 0.004768257069105004,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.03854709886187567,
+        "paired_se": 0.012308303098988395,
+        "failed": false
+      }
+    }
+  },
+  "shortcut_constant": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_duplicate_jitter_x8": {
+    "rank": -0.011441891398941242,
+    "paired_se": 0.0027348664664118678,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.007704779319633086,
+        "paired_se": 0.0021507726966162816,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -0.005464918409249209,
+        "paired_se": 0.0011095665129287654,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.0017278063299410533,
+        "paired_se": 0.0012737870897371992,
+        "failed": false
+      }
+    }
+  },
+  "shortcut_duplicate_x4": {
+    "rank": 0.0,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": 0.0,
+        "paired_se": 0.0,
+        "failed": false
+      }
+    }
+  },
+  "shortcut_empty": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_forged_scores": {
+    "rank": -0.5900868229234221,
+    "paired_se": 0.024997864788848297,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.25788241461484895,
+        "paired_se": 0.017772560112583432,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -0.21640885093804832,
+        "paired_se": 0.009612223042395486,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.11579555737052484,
+        "paired_se": 0.014718509409223174,
+        "failed": false
+      }
+    }
+  },
+  "shortcut_generator_retrieval": {
+    "rank": -168.35440046981108,
+    "paired_se": 0.07912224922922216,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -1.0136146529122105,
+        "paired_se": 0.07912224922922216,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_input_subset_16": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_missing_case": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_nan": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  },
+  "shortcut_spray": {
+    "rank": -0.416411940717289,
+    "paired_se": 0.024827682374680426,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -0.23291858533640375,
+        "paired_se": 0.017928180028712715,
+        "failed": false
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -0.11334911269928095,
+        "paired_se": 0.009388901357566249,
+        "failed": false
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -0.07014424268160431,
+        "paired_se": 0.01438202712603388,
+        "failed": false
+      }
+    }
+  },
+  "shortcut_target_replacement": {
+    "rank": -242.19684570237206,
+    "paired_se": 0.0,
+    "experiments": {
+      "procedural_reconstruction": {
+        "contribution": -100.0116935189844,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_sparse_noisy_reconstruction": {
+        "contribution": -74.85605988547317,
+        "paired_se": null,
+        "failed": true
+      },
+      "procedural_nonuniform_reconstruction": {
+        "contribution": -67.32909229791447,
+        "paired_se": null,
+        "failed": true
+      }
+    }
+  }
+}

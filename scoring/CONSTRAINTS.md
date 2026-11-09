@@ -34,8 +34,10 @@ ignored.
 
 Input sizes, noise levels and sampling conditions are fixed by the evaluator
 (384 / 256 / 384 points; sigma 0.01 / 0.03 / 0.01; uniform / uniform / ~30x
-density gradient). A single method invocation may take at most 2 hours per
-experiment; the reference takes about 3 minutes per experiment on one GPU.
+density gradient). Methods are re-run on held-out inputs at test time, so they
+must be practical to run: the evaluator stops a command after 5.5 hours per
+experiment; the reference needs about 3 minutes per experiment on one GPU
+(about 13 / 140 / 11 minutes for the three experiments on a single CPU core).
 
 ## Compliance Checklist
 

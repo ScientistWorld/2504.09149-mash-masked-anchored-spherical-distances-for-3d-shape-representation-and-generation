@@ -57,7 +57,7 @@ EXPERIMENTS = (
     "procedural_sparse_noisy_reconstruction",
     "procedural_nonuniform_reconstruction",
 )
-COMMAND_TIMEOUT_SEC = 7200
+COMMAND_TIMEOUT_SEC = 19800  # 5.5 h: only hung methods are cut off (reference: ~9 min on 1 GPU, ~2.7 h on 1 CPU core)
 
 
 # ---------------------------------------------------------------------------

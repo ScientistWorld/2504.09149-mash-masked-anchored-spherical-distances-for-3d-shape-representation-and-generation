@@ -2,7 +2,7 @@
   "experiments": {
     "procedural_reconstruction": {
       "description": "Surface reconstruction from 384 unoriented, lightly noisy (sigma=0.01) points per shape; 40 held-out composite shapes.",
-      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers.",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers. Reference config: 48/72/48 anchors, 220/520/220 steps, seed 7; reproduced bit-identically in two jobs. The disk_splat baseline (per-point PCA plane + disk splats) outranks this reduced-scale MASH under noise and non-uniform sampling and ties it on the core setting; see HARDENING.md.",
       "weight": 0.4,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -69,7 +69,7 @@
     },
     "procedural_sparse_noisy_reconstruction": {
       "description": "Same task from 256 points with sigma=0.03 noise (robustness to sparse, noisy scans; paper Fig. 9 / supplementary).",
-      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers.",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers. Reference config: 48/72/48 anchors, 220/520/220 steps, seed 7; reproduced bit-identically in two jobs. The disk_splat baseline (per-point PCA plane + disk splats) outranks this reduced-scale MASH under noise and non-uniform sampling and ties it on the core setting; see HARDENING.md.",
       "weight": 0.3,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -136,7 +136,7 @@
     },
     "procedural_nonuniform_reconstruction": {
       "description": "Same task from 384 points (sigma=0.01) whose density varies ~30x across each shape (paper supplementary: non-uniform inputs; limitation: anchors are initialized evenly over the data).",
-      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers. Added in the hardening iteration as the experiment where the paper's own method is weakest.",
+      "notes": "Scaled substitute for the paper's ShapeNet-V2 reconstruction (Table 1): random composite procedural solids (unions of ellipsoids, boxes/plates, tori, cylinders/rods, free-form blobs) normalized to the unit sphere; methods see only the unoriented input points; held-out cases are generated inside eval/test at test time. Values are this gym's reproduced held-out-test numbers, not paper-published numbers. Added in the hardening iteration as the experiment where the paper's own method is weakest. Reference config: 48/72/48 anchors, 220/520/220 steps, seed 7; reproduced bit-identically in two jobs. The disk_splat baseline (per-point PCA plane + disk splats) outranks this reduced-scale MASH under noise and non-uniform sampling and ties it on the core setting; see HARDENING.md.",
       "weight": 0.27,
       "primary_metric": "chamfer_l1",
       "metrics": {
