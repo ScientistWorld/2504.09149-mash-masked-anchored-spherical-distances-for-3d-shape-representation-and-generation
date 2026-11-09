@@ -73,7 +73,7 @@ def canonicalize_prediction(pred: np.ndarray) -> np.ndarray:
     _, first = np.unique(keys, axis=0, return_index=True)
     reps = pred[np.sort(first)]
     if len(reps) > MAX_EVAL_POINTS:
-        rng = np.random.default_rng(SUBSAMPLE_SEED)
+        rng = np.random.Generator(np.random.PCG64(SUBSAMPLE_SEED))  # == default_rng(SUBSAMPLE_SEED)
         reps = reps[np.sort(rng.choice(len(reps), size=MAX_EVAL_POINTS, replace=False))]
     return reps
 

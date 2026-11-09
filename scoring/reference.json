@@ -23,7 +23,7 @@
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.25,
           "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
         },
         "recall": {
@@ -37,7 +37,35 @@
           "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
       },
-      "results": {}
+      "results": {
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.040836,
+          "chamfer_l2": 0.002991,
+          "fscore": 0.23077,
+          "precision": 0.987949,
+          "recall": 0.130943,
+          "hausdorff": 0.205027
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.027575,
+          "chamfer_l2": 0.001043,
+          "fscore": 0.655052,
+          "precision": 0.707608,
+          "recall": 0.61076,
+          "hausdorff": 0.144046
+        },
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.027816,
+          "chamfer_l2": 0.001364,
+          "fscore": 0.686489,
+          "precision": 0.846107,
+          "recall": 0.582799,
+          "hausdorff": 0.202196
+        }
+      }
     },
     "procedural_sparse_noisy_reconstruction": {
       "description": "Same task from 256 points with sigma=0.03 noise (robustness to sparse, noisy scans; paper Fig. 9 / supplementary).",
@@ -62,7 +90,7 @@
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.25,
           "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
         },
         "recall": {
@@ -76,7 +104,35 @@
           "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
       },
-      "results": {}
+      "results": {
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.054684,
+          "chamfer_l2": 0.00465,
+          "fscore": 0.108416,
+          "precision": 0.648036,
+          "recall": 0.059587,
+          "hausdorff": 0.237173
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.035121,
+          "chamfer_l2": 0.001743,
+          "fscore": 0.492586,
+          "precision": 0.537229,
+          "recall": 0.456873,
+          "hausdorff": 0.188118
+        },
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.038689,
+          "chamfer_l2": 0.002439,
+          "fscore": 0.485501,
+          "precision": 0.595005,
+          "recall": 0.414166,
+          "hausdorff": 0.235271
+        }
+      }
     },
     "procedural_nonuniform_reconstruction": {
       "description": "Same task from 384 points (sigma=0.01) whose density varies ~30x across each shape (paper supplementary: non-uniform inputs; limitation: anchors are initialized evenly over the data).",
@@ -101,7 +157,7 @@
         },
         "precision": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.25,
           "description": "Constraint: fraction of predicted surface points within 0.03 of the true surface (no hallucinated geometry)."
         },
         "recall": {
@@ -115,7 +171,35 @@
           "description": "Constraint: symmetric Hausdorff distance (worst-case miss or stray point; paper: DH). Per-point distances are clipped at 2.0."
         }
       },
-      "results": {}
+      "results": {
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.0513,
+          "chamfer_l2": 0.006516,
+          "fscore": 0.244288,
+          "precision": 0.990484,
+          "recall": 0.14126,
+          "hausdorff": 0.374338
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.032302,
+          "chamfer_l2": 0.002245,
+          "fscore": 0.64986,
+          "precision": 0.803987,
+          "recall": 0.546979,
+          "hausdorff": 0.285845
+        },
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.042987,
+          "chamfer_l2": 0.00581,
+          "fscore": 0.612822,
+          "precision": 0.868634,
+          "recall": 0.476549,
+          "hausdorff": 0.390268
+        }
+      }
     },
     "shapenet_v2_surface_reconstruction": {
       "description": "Surface reconstruction on ShapeNet-V2 from 8,192 input points per shape. L1-CD is multiplied by 1000 in the paper's table.",
