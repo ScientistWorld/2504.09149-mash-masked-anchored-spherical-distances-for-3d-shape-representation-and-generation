@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Calibration: smoke checks + paper-scale MASH (M=400, 8192-pt inputs) timing/convergence vs baselines on 6 visible train shapes per condition"
+notes: "Final hardening job (1 GPU, resumable): smoke + evaluator checks; paper-scale MASH reference end to end (train + hidden test, 4 conditions, baselines); audit queue with deadline guard: shortcuts (incl. evaluator kill), generator retrieval, early-stopped (weaker), rerun+prune, seed 11, denoise(+prune), lr x0.5, seed 23."
