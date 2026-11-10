@@ -1,0 +1,34 @@
+{
+  "shortcuts_test": {
+    "seconds": 358.5,
+    "returncode": 0
+  },
+  "shortcut_kill_evaluator_test": {
+    "seconds": 12.0,
+    "returncode": -9
+  },
+  "shortcut_generator_retrieval_train": {
+    "seconds": 483.2,
+    "returncode": 0
+  },
+  "shortcut_generator_retrieval_test": {
+    "seconds": 1052.8,
+    "returncode": 0
+  },
+  "mash_steps_100_test": {
+    "seconds": 520.1,
+    "returncode": 0
+  },
+  "mash_rerun_prune_test": {
+    "seconds": 3306.6,
+    "returncode": 0
+  },
+  "mash_seed11_test": {
+    "seconds": 3229.4,
+    "returncode": 0
+  },
+  "mash_denoise_test": {
+    "seconds": 3009.3,
+    "returncode": 0
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "format_version": 2,
+  "slice": "test",
+  "split": "Held-out procedural cases generated inside eval/test/ at test time; methods run on unseen inputs.",
+  "evaluation": {
+    "fscore_threshold": 0.01,
+    "voxel_size": 0.01,
+    "max_eval_points": 200000,
+    "max_pred_points": 500000,
+    "distance_clip": 2.0,
+    "chamfer_convention": "mean of the two directional mean distances"
+  },
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "shortcut_kill_evaluator": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    },
+    "procedural_noisy_reconstruction": {
+      "results": {
+        "shortcut_kill_evaluator": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    },
+    "procedural_sparse_reconstruction": {
+      "results": {
+        "shortcut_kill_evaluator": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "results": {
+        "shortcut_kill_evaluator": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "shortcut_kill_evaluator": []
+    },
+    "procedural_noisy_reconstruction": {
+      "shortcut_kill_evaluator": []
+    },
+    "procedural_sparse_reconstruction": {
+      "shortcut_kill_evaluator": []
+    },
+    "procedural_nonuniform_reconstruction": {
+      "shortcut_kill_evaluator": []
+    }
+  },
+  "status": {
+    "procedural_reconstruction": {
+      "shortcut_kill_evaluator": {
+        "failed": true,
+        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "seconds": 0.0
+      }
+    },
+    "procedural_noisy_reconstruction": {
+      "shortcut_kill_evaluator": {
+        "failed": true,
+        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "seconds": 0.0
+      }
+    },
+    "procedural_sparse_reconstruction": {
+      "shortcut_kill_evaluator": {
+        "failed": true,
+        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "seconds": 0.0
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "shortcut_kill_evaluator": {
+        "failed": true,
+        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "seconds": 0.0
+      }
+    }
+  },
+  "input_reference": {}
+}
