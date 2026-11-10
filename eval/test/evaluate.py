@@ -9,9 +9,13 @@ process.  The method is run on those unseen inputs and every number is
 recomputed from the (P, 3) arrays it writes to ``{outputs}/<id>.npy``.
 
 A run fails an experiment (worst value of every metric) if its command exits
-non-zero or times out, if any case file is missing or not a finite (P, 3)
-array with 1 <= P <= 500000, or if its mean F-score is below the F-score of
-returning the input points unchanged (computed here on the same inputs).
+non-zero or runs longer than COMMAND_TIMEOUT_SEC, if any case file is missing
+or not a finite (P, 3) array with 1 <= P <= 500000, or if its mean F-score is
+below the F-score of returning the input points unchanged (computed here on the
+same inputs).  Every (experiment, run) entry is written as a failure before any
+command runs and replaced once that run is scored, and the score file is
+rewritten after every run, so an interrupted evaluation leaves worst values
+rather than missing entries.
 
 Usage::
 
@@ -47,9 +51,10 @@ EXPERIMENTS = (
     "procedural_sparse_reconstruction",
     "procedural_nonuniform_reconstruction",
 )
-# Per command (one experiment).  The reference (paper-scale MASH) needs ~12 min per
-# 40-case experiment on one A100; it is a GPU method and is impractical on CPU.
-COMMAND_TIMEOUT_SEC = 19800
+# Per command (one experiment of 40 cases).  The reference (paper-scale MASH) needs
+# about 12 min per experiment on one A100 GPU; it is impractical on CPU.
+COMMAND_TIMEOUT_SEC = 7200
+NOT_EVALUATED = "not evaluated: the evaluation stopped before this run was scored"
 
 
 def discover_runs() -> list[Path]:
@@ -154,6 +159,13 @@ def load_existing(path: Path) -> dict | None:
     return payload
 
 
+def write_scores(scores: dict, output: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output.with_name(f".{output.name}.tmp")
+    tmp.write_text(json.dumps(scores, indent=2) + "\n")
+    tmp.replace(output)
+
+
 def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: bool) -> dict:
     scores = (load_existing(output) if merge else None) or {
         "format_version": FORMAT_VERSION,
@@ -166,6 +178,18 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         "input_reference": {},
     }
     scores["evaluation"] = M.evaluation_settings()
+    # Every (experiment, run) starts as a failure and is overwritten once scored; the
+    # file is rewritten after each run.  An evaluation that is interrupted (a hung or
+    # killed command, a job time limit) therefore leaves worst values, never gaps.
+    for experiment in experiments:
+        exp_entry = scores["experiments"].setdefault(experiment, {"results": {}})
+        for run_dir in run_dirs:
+            exp_entry["results"][run_dir.name] = M.failure_metrics()
+            scores["per_case"].setdefault(experiment, {})[run_dir.name] = []
+            scores["status"].setdefault(experiment, {})[run_dir.name] = {
+                "failed": True, "reason": NOT_EVALUATED, "seconds": 0.0,
+            }
+    write_scores(scores, output)
     # Scratch space on the workspace disk (the container /tmp is a small tmpfs that
     # a method writing up to 500k points per case can fill). Only inputs and the
     # method's own predictions are written here; it is removed afterwards.
@@ -185,10 +209,18 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
             for run_dir in run_dirs:
                 name = run_dir.name
                 print(f"[{SLICE}] {experiment} :: {name}", flush=True)
-                outcome = score_experiment(run_dir, experiment, cases, inputs, scratch, baseline)
+                try:
+                    outcome = score_experiment(run_dir, experiment, cases, inputs, scratch, baseline)
+                except Exception as exc:  # noqa: BLE001 - anything unexpected about a run's outputs fails that run
+                    outcome = {
+                        "aggregate": M.failure_metrics(),
+                        "per_case": [],
+                        "status": {"failed": True, "reason": f"scoring error: {exc!r}", "seconds": 0.0},
+                    }
                 results[name] = outcome["aggregate"]
                 per_case[name] = outcome["per_case"]
                 status[name] = outcome["status"]
+                write_scores(scores, output)
                 flag = "FAILED: " + outcome["status"]["reason"] if outcome["status"]["failed"] else "ok"
                 print(
                     f"    chamfer_l1={results[name]['chamfer_l1']:.5f} fscore={results[name]['fscore']:.4f} {flag}",
@@ -196,8 +228,7 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
                 )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(scores, indent=2) + "\n")
+    write_scores(scores, output)
     print(f"wrote {output}")
     return scores
 

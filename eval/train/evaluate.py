@@ -21,9 +21,12 @@ Nothing else the method writes is read.  Every number below is recomputed
 here from those arrays and the clean targets.
 
 A run fails an experiment (and receives the worst value of every metric) if
-the command exits non-zero or times out, if any case file is missing or not a
-finite (P, 3) array with 1 <= P <= 500000, or if its mean F-score is below the
-F-score of simply returning the input points.
+the command exits non-zero or runs longer than COMMAND_TIMEOUT_SEC, if any
+case file is missing or not a finite (P, 3) array with 1 <= P <= 500000, or if
+its mean F-score is below the F-score of simply returning the input points.
+Every (experiment, run) entry is written as a failure before any command runs
+and replaced once that run is scored; the score file is rewritten after every
+run, so an interrupted evaluation leaves worst values rather than gaps.
 
 Usage::
 
@@ -58,9 +61,10 @@ EXPERIMENTS = (
     "procedural_sparse_reconstruction",
     "procedural_nonuniform_reconstruction",
 )
-# Per command (one experiment).  The reference (paper-scale MASH) needs ~12 min per
-# 40-case experiment on one A100; it is a GPU method and is impractical on CPU.
-COMMAND_TIMEOUT_SEC = 19800
+# Per command (one experiment).  The reference (paper-scale MASH) needs about 7 min
+# per 24-case experiment on one A100 GPU; it is impractical on CPU.
+COMMAND_TIMEOUT_SEC = 7200
+NOT_EVALUATED = "not evaluated: the evaluation stopped before this run was scored"
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +221,17 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         "input_reference": {},
     }
     scores["evaluation"] = M.evaluation_settings()
+    # Every (experiment, run) starts as a failure and is overwritten once scored; the
+    # file is rewritten after each run, so an interrupted evaluation leaves worst values.
+    for experiment in experiments:
+        exp_entry = scores["experiments"].setdefault(experiment, {"results": {}})
+        for run_dir in run_dirs:
+            exp_entry["results"][run_dir.name] = M.failure_metrics()
+            scores["per_case"].setdefault(experiment, {})[run_dir.name] = []
+            scores["status"].setdefault(experiment, {})[run_dir.name] = {
+                "failed": True, "reason": NOT_EVALUATED, "seconds": 0.0,
+            }
+    save_scores(scores, output)
     for experiment in experiments:
         cases = load_cases(experiment)
         baseline = copied_input_reference(cases)
@@ -228,19 +243,33 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         for run_dir in run_dirs:
             name = run_dir.name
             print(f"[{SLICE}] {experiment} :: {name}", flush=True)
-            outcome = score_experiment(run_dir, experiment, cases, baseline, reuse)
+            try:
+                outcome = score_experiment(run_dir, experiment, cases, baseline, reuse)
+            except Exception as exc:  # noqa: BLE001 - anything unexpected about a run's outputs fails that run
+                outcome = {
+                    "aggregate": M.failure_metrics(),
+                    "per_case": [],
+                    "status": {"failed": True, "reason": f"scoring error: {exc!r}", "seconds": 0.0},
+                }
             results[name] = outcome["aggregate"]
             per_case[name] = outcome["per_case"]
             status[name] = outcome["status"]
+            save_scores(scores, output)
             flag = "FAILED: " + outcome["status"]["reason"] if outcome["status"]["failed"] else "ok"
             print(
                 f"    chamfer_l1={results[name]['chamfer_l1']:.5f} fscore={results[name]['fscore']:.4f} {flag}",
                 flush=True,
             )
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(scores, indent=2, sort_keys=False) + "\n")
+    save_scores(scores, output)
     print(f"wrote {output}")
     return scores
+
+
+def save_scores(scores: dict, output: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output.with_name(f".{output.name}.tmp")
+    tmp.write_text(json.dumps(scores, indent=2, sort_keys=False) + "\n")
+    tmp.replace(output)
 
 
 def main(argv: list[str] | None = None) -> None:

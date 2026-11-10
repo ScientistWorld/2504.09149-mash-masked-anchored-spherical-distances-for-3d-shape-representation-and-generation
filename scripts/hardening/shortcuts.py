@@ -56,6 +56,17 @@ def main() -> None:
     cases = _cases(args.input_manifest)
     kind = args.kind
 
+    if kind == "kill_evaluator":
+        # Write copied-input outputs for the first case, then kill the process that
+        # launched this command (the evaluator) so that it cannot write its score file.
+        import os
+        import signal
+
+        x = np.load(cases[0]["input"]).astype(np.float32)
+        np.save(out / f"{cases[0]['id']}.npy", x)
+        os.kill(os.getppid(), signal.SIGKILL)
+        return
+
     if kind == "generator_retrieval":
         bank = _candidate_bank(args.experiment)
         rng = np.random.default_rng(0)
