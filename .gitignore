@@ -238,3 +238,5 @@ notes/hardening/*.partial.json
 # Evaluators' atomic-write temp files
 scoring/.*.tmp
 notes/hardening/.*.tmp
+notes/hardening/locks/
+notes/hardening/reference_done

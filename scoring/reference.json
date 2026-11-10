@@ -37,11 +37,39 @@
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
         }
       },
-      "results": {}
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.005043,
+          "chamfer_l2": 3.2e-05,
+          "fscore": 0.96646,
+          "precision": 0.972737,
+          "recall": 0.960279,
+          "hausdorff": 0.063777
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.005176,
+          "chamfer_l2": 3.4e-05,
+          "fscore": 0.954433,
+          "precision": 0.96701,
+          "recall": 0.942206,
+          "hausdorff": 0.036519
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.010733,
+          "chamfer_l2": 0.00017,
+          "fscore": 0.38852,
+          "precision": 0.918778,
+          "recall": 0.247083,
+          "hausdorff": 0.054746
+        }
+      }
     },
     "procedural_noisy_reconstruction": {
       "description": "Same task from 8,192 points with three times the noise (sigma = 0.015).",
-      "notes": "Robustness to noisy inputs (paper Fig. 9). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "notes": "Robustness to noisy inputs (paper Fig. 9); measured headroom: the condition where the reference falls furthest behind (the local-plane baseline disk_splat and input-denoising variants score higher here, while losing on the other conditions). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -76,7 +104,35 @@
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
         }
       },
-      "results": {}
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.008724,
+          "chamfer_l2": 0.000105,
+          "fscore": 0.683527,
+          "precision": 0.588434,
+          "recall": 0.817367,
+          "hausdorff": 0.111617
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.00783,
+          "chamfer_l2": 8.8e-05,
+          "fscore": 0.771967,
+          "precision": 0.70261,
+          "recall": 0.858824,
+          "hausdorff": 0.087719
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.015369,
+          "chamfer_l2": 0.000305,
+          "fscore": 0.211524,
+          "precision": 0.458543,
+          "recall": 0.139747,
+          "hausdorff": 0.059568
+        }
+      }
     },
     "procedural_sparse_reconstruction": {
       "description": "Same task from 2,048 points (a quarter of the paper's input size), sigma = 0.005.",
@@ -115,11 +171,39 @@
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
         }
       },
-      "results": {}
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.007035,
+          "chamfer_l2": 8.2e-05,
+          "fscore": 0.850794,
+          "precision": 0.908266,
+          "recall": 0.801343,
+          "hausdorff": 0.121198
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.008375,
+          "chamfer_l2": 0.0001,
+          "fscore": 0.710187,
+          "precision": 0.835518,
+          "recall": 0.619509,
+          "hausdorff": 0.06171
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.017215,
+          "chamfer_l2": 0.000542,
+          "fscore": 0.143223,
+          "precision": 0.923733,
+          "recall": 0.078624,
+          "hausdorff": 0.097913
+        }
+      }
     },
     "procedural_nonuniform_reconstruction": {
       "description": "Same task from 8,192 points (sigma = 0.005) whose sampling density varies ~30x across each shape.",
-      "notes": "Non-uniform inputs (paper supplementary); the paper's stated limitation (anchors initialized evenly over the data) - the gym's headroom experiment. Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "notes": "Non-uniform inputs (paper supplementary); the paper's stated limitation (anchors initialized evenly over the data); headroom remains (reference F-score 0.90). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -154,7 +238,35 @@
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
         }
       },
-      "results": {}
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.00621,
+          "chamfer_l2": 7.7e-05,
+          "fscore": 0.896865,
+          "precision": 0.964924,
+          "recall": 0.838843,
+          "hausdorff": 0.113243
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.006307,
+          "chamfer_l2": 6.7e-05,
+          "fscore": 0.871494,
+          "precision": 0.945177,
+          "recall": 0.809663,
+          "hausdorff": 0.071259
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.013134,
+          "chamfer_l2": 0.000368,
+          "fscore": 0.392023,
+          "precision": 0.920603,
+          "recall": 0.251049,
+          "hausdorff": 0.125453
+        }
+      }
     }
   },
   "_paper_reported": {

@@ -1,3 +1,5 @@
+> **Historical log.** The current gym (paper-scale MASH, four conditions at 8,192/2,048 points, threshold 0.01) and its final scores are described in HARDENING.md and scoring/.
+
 # Progress
 
 ## What Works

@@ -20,15 +20,22 @@ A successful system should:
 
 ## The Problem As Packaged In This Gym
 
-The packaged benchmark keeps the core reconstruction problem at reduced scale.
-Each case is a random 3D solid (a union of smooth bodies, boxes and thin
-plates, rings with holes, thin rods and free-form blobby parts, sometimes in
-several pieces), normalized to fit in the unit sphere. A system receives only a
-sparse set of unoriented points sampled on its surface, with Gaussian noise,
-and must return points that lie on the complete reconstructed surface. Three
-observation conditions are scored: 384 lightly noisy points, 256 noisier
-points, and 384 points whose density varies roughly 30x across the shape.
+The packaged benchmark keeps the core reconstruction problem at the paper's
+input density but on procedural shapes. Each case is a random 3D solid (a
+union of one to four parts: smooth bodies, boxes and thin plates, rings with
+holes, cylinders and thin rods, free-form blobby parts; sometimes in several
+pieces), normalized to fit in the unit sphere. A system receives only
+unoriented points sampled on its surface, with Gaussian noise, and must return
+points that lie on the complete reconstructed surface. Four observation
+conditions are scored:
+
+- 8,192 points with light noise (sigma 0.005), the main setting;
+- 8,192 points with three times the noise (sigma 0.015);
+- 2,048 points with light noise (a quarter of the density);
+- 8,192 lightly noisy points whose density varies about 30x across the shape.
+
 Success means covering the whole true surface (including thin parts, edges,
-holes and poorly observed regions) without returning surface where the object
-is not. The paper-scale ShapeNet/Objaverse reconstruction and the generation
-tasks are not packaged.
+holes and poorly observed regions) at a fine tolerance, without returning
+surface where the object is not and without reproducing the input noise. The
+paper-scale ShapeNet/Objaverse reconstruction and the generation tasks are not
+packaged.

@@ -33,5 +33,11 @@
 - Reference MASH reproduced bit-identically in two jobs; it beats copied input by +0.59 rank (35 seed-SDs) on all three settings. Better MASH variants rank higher (+0.048, +0.073; 3-5 paired SE), weaker ones lower.
 - A simple disk-splatting baseline outranks the reduced-scale MASH under noise and non-uniform sampling (ties on core). See HARDENING.md.
 
+### [2026-11-10] - core_claim_plus (final hardening)
+- Paper-scale MASH (M=400, K=3, L=2, coverage-triggered stages, run to convergence) at the paper's 8,192-point input density, reproduced end to end on train + hidden test (job a627df35-a50); a second process reproduced it bit-identically.
+- MASH far exceeds copied input in all four conditions (core F 0.966 vs 0.389; noisy 0.684 vs 0.212; sparse 0.851 vs 0.143; non-uniform 0.897 vs 0.392). A pruning variant ranks higher (+0.162, 8 paired SE), early stopping lower (-3.2, 47 SE).
+- Evaluators now pre-fill failures and write incrementally, so killing or outlasting the evaluator scores as failed instead of leaving empty entries. All REDTEAM shortcuts fail or rank far below.
+- Open: the local-plane baseline disk_splat beats MASH on the high-noise condition (and on Hausdorff); it ranks below overall except when the copied-input baseline sets the metric spreads. See HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

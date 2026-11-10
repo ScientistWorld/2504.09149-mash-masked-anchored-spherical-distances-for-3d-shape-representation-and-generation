@@ -5,10 +5,13 @@ ref = the reference method ``mash`` in scoring/scores_test.json.
 
 * normalized rank = sum_e weight_e * sum_m |coefficient_m| * improvement_m / spread_{e,m}
   where spread_{e,m} is the standard deviation of metric m in experiment e
-  across the non-failed *attempts* (baselines and MASH variants/seeds; shortcut
-  entries are excluded so that degenerate outputs do not set the scale).  This
-  stands in for "how much the metric varies across the attempts ranked on this
-  gym".
+  across the non-failed *reconstruction attempts*: the reference, its seeds and
+  reruns, the MASH variants and the disk-splat baseline.  Shortcut entries and
+  the do-nothing copied-input baseline are excluded so that degenerate outputs
+  do not set the scale (copied input inflates the Chamfer/F spreads ~15x but
+  not the Hausdorff spread).  This stands in for "how much the metric varies
+  across the attempts ranked on this gym".  The same ranks with copied input
+  in the pool are reported as a sensitivity check ("full_pool").
 * raw rank        = the same without dividing by the spread (unit-dependent).
 
 Paired standard errors use the per-case differences against the reference on
@@ -31,6 +34,7 @@ WORKSPACE = Path(__file__).resolve().parents[2]
 NOTES = WORKSPACE / "notes" / "hardening"
 REF_RUN = "mash"
 SEEDS = ("mash", "mash_seed11", "mash_seed23")
+NOT_ATTEMPTS = ("input_points",)  # do-nothing baseline: scored, but not part of the spread pool
 ALT_COEFFS = {
     "chamfer_only": {"chamfer_l1": 1.0, "chamfer_l2": 0.5},
     "fscore_only": {"fscore": 1.0},
@@ -70,7 +74,7 @@ def gather(slice_name: str) -> dict[str, dict]:
     return entries
 
 
-def analyze(slice_name: str, cf: dict) -> dict:
+def analyze(slice_name: str, cf: dict, full_pool: bool = False) -> dict:
     entries = gather(slice_name)
     if REF_RUN not in entries:
         return {}
@@ -91,6 +95,7 @@ def analyze(slice_name: str, cf: dict) -> dict:
                 agg(n, exp)[m]
                 for n in entries
                 if not n.startswith("shortcut_") and agg(n, exp) is not None and not failed(n, exp)
+                and (full_pool or n not in NOT_ATTEMPTS)
             ]
             spreads[(exp, m)] = statistics.pstdev(vals) if len(vals) > 1 else 1.0
 
@@ -188,6 +193,8 @@ def main() -> None:
     for slice_name in ("test", "train"):
         payload[slice_name] = analyze(slice_name, cf)
         report(slice_name, payload[slice_name])
+    payload["test_full_pool"] = analyze("test", cf, full_pool=True)
+    report("test, copied input in the spread pool", payload["test_full_pool"])
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(json.dumps(payload, indent=2) + "\n")
 
