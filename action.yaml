@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Final hardening done: paper-scale MASH reference reproduced end to end (bit-identical rerun); evaluators pre-fill failures + write incrementally (evaluator-kill/timeout no longer leaves empty entries); pruning variant +0.162 (8 SE), early-stop -3.2, all REDTEAM shortcuts fail or rank far below; open: disk_splat beats MASH on the high-noise condition (ranks below overall unless copied input sets the spreads) - see HARDENING.md."
+notes: ""
