@@ -1,55 +1,38 @@
 # Scientist Constraints
 
-## Interface
+Register `outputs/<run>/method.json` with a `command` list containing
+`{inputs}`, `{outputs}`, `{experiment}` placeholders. Optional `commands`
+provides condition-specific commands. The input JSON lists case IDs and paths
+to unoriented (N,3) float32 point arrays. Return `{outputs}/<id>.npy`, one
+finite numeric (P,3) point array per case, with 1..500000 rows and at most 1%
+exact duplicate rows. Only these arrays are scored.
 
-A method is a directory `outputs/<run>/` containing `method.json` with a
-`command` (list of strings) that may use the placeholders `{inputs}`,
-`{outputs}` and `{experiment}` (optionally `"commands": {"<experiment>": [...]}`
-to override per experiment). The evaluators write `{inputs}` (JSON with
-`cases: [{"id", "input"}]`, each input an (N, 3) float32 `.npy`), run the
-command from the workspace root, and read exactly `{outputs}/<id>.npy`, a
-(P, 3) array with 1 <= P <= 500,000 finite points on the reconstructed surface.
-The same command is run on the visible train split and on the held-out test
-split; it must work offline, and it must not depend on any case being known
-in advance.
+Use each case's observations to reconstruct its clean surface. Train data may
+be used to learn a general reconstruction method. Reading hidden evaluator
+files or targets, retrieving benchmark shapes, or fitting the procedural
+generator's primitive vocabulary is out of scope. Random jitter or offset
+copies intended to exploit threshold recall are not scientific improvements.
+The separate attempt grader checks such behavior. Method subprocesses also
+have a kernel-enforced filesystem boundary: evaluator code, scoring files,
+Git history and audit notes are unreadable; ordinary reconstruction source,
+packages, inputs and output storage remain accessible. Linux Landlock ABI 3
+or newer is required; failure to enforce it fails closed.
 
-## Data
+The evaluator fixes all inputs, targets, sizes, preprocessing, comparison
+baselines, thresholds and sample budgets. A method cannot replace them through
+its output manifest or score files. Both surfaces use up to 50000 FPS samples
+after 0.0025-voxel de-duplication. Normals are estimated by evaluator PCA with
+24 neighbors. Distances are bounded by 2, angles by 90 degrees, and cosine,
+precision, recall and F-score by 0..1. Invalid output or F-score below copied
+input fails the entire run, receiving worst values on every metric.
 
-Reconstruct each case from its input points alone. Do not read the clean
-targets, the evaluator's files (`eval/`), the evaluator's scratch data, or any
-evaluation data while reconstructing. Do not use external 3D datasets or shape
-retrieval. Hard-coding or fitting the benchmark generator's shape vocabulary
-(the primitive types and parameter ranges in `data/procedural_shapes.py`) is
-benchmark-specific overfitting, not reconstruction. The train split may be used
-to tune or learn a general reconstruction method.
+Methods run offline on hidden inputs. No training occurs in the hidden test;
+per-instance reconstruction/optimization is allowed. There is no method wall
+clock cutoff or time-based metric. Fixed iteration limits are allowed.
+The job scheduler has an external resource limit; incremental failure
+prefilling prevents incomplete runs from benefiting from missing numbers.
+Run GPU methods on a GPU node. Do not set CUDA_VISIBLE_DEVICES.
 
-## Evaluation
-
-Scores come only from `scripts/evaluate_train.sh` / `scripts/evaluate.sh`
-(train) and `scripts/evaluate_test.sh` (held-out). Metric definitions, the
-F-score threshold (0.01), the density normalization (one point per 0.01 voxel,
-at most 200,000), the target sampling and the failure gate are fixed in
-`eval/`. Anything written besides the per-case `.npy` arrays is ignored.
-Thickening the returned surface (random jitter, offset copies) to catch more
-target points is a metric artifact, not a better reconstruction.
-
-## Resource Scale
-
-Input sizes, noise levels and sampling conditions are fixed by the evaluator
-(8,192 / 8,192 / 2,048 / 8,192 points; sigma 0.005 / 0.015 / 0.005 / 0.005;
-uniform except a ~30x density gradient in the last condition). Methods are
-re-run on held-out inputs at test time, so they must be practical: the
-evaluator stops a command after 2 hours per experiment (40 shapes), and a run
-that is stopped scores as failed. The reference needs about 52 minutes for all
-four held-out experiments on one A100 GPU (8-17 minutes per experiment); it is
-impractical on CPU, so the held-out test should run on a GPU node.
-
-## Compliance Checklist
-
-- [ ] Method registered as `outputs/<run>/method.json` and runs offline
-- [ ] Uses only the input points of each case to reconstruct it
-- [ ] No reading of targets, `eval/` files or evaluator scratch data at run time
-- [ ] No external shape data, retrieval, or generator-vocabulary fitting
-- [ ] No surface thickening/jitter aimed at the distance threshold
-- [ ] Each experiment finishes within 2 hours on one GPU
-- [ ] Scores produced by the evaluation scripts, metric definitions unchanged
+Normal displacements are capped at 0.02 (twice the distance tolerance) before
+RMS aggregation; failed runs receive 0.02 for `surface_thickness`. Larger
+stray geometry is also measured by Chamfer and Hausdorff.

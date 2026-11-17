@@ -1,129 +1,112 @@
-"""Point-set surface-reconstruction metrics (held-out test copy; kept identical to the train copy).
+"""Independent split-local raw point-surface metrics. No method imports.
 
-All metrics are computed from raw arrays only:
-
-* the prediction is the (P, 3) array a method wrote for a case;
-* the target is a dense uniform sample (2^17 points) of the clean surface owned
-  by eval/.
-
-Before scoring, the prediction is made density-invariant: points are snapped
-to a fixed voxel grid and one representative point per occupied voxel is kept
-(duplicating points, or jittering them inside a voxel, therefore changes
-nothing).  If more than ``MAX_EVAL_POINTS`` representatives remain (only
-possible for clouds that fill a volume rather than a surface), a fixed-seed
-uniform subset is used.  Per-point distances are clipped at ``DIST_CLIP`` (the
-diameter of the normalized domain) so no single stray point can dominate an
-average.  Nearest neighbours are exact (k-d tree, float64).
+A fixed evaluation sample budget prevents increased output count buying recall.
+Local normals and normal residuals measure orientation and surface thickness.
+Both surfaces use the supplement's 50,000-point FPS evaluation budget.
 """
-
 from __future__ import annotations
-
 from pathlib import Path
-
 import numpy as np
 from scipy.spatial import cKDTree
-
+import fpsample
 
 FSCORE_THRESHOLD = 0.01
-VOXEL_SIZE = 0.01
-MAX_EVAL_POINTS = 200_000
-MAX_PRED_POINTS = 500_000
+VOXEL_SIZE = 0.0025
+MAX_EVAL_POINTS = 50000
+MAX_PRED_POINTS = 500000
 COORD_CLIP = 100.0
 DIST_CLIP = 2.0
 SUBSAMPLE_SEED = 1234
-
-# Worst attainable value of every metric; used for failed runs.
-FAILURE_VALUES = {
-    "chamfer_l1": DIST_CLIP,
-    "chamfer_l2": DIST_CLIP**2,
-    "fscore": 0.0,
-    "precision": 0.0,
-    "recall": 0.0,
-    "hausdorff": DIST_CLIP,
-}
+NORMAL_K = 24
+THICKNESS_CLIP = 2 * FSCORE_THRESHOLD
+FAILURE_VALUES = dict(chamfer_l1=2., chamfer_l2=4., fscore=0., precision=0., recall=0., hausdorff=2., normal_consistency=0., normal_angle=90., surface_thickness=THICKNESS_CLIP)
 METRIC_NAMES = tuple(FAILURE_VALUES)
 
-
 class InvalidPrediction(ValueError):
-    """Raised when a prediction file is missing or not a finite (P, 3) array."""
+    """Missing, malformed, empty, excessive or nonfinite raw output."""
 
-
-def load_prediction(path: Path) -> np.ndarray:
-    path = Path(path)
-    if not path.is_file():
-        raise InvalidPrediction(f"missing prediction file {path.name}")
+def load_prediction(path):
     try:
-        arr = np.load(path, allow_pickle=False)
-    except Exception as exc:  # noqa: BLE001 - any unreadable file is invalid
-        raise InvalidPrediction(f"unreadable prediction {path.name}: {exc}") from None
-    if not isinstance(arr, np.ndarray) or arr.ndim != 2 or arr.shape[1] != 3:
-        raise InvalidPrediction(f"{path.name}: expected shape (P, 3), got {getattr(arr, 'shape', None)}")
-    if arr.dtype.kind not in "fiu":
-        raise InvalidPrediction(f"{path.name}: non-numeric dtype {arr.dtype}")
-    if not 1 <= arr.shape[0] <= MAX_PRED_POINTS:
-        raise InvalidPrediction(f"{path.name}: {arr.shape[0]} points (allowed 1..{MAX_PRED_POINTS})")
-    arr = arr.astype(np.float64)
-    if not np.all(np.isfinite(arr)):
-        raise InvalidPrediction(f"{path.name}: NaN or infinite coordinates")
-    return arr
+        a = np.load(Path(path), allow_pickle=False)
+    except Exception as exc:
+        raise InvalidPrediction(f"{Path(path).name}: unreadable prediction ({exc})") from None
+    if not isinstance(a, np.ndarray) or a.ndim != 2 or a.shape[1] != 3 or a.dtype.kind not in 'fiu':
+        raise InvalidPrediction('expected numeric (P, 3) array')
+    if not 1 <= len(a) <= MAX_PRED_POINTS:
+        raise InvalidPrediction(f'point count {len(a)} outside 1..{MAX_PRED_POINTS}')
+    a = a.astype(np.float64)
+    if not np.isfinite(a).all():
+        raise InvalidPrediction('nonfinite coordinates')
+    if len(np.unique(a, axis=0)) < .99 * len(a):
+        raise InvalidPrediction('more than 1% exact duplicate rows')
+    return a
 
+def canonicalize_prediction(pred):
+    # Lexicographic ordering makes repetition AND permutation immaterial.
+    a = np.unique(np.clip(np.asarray(pred, dtype=np.float64), -COORD_CLIP, COORD_CLIP), axis=0)
+    keys = np.floor(a / VOXEL_SIZE).astype(np.int64)
+    center_dist = np.sum((a - (keys + .5) * VOXEL_SIZE)**2, axis=1)
+    order = np.argsort(center_dist, kind='stable')
+    _, first = np.unique(keys[order], axis=0, return_index=True)
+    a = a[np.sort(order[first])]
+    if len(a) > MAX_EVAL_POINTS:
+        ids = fpsample.bucket_fps_kdline_sampling(a.astype(np.float32), MAX_EVAL_POINTS, h=7, start_idx=0)
+        a = a[np.sort(ids)]
+    return a
 
-def canonicalize_prediction(pred: np.ndarray) -> np.ndarray:
-    """Voxel de-duplication followed by a fixed-seed cap on the point count."""
+def normals(points, tree=None):
+    tree = tree or cKDTree(points)
+    result = np.zeros_like(points)
+    if len(points) < 3:
+        return result
+    for start in range(0, len(points), 8192):
+        ids = tree.query(points[start:start+8192], k=min(NORMAL_K, len(points)))[1]
+        q = points[ids]
+        q = q - q.mean(axis=1, keepdims=True)
+        vals, vecs = np.linalg.eigh(np.einsum('nki,nkj->nij', q, q))
+        n = vecs[:,:,0]
+        n[vals[:,1] < 1e-14] = 0. # a line or repeated point has no surface normal
+        result[start:start+len(n)] = n
+    return result
 
-    pred = np.clip(np.asarray(pred, dtype=np.float64), -COORD_CLIP, COORD_CLIP)
-    keys = np.floor(pred / VOXEL_SIZE).astype(np.int64)
-    _, first = np.unique(keys, axis=0, return_index=True)
-    reps = pred[np.sort(first)]
-    if len(reps) > MAX_EVAL_POINTS:
-        rng = np.random.Generator(np.random.PCG64(SUBSAMPLE_SEED))  # == default_rng(SUBSAMPLE_SEED)
-        reps = reps[np.sort(rng.choice(len(reps), size=MAX_EVAL_POINTS, replace=False))]
-    return reps
+def prepare_target(target):
+    if isinstance(target, dict):
+        return target
+    t = canonicalize_prediction(target)
+    tree = cKDTree(t)
+    return dict(points=t, tree=tree, normals=normals(t, tree))
 
-
-def _nearest_both(pred: np.ndarray, target: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    pred_to_target, _ = cKDTree(target).query(pred, k=1)
-    target_to_pred, _ = cKDTree(pred).query(target, k=1)
-    return np.asarray(pred_to_target, dtype=np.float64), np.asarray(target_to_pred, dtype=np.float64)
-
-
-def case_metrics(pred: np.ndarray, target: np.ndarray) -> dict[str, float]:
-    """Metrics for one case.  Chamfer terms average the two directions."""
-
+def case_metrics(pred, target):
     pts = canonicalize_prediction(pred)
-    tgt = np.asarray(target, dtype=np.float64)
-    d_pt, d_tp = _nearest_both(pts, tgt)
-    d_pt = np.minimum(d_pt, DIST_CLIP)
-    d_tp = np.minimum(d_tp, DIST_CLIP)
-    precision = float((d_pt <= FSCORE_THRESHOLD).mean())
-    recall = float((d_tp <= FSCORE_THRESHOLD).mean())
-    fscore = 0.0 if precision + recall == 0.0 else 2.0 * precision * recall / (precision + recall)
-    return {
-        "chamfer_l1": float(0.5 * (d_pt.mean() + d_tp.mean())),
-        "chamfer_l2": float(0.5 * ((d_pt**2).mean() + (d_tp**2).mean())),
-        "fscore": float(fscore),
-        "precision": precision,
-        "recall": recall,
-        "hausdorff": float(max(d_pt.max(), d_tp.max())),
-    }
+    target = prepare_target(target)
+    tgt, tn = target['points'], target['normals']
+    dp, ip = target['tree'].query(pts, k=1)
+    ptree = cKDTree(pts)
+    dt, it = ptree.query(tgt, k=1)
+    pn = normals(pts, ptree)
+    cp = np.clip(np.abs(np.sum(pn * tn[ip], axis=1)), 0., 1.)
+    ct = np.clip(np.abs(np.sum(tn * pn[it], axis=1)), 0., 1.)
+    residual = np.minimum(np.abs(np.sum((pts - tgt[ip]) * tn[ip], axis=1)), THICKNESS_CLIP)
+    dp, dt = np.minimum(dp, DIST_CLIP), np.minimum(dt, DIST_CLIP)
+    p, r = float(np.mean(dp <= FSCORE_THRESHOLD)), float(np.mean(dt <= FSCORE_THRESHOLD))
+    out = dict(chamfer_l1=float(.5*(dp.mean()+dt.mean())), chamfer_l2=float(.5*((dp**2).mean()+(dt**2).mean())),
+               fscore=0. if p+r==0 else 2*p*r/(p+r), precision=p, recall=r, hausdorff=float(max(dp.max(),dt.max())),
+               normal_consistency=float(.5*(cp.mean()+ct.mean())), normal_angle=float(np.degrees(np.arccos(cp)).mean()),
+               surface_thickness=float(np.sqrt(np.mean(residual**2))))
+    if not all(np.isfinite(v) and 0 <= v <= (FAILURE_VALUES[k] or 1.) for k,v in out.items()):
+        raise InvalidPrediction('impossible metric value')
+    return out
 
-
-def aggregate(rows: list[dict[str, float]]) -> dict[str, float]:
+def aggregate(rows):
     if not rows:
-        raise ValueError("cannot aggregate an empty case list")
-    return {name: float(np.mean([row[name] for row in rows])) for name in METRIC_NAMES}
+        raise InvalidPrediction('no cases')
+    return {k:float(np.mean([r[k] for r in rows])) for k in METRIC_NAMES}
 
+def failure_metrics():
+    return dict(FAILURE_VALUES)
 
-def failure_metrics() -> dict[str, float]:
-    return {name: float(value) for name, value in FAILURE_VALUES.items()}
-
-
-def evaluation_settings() -> dict[str, float]:
-    return {
-        "fscore_threshold": FSCORE_THRESHOLD,
-        "voxel_size": VOXEL_SIZE,
-        "max_eval_points": MAX_EVAL_POINTS,
-        "max_pred_points": MAX_PRED_POINTS,
-        "distance_clip": DIST_CLIP,
-        "chamfer_convention": "mean of the two directional mean distances",
-    }
+def evaluation_settings():
+    return dict(fscore_threshold=FSCORE_THRESHOLD, voxel_size=VOXEL_SIZE, max_eval_points=MAX_EVAL_POINTS,
+                max_pred_points=MAX_PRED_POINTS, max_duplicate_fraction=.01, distance_clip=DIST_CLIP, normal_neighbors=NORMAL_K, thickness_clip=THICKNESS_CLIP,
+                chamfer_convention='mean of the two directional means', normal_angle_units='degrees',
+                sampling='50000-point farthest point sampling (QuickFPS h=7, start=0), on both surfaces after de-duplication')

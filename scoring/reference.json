@@ -1,15 +1,15 @@
 {
   "experiments": {
     "procedural_reconstruction": {
-      "description": "Surface reconstruction from 8,192 unoriented points per shape (the paper's input size) with light noise (sigma = 0.005); 40 held-out composite shapes.",
-      "notes": "Main claim (paper Table 1). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "description": "8192 input points; Gaussian sigma=0.002 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.4,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper: L1-CD). L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and 2^17 uniform samples of the clean surface (unit-sphere frame; not multiplied by 1000)."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
         },
         "chamfer_l2": {
           "higher_is_better": false,
@@ -35,6 +35,21 @@
           "higher_is_better": false,
           "coefficient": 0.25,
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
         }
       },
       "results": {
@@ -68,15 +83,15 @@
       }
     },
     "procedural_noisy_reconstruction": {
-      "description": "Same task from 8,192 points with three times the noise (sigma = 0.015).",
-      "notes": "Robustness to noisy inputs (paper Fig. 9); measured headroom: the condition where the reference falls furthest behind (the local-plane baseline disk_splat and input-denoising variants score higher here, while losing on the other conditions). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "description": "8192 input points; Gaussian sigma=0.005 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper: L1-CD). L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and 2^17 uniform samples of the clean surface (unit-sphere frame; not multiplied by 1000)."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
         },
         "chamfer_l2": {
           "higher_is_better": false,
@@ -102,6 +117,21 @@
           "higher_is_better": false,
           "coefficient": 0.25,
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
         }
       },
       "results": {
@@ -135,15 +165,15 @@
       }
     },
     "procedural_sparse_reconstruction": {
-      "description": "Same task from 2,048 points (a quarter of the paper's input size), sigma = 0.005.",
-      "notes": "Sparse inputs (paper supplementary). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "description": "1024 input points; Gaussian sigma=0.002 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper: L1-CD). L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and 2^17 uniform samples of the clean surface (unit-sphere frame; not multiplied by 1000)."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
         },
         "chamfer_l2": {
           "higher_is_better": false,
@@ -169,6 +199,21 @@
           "higher_is_better": false,
           "coefficient": 0.25,
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
         }
       },
       "results": {
@@ -202,15 +247,15 @@
       }
     },
     "procedural_nonuniform_reconstruction": {
-      "description": "Same task from 8,192 points (sigma = 0.005) whose sampling density varies ~30x across each shape.",
-      "notes": "Non-uniform inputs (paper supplementary); the paper's stated limitation (anchors initialized evenly over the data); headroom remains (reference F-score 0.90). Scaled substitute for the paper's ShapeNet-V2 reconstruction: random composite procedural solids (unions of ellipsoids, boxes/thin plates, tori, cylinders/thin rods, free-form blobs) normalized to the unit sphere, at the paper's input density and with the paper's MASH settings (M=400 anchors, K=3, L=2; stage switch at 80% coverage; run until the loss converges; seed 7). Methods see only the unoriented input points; the 40 held-out cases are generated inside eval/test at test time. Results are this gym's reproduced held-out-test numbers, not paper-published numbers (those are under _paper_reported).",
+      "description": "8192 input points; sigma=0.002 times bbox diagonal; about 30x density gradient.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper: L1-CD). L1 Chamfer distance: mean of the two directional mean nearest-neighbour distances between the density-normalized prediction and 2^17 uniform samples of the clean surface (unit-sphere frame; not multiplied by 1000)."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
         },
         "chamfer_l2": {
           "higher_is_better": false,
@@ -236,6 +281,21 @@
           "higher_is_better": false,
           "coefficient": 0.25,
           "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
         }
       },
       "results": {
@@ -500,5 +560,6 @@
         "notes": "Paper-reported numbers (unchanged). Not measured by this gym: no ShapeNet-V2/Objaverse data or generative model is packaged. The gym's procedural experiments use the paper's input density (8,192 points) and the paper's MASH settings, but procedural shapes, so their values are not on the scale of these numbers (the paper multiplies L1-CD by 1000 and its L2-CD scale is unspecified)."
       }
     }
-  }
+  },
+  "_reference_method": "mash"
 }

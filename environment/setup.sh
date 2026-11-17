@@ -17,4 +17,4 @@
 set -e
 
 command -v uv >/dev/null 2>&1 || python -m pip install uv
-uv pip install --system numpy scipy torch
+uv pip install --system numpy==1.26.4 scipy==1.14.1 torch fpsample==0.3.3

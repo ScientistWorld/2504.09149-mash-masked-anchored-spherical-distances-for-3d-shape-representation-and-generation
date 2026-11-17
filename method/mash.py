@@ -59,7 +59,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
-torch.use_deterministic_algorithms(True, warn_only=True)
+torch.use_deterministic_algorithms(True)
 
 Y00 = 0.28209479177387814
 SOFTPLUS_BETA = 200.0  # keeps spherical distances positive; identity for d >~ 0.02
@@ -242,8 +242,8 @@ def mean_nn_spacing(points: torch.Tensor) -> float:
 class MashConfig:
     anchors: int = 400  # M (paper: 400)
     mask_degree: int = 3  # K (paper: 3); SH degree L = 2 (paper) is fixed by the basis
-    dirs: int = 256  # pre-sampled Fibonacci directions per anchor used by the losses
-    boundary_dirs: int = 32  # mask-boundary samples per anchor (L_b)
+    dirs: int = 512  # pre-sampled Fibonacci directions per anchor used by the losses
+    boundary_dirs: int = 64  # mask-boundary samples per anchor (L_b)
     sample_dirs: int = 1024  # pre-sampled directions per anchor for the returned dense samples
     max_output_points: int = 400_000
     d_init: float = 0.05  # initial anchor offset along the normal (unit-sphere frame)
@@ -254,8 +254,6 @@ class MashConfig:
     lr_mask: float = 0.02
     coverage_target: float = 0.8  # stage switch: fraction of input points covered
     wc_ramp_steps: int = 200  # w_c: 0.5 -> 1
-    stage1_min_steps: int = 50
-    stage1_max_steps: int = 800
     wb_ramp_steps: int = 200  # w_b: 0 -> 1 in stage 2
     converge_window: int = 50
     converge_tol: float = 2e-3  # relative loss decrease per window below which the fit has converged
@@ -383,6 +381,10 @@ def fit_mash(
         wb = 0.0 if stage == 1 else min((step - stage2_start) / max(cfg.wb_ramp_steps, 1), 1.0)
 
         P, p_ids = model.interior()
+        # Authors' trainStep fits BOTH boundary and interior samples to Q.
+        # Without this, L_b can pull an unconstrained rim off the surface.
+        B, b_ids = model.boundary()
+        P, p_ids = torch.cat([P, B]), torch.cat([p_ids, b_ids])
         idx_pq, idx_qp, d_qp = nearest_both(P, points)
         fit = _dist(P, points[idx_pq]).mean()
         coverage = _dist(points, P[idx_qp]).mean()
@@ -390,7 +392,6 @@ def fit_mash(
         loss = fit + wc * coverage
         boundary = None
         if stage == 2:
-            B, b_ids = model.boundary()
             if cfg.boundary_to == "boundary":
                 j = nearest_other_anchor(B, b_ids, B, b_ids)
                 boundary = _dist(B, B[j]).mean()
@@ -423,9 +424,8 @@ def fit_mash(
         if checkpoint_steps and on_checkpoint and (step + 1) in checkpoint_steps:
             on_checkpoint(step + 1, model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy())
 
-        if stage == 1 and step + 1 >= cfg.stage1_min_steps:
-            if covered >= cfg.coverage_target or step + 1 >= cfg.stage1_max_steps:
-                stage, stage2_start = 2, step + 1
+        if stage == 1 and covered >= cfg.coverage_target:
+            stage, stage2_start = 2, step + 1
         elif stage == 2 and wb >= 1.0 and wc >= 1.0:
             window.append(float(loss))
             if len(window) == cfg.converge_window:
@@ -483,14 +483,9 @@ def run_cases(
         case_id = str(case["id"])
         input_pts = np.load(case["input"]).astype(np.float32)
         start = time.time()
-        try:
-            pred, info = fit_mash(input_pts, cfg, device, seed=seed, anchor_init=anchor_init)
-            pred = pred[np.isfinite(pred).all(axis=1)]
-            if pred.shape[0] == 0:
-                raise RuntimeError("no finite MASH samples")
-        except Exception as exc:  # noqa: BLE001 - keep the batch going, report the failure
-            print(f"{case_id}: MASH fit failed ({exc}); writing the input points instead", flush=True)
-            pred, info = input_pts, {"error": str(exc)}
+        pred, info = fit_mash(input_pts, cfg, device, seed=seed, anchor_init=anchor_init)
+        if not len(pred) or not np.isfinite(pred).all():
+            raise RuntimeError(f"{case_id}: invalid MASH samples")
         info["seconds"] = round(time.time() - start, 2)
         np.save(output_dir / f"{case_id}.npy", pred.astype(np.float32))
         (history_dir / f"{case_id}.json").write_text(json.dumps(info, indent=1) + "\n")

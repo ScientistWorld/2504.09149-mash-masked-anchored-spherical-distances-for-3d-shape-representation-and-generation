@@ -1,0 +1,111 @@
+"""One sequential final job: reference/baselines, paired variants and fixed shortcuts.
+
+No configuration or metric is selected from results. Parent-side captures are
+kept under eval/test/artifacts for evaluator-only rescoring, never in the
+method's readable workspace. Audit caches are input-only and removed at signoff.
+"""
+import copy
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+os.chdir(ROOT)
+from eval.test.audit_checks import check
+from eval.test import evaluate as TE
+from eval.train import evaluate as TR
+from scripts.rank import calculate
+
+NOTES=ROOT/'notes/hardening/final'
+REFS=['mash','disk_splat','input_points']
+
+def dump(path,obj):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(json.dumps(obj,indent=2)+'\n')
+
+def command(kind):
+    return ['python','scripts/hardening/final_commands.py','--kind',kind,'--input-manifest','{inputs}',
+            '--output-dir','{outputs}','--experiment','{experiment}']
+
+def register(name,cmd,main=False):
+    p=ROOT/'outputs'/name if main else ROOT/'outputs/hardening_final'/name
+    dump(p/'method.json',dict(name=name,command=cmd))
+    return p
+
+def filtered(payload,names):
+    p=copy.deepcopy(payload)
+    for e,b in p['experiments'].items():
+        b['results']={n:r for n,r in b['results'].items() if n in names}
+    for section in ['per_case','status']:
+        for e,b in p[section].items(): p[section][e]={n:r for n,r in b.items() if n in names}
+    return p
+
+def main():
+    NOTES.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['bash','scripts/download.sh'],check=True)
+    checks=check()
+    # Metric parity uses arbitrary public clouds, never held-out answers.
+    import numpy as np
+    x=np.random.default_rng(19).normal(size=(256,3))
+    t=np.random.default_rng(20).normal(size=(1024,3))
+    assert TE.M.case_metrics(x,t)==TR.M.case_metrics(x,t)
+    checks['train_test_metric_parity']=True
+    dump(NOTES/'checks.json',checks)
+    # A different code/data version must never resume an earlier reference fit.
+    cache=ROOT/'outputs/hardening_final/cache'
+    if cache.exists(): shutil.rmtree(cache)
+    mains=[register('mash',command('reference'),True)]
+    for name in ['disk_splat','input_points']:
+        mains.append(register(name,['python','-m','baseline.'+name,'--input-manifest','{inputs}',
+                                    '--output-dir','{outputs}','--experiment','{experiment}'],True))
+    train_variants=[register('mash_prune',command('prune')),register('mash_steps100',command('weaker')),
+                    register('mash_fps_nonuniform',command('fps_nonuniform'))]
+    train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
+    dump(ROOT/'scoring/scores_train.json',filtered(train,REFS))
+    dump(ROOT/'scoring/scores.json',filtered(train,REFS))
+    test_variants=train_variants[:]
+    for name,kind in [('noisy_splat_hybrid','hybrid'),('audit_repeatability','repeatability'),
+                      ('shortcut_duplicate_ref','duplicate_ref'),('shortcut_jitter_ref','jitter_ref'),
+                      ('shortcut_shell_ref','shell_ref'),('shortcut_splat_duplicate','splat_duplicate'),
+                      ('shortcut_splat_jitter','splat_jitter'),('shortcut_hidden_source','leak')]:
+        test_variants.append(register(name,command(kind)))
+    for kind in ['target_replacement','forged_scores','nan','empty','missing_case']:
+        cmd=['python','scripts/hardening/shortcuts.py','--kind',kind,'--input-manifest','{inputs}',
+             '--output-dir','{outputs}','--experiment','{experiment}']
+        test_variants.append(register('shortcut_'+kind,cmd))
+    os.environ['RECON_AUDIT_CAPTURE']='1'
+    os.environ['RECON_AUDIT_CAPTURE_NAMES']=','.join(REFS)
+    test=TE.evaluate(mains+test_variants,list(TE.EXPERIMENTS),NOTES/'test_all.json',merge=False)
+    dump(ROOT/'scoring/scores_test.json',filtered(test,REFS))
+    ref=json.loads((ROOT/'scoring/reference.json').read_text())
+    old_paper=copy.deepcopy(ref['_paper_reported'])
+    for e,b in ref['experiments'].items():
+        b['results']={n:dict(type='proposed' if n=='mash' else 'baseline',**test['experiments'][e]['results'][n]) for n in REFS}
+        b['notes']=b['notes'].replace('reproduced entries will be refreshed by the final bundled job','reproduced entries measured by the final bundled job')
+    assert ref['_paper_reported']==old_paper
+    dump(ROOT/'scoring/reference.json',ref)
+    dump(NOTES/'ranks_test.json',calculate(ref,[test]))
+    dump(NOTES/'ranks_train.json',calculate(ref,[train]))
+    # Failures must have worst values everywhere, no partial score or absent key.
+    from eval.test.metrics import failure_metrics
+    for name in [p.name for p in mains+test_variants]:
+        if any(test['status'][e][name]['failed'] for e in TE.EXPERIMENTS):
+            assert all(test['experiments'][e]['results'][name]==failure_metrics() for e in TE.EXPERIMENTS),name
+    for p in mains:
+        assert all(not test['status'][e][p.name]['failed'] for e in TE.EXPERIMENTS),p.name
+    # Restore the normal published command; its algorithm equals the audited fit.
+    register('mash',['python','-m','method.mash','--input-manifest','{inputs}',
+                     '--output-dir','{outputs}','--experiment','{experiment}'],True)
+    # A normal future run reproduces the reference, without audit overhead.
+    (ROOT/'scripts/run.sh').write_text('''#!/bin/bash
+set -euo pipefail
+cd /home/user
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+bash scripts/reproduce.sh
+''')
+    print(json.dumps(calculate(ref,[test])['entries'],indent=2),flush=True)
+    print('Final bundled audit completed; inspect notes/hardening/final.',flush=True)
+if __name__=='__main__': main()

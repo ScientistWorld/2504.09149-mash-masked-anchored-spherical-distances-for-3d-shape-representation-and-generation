@@ -2,7 +2,7 @@
 # Materialize all data needed by this environment.
 #
 # Estimated total download size: 0 GB (no external downloads)
-# Estimated disk usage after generation: ~15 MB (data/generated/train)
+# Estimated disk usage after generation: ~170 MB (data/generated/train)
 #
 # The benchmark is procedural: the visible train split is generated
 # deterministically by data/procedural_shapes.py (fixed visible seed) into

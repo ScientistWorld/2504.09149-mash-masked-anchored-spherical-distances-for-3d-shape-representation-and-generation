@@ -6,11 +6,6 @@
 # this paper's task. The agent's workspace is bind-mounted at /home/user
 # at runtime — it is NOT baked into the container.
 #
-# Security boundary:
-#   - test_labels and test_final_state.py NEVER enter the container
-#   - solution/ NEVER enters the container
-#   - Only training data and test features are included
-#
 # *** IMPORTANT ***
 # Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
 # Only OS-level packages (apt-get) belong in %post.

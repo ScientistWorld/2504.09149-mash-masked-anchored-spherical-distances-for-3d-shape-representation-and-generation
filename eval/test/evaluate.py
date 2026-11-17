@@ -8,8 +8,8 @@ temporary directory for the method to read; the clean targets never leave this
 process.  The method is run on those unseen inputs and every number is
 recomputed from the (P, 3) arrays it writes to ``{outputs}/<id>.npy``.
 
-A run fails an experiment (worst value of every metric) if its command exits
-non-zero or runs longer than COMMAND_TIMEOUT_SEC, if any case file is missing
+A run fails all experiments (worst value of every metric) if its command exits
+non-zero, if any case file is missing
 or not a finite (P, 3) array with 1 <= P <= 500000, or if its mean F-score is
 below the F-score of returning the input points unchanged (computed here on the
 same inputs).  Every (experiment, run) entry is written as a failure before any
@@ -37,12 +37,13 @@ from pathlib import Path
 import numpy as np
 
 from eval.test import metrics as M
+from eval.test.sandbox import restrict_method_fs
 from eval.test import shapes
 
 
 WORKSPACE = Path(__file__).resolve().parents[2]
 SLICE = "test"
-FORMAT_VERSION = 2
+FORMAT_VERSION = 3
 DEFAULT_OUTPUT = WORKSPACE / "scoring" / "scores_test.json"
 OUTPUTS_ROOT = WORKSPACE / "outputs"
 EXPERIMENTS = (
@@ -51,9 +52,7 @@ EXPERIMENTS = (
     "procedural_sparse_reconstruction",
     "procedural_nonuniform_reconstruction",
 )
-# Per command (one experiment of 40 cases).  The reference (paper-scale MASH) needs
-# about 12 min per experiment on one A100 GPU; it is impractical on CPU.
-COMMAND_TIMEOUT_SEC = 7200
+
 NOT_EVALUATED = "not evaluated: the evaluation stopped before this run was scored"
 
 
@@ -106,10 +105,8 @@ def run_method(run_dir: Path, experiment: str, inputs: Path, scratch: Path) -> t
     try:
         with open(log_path, "w") as log:
             proc = subprocess.run(
-                cmd, cwd=WORKSPACE, stdout=log, stderr=subprocess.STDOUT, timeout=COMMAND_TIMEOUT_SEC, check=False
+                cmd, cwd=WORKSPACE, stdout=log, stderr=subprocess.STDOUT, check=False, preexec_fn=restrict_method_fs
             )
-    except subprocess.TimeoutExpired:
-        return pred_dir, f"command timed out after {COMMAND_TIMEOUT_SEC}s", time.time() - start
     except OSError as exc:
         return pred_dir, f"command could not be started: {exc}", time.time() - start
     if proc.returncode != 0:
@@ -132,6 +129,12 @@ def score_experiment(
                 error = f"case {case['id']}: {exc}"
                 break
             rows.append({"id": case["id"], **M.case_metrics(pred, case["target"])})
+    import os
+    if os.environ.get('RECON_AUDIT_CAPTURE') == '1' and error is None and run_dir.name in os.environ.get('RECON_AUDIT_CAPTURE_NAMES', '').split(','):
+        saved = WORKSPACE / 'eval' / 'test' / 'artifacts' / run_dir.name / experiment
+        saved.mkdir(parents=True, exist_ok=True)
+        for path in pred_dir.glob('*.npy'):
+            shutil.copyfile(path, saved / path.name)
     shutil.rmtree(pred_dir, ignore_errors=True)
     status = {"failed": False, "reason": None, "seconds": round(seconds, 2)}
     if error is None:
@@ -166,6 +169,13 @@ def write_scores(scores: dict, output: Path) -> None:
     tmp.replace(output)
 
 
+def fail_run(scores, name, reason):
+    for experiment in EXPERIMENTS:
+        scores['experiments'].setdefault(experiment, {'results': {}})['results'][name] = M.failure_metrics()
+        scores['per_case'].setdefault(experiment, {})[name] = []
+        scores['status'].setdefault(experiment, {})[name] = dict(failed=True, reason=reason, seconds=0.)
+
+
 def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: bool) -> dict:
     scores = (load_existing(output) if merge else None) or {
         "format_version": FORMAT_VERSION,
@@ -178,10 +188,12 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         "input_reference": {},
     }
     scores["evaluation"] = M.evaluation_settings()
+    failed_runs = set()
+    pending = {run.name: {} for run in run_dirs}
     # Every (experiment, run) starts as a failure and is overwritten once scored; the
     # file is rewritten after each run.  An evaluation that is interrupted (a hung or
     # killed command, a job time limit) therefore leaves worst values, never gaps.
-    for experiment in experiments:
+    for experiment in EXPERIMENTS:
         exp_entry = scores["experiments"].setdefault(experiment, {"results": {}})
         for run_dir in run_dirs:
             exp_entry["results"][run_dir.name] = M.failure_metrics()
@@ -199,6 +211,8 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
         for experiment in experiments:
             print(f"[{SLICE}] generating held-out cases for {experiment}", flush=True)
             cases = shapes.build_cases(experiment)
+            for case in cases:
+                case["target"] = M.prepare_target(case["target"])
             inputs = write_inputs(scratch, experiment, cases)
             baseline = M.aggregate([M.case_metrics(case["input"], case["target"]) for case in cases])
             scores["input_reference"][experiment] = baseline
@@ -208,6 +222,8 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
             status = scores["status"].setdefault(experiment, {})
             for run_dir in run_dirs:
                 name = run_dir.name
+                if name in failed_runs:
+                    continue
                 print(f"[{SLICE}] {experiment} :: {name}", flush=True)
                 try:
                     outcome = score_experiment(run_dir, experiment, cases, inputs, scratch, baseline)
@@ -217,13 +233,21 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
                         "per_case": [],
                         "status": {"failed": True, "reason": f"scoring error: {exc!r}", "seconds": 0.0},
                     }
-                results[name] = outcome["aggregate"]
-                per_case[name] = outcome["per_case"]
-                status[name] = outcome["status"]
+                pending[name][experiment] = outcome
+                if outcome['status']['failed']:
+                    failed_runs.add(name)
+                    fail_run(scores, name, outcome['status']['reason'])
+                elif set(pending[name]) == set(EXPERIMENTS):
+                    # Publish a complete successful run atomically. An interruption earlier
+                    # leaves worst numbers in every experiment, including finished ones.
+                    for done_exp, done in pending[name].items():
+                        scores['experiments'][done_exp]['results'][name] = done['aggregate']
+                        scores['per_case'][done_exp][name] = done['per_case']
+                        scores['status'][done_exp][name] = done['status']
                 write_scores(scores, output)
                 flag = "FAILED: " + outcome["status"]["reason"] if outcome["status"]["failed"] else "ok"
                 print(
-                    f"    chamfer_l1={results[name]['chamfer_l1']:.5f} fscore={results[name]['fscore']:.4f} {flag}",
+                    f"    chamfer_l1={outcome['aggregate']['chamfer_l1']:.5f} fscore={outcome['aggregate']['fscore']:.4f} {flag}",
                     flush=True,
                 )
     finally:

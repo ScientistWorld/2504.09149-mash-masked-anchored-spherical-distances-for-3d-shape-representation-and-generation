@@ -240,3 +240,5 @@ scoring/.*.tmp
 notes/hardening/.*.tmp
 notes/hardening/locks/
 notes/hardening/reference_done
+# Hidden parent-side raw-output captures, never distributed to methods
+eval/test/artifacts/

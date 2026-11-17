@@ -29,9 +29,9 @@ unoriented points sampled on its surface, with Gaussian noise, and must return
 points that lie on the complete reconstructed surface. Four observation
 conditions are scored:
 
-- 8,192 points with light noise (sigma 0.005), the main setting;
-- 8,192 points with three times the noise (sigma 0.015);
-- 2,048 points with light noise (a quarter of the density);
+- 8,192 points with light noise (sigma 0.002 times bbox diagonal), the main setting;
+- 8,192 points with 2.5 times the noise (sigma 0.005 times bbox diagonal);
+- 1,024 points with light noise (an eighth of the density);
 - 8,192 lightly noisy points whose density varies about 30x across the shape.
 
 Success means covering the whole true surface (including thin parts, edges,

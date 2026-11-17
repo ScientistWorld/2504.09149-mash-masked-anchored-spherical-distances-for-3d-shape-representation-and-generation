@@ -1,4 +1,4 @@
-> **Historical log.** The current gym (paper-scale MASH, four conditions at 8,192/2,048 points, threshold 0.01) and its final scores are described in HARDENING.md and scoring/.
+> **Historical log.** The current gym (paper-scale MASH, four conditions at 8,192/1,024 points, threshold 0.01) and its final scores are described in HARDENING.md and scoring/.
 
 # Progress
 
@@ -59,3 +59,13 @@
 - The `procedural_sparse_noisy_reconstruction` entry further reduces observations to 256 input points and raises noise to 0.03 to test the same reconstruction pipeline on a harder local setting.
 - The implementation fixes SH degree at the paper's experimental value L=2 and uses centroid-radial normals for initialization on centered procedural shapes rather than full local normal estimation. The per-iteration ray filtering now follows the paper's masked sampling behavior by discarding sampled rays outside the current view cone.
 - Paper also evaluates category-conditioned and image-conditioned generation. Those secondary applications are not implemented yet; the first target is the central representation/reconstruction claim.
+
+## 2026-11-17: final hardening patch, verification pending
+
+Read the paper, REDTEAM.md and REVIEW.md before batching changes. Restored
+boundary fitting and denser loss samples; bbox-relative noise and paper sparse
+density; fixed 50k FPS comparisons; added evaluator-derived normals and surface
+thickness; global failure fill; all-attempt rank normalization; no method wall
+clock cutoff; hidden-file isolation. Prepared one sequential job for fresh
+reference/baselines, paired better/weaker variants and affected shortcuts.
+See HARDENING.md for scope and pending checks. No new scores claimed yet.

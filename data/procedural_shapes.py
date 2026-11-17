@@ -27,18 +27,18 @@ from pathlib import Path
 import numpy as np
 
 
-# Generator version 4: paper-scale inputs (8,192 points as in the paper's
-# reconstruction benchmark; 2,048 in the sparse condition) and a dense clean
+# Generator version 5 (bbox-relative noise): paper-scale inputs (8,192 points as in the paper's
+# reconstruction benchmark; 1,024 in the sparse condition) and a dense clean
 # target (2^17 points) so that distances at the 0.01 F-score threshold are
 # resolved.
-GENERATOR_VERSION = 4
+GENERATOR_VERSION = 5
 TARGET_POINTS = 131072
 
 EXPERIMENTS = {
-    "procedural_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": False},
-    "procedural_noisy_reconstruction": {"n_input": 8192, "noise": 0.015, "nonuniform": False},
-    "procedural_sparse_reconstruction": {"n_input": 2048, "noise": 0.005, "nonuniform": False},
-    "procedural_nonuniform_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": True},
+    "procedural_reconstruction": {"n_input": 8192, "noise": 0.002, "nonuniform": False},
+    "procedural_noisy_reconstruction": {"n_input": 8192, "noise": 0.005, "nonuniform": False},
+    "procedural_sparse_reconstruction": {"n_input": 1024, "noise": 0.002, "nonuniform": False},
+    "procedural_nonuniform_reconstruction": {"n_input": 8192, "noise": 0.002, "nonuniform": True},
 }
 EXPERIMENT_INDEX = {name: index for index, name in enumerate(EXPERIMENTS)}
 
@@ -302,7 +302,7 @@ def make_case(entropy: list[int], experiment: str) -> dict[str, np.ndarray]:
         inputs = np.concatenate(chosen)[:n_input]
     else:
         inputs = (sample_union_surface(prims, n_input, rng_in) - center) / scale
-    inputs = inputs + np.random.default_rng(noise_ss).normal(scale=float(cfg["noise"]), size=inputs.shape)
+    inputs = inputs + np.random.default_rng(noise_ss).normal(scale=float(cfg["noise"]) * float(np.linalg.norm(np.ptp(target, axis=0))), size=inputs.shape)
     return {"input": inputs.astype(np.float32), "target": target.astype(np.float32)}
 
 
@@ -359,8 +359,9 @@ def main() -> None:
     args = parser.parse_args()
     out_root = Path(args.out_root)
     todo = [exp for exp in args.experiments if args.force or not split_is_current(out_root, exp)]
-    for manifest in write_split(out_root, todo, args.n_cases):
-        print(manifest)
+    if todo:
+        for manifest in write_split(out_root, todo, args.n_cases):
+            print(manifest)
     if not todo:
         print(f"train split already present under {out_root}")
 

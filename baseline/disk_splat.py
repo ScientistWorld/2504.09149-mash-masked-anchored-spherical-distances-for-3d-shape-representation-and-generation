@@ -17,7 +17,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 
-def splat(points: np.ndarray, k: int = 12, radius_k: int = 6, per_point: int = 24, seed: int = 0) -> np.ndarray:
+def splat(points: np.ndarray, k: int = 12, radius_k: int = 6, per_point: int = 60, seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed)
     pts = points.astype(np.float64)
     n = len(pts)
