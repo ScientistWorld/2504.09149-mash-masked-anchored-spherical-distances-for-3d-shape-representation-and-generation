@@ -69,3 +69,16 @@ thickness; global failure fill; all-attempt rank normalization; no method wall
 clock cutoff; hidden-file isolation. Prepared one sequential job for fresh
 reference/baselines, paired better/weaker variants and affected shortcuts.
 See HARDENING.md for scope and pending checks. No new scores claimed yet.
+
+## 2026-11-20: repair namespace discovery before repeating bundled verification
+
+Job a4661016-865 generated version-5 train data and passed FPS, duplicate,
+invalid-output, metric-parity and hidden-read probes. No fitting ran: Landlock
+blocked workspace directory listing and Python could not discover namespace
+packages. Both split boundaries now grant READ_DIR at the workspace root while
+keeping hidden READ_FILE denied. Stdlib subprocess probes confirmed method and
+baseline discovery and continued denial of evaluator, scoring and git contents.
+The container probe now checks package discovery. Archived failed audit output,
+restored the previous measured scores, and gated reference publication on
+successful reference/baseline runs. No method, data or metric was changed from
+the bundled submission. The same full verification job will be repeated.

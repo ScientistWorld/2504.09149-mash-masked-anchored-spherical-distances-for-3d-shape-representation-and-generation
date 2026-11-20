@@ -41,3 +41,10 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
+
+### [2026-11-20] - core_claim_plus
+- Final hardening verification remains pending. Job a4661016-865 failed before
+  fitting because the new filesystem boundary prevented namespace discovery.
+- Repaired directory-listing permission and verified namespace discovery plus
+  hidden-file denial with stdlib-only probes. Preserved previous measurements;
+  the same bundled scientific audit is being resubmitted.

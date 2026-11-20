@@ -34,7 +34,10 @@ def check():
         assert np.array_equal(pts,repeated)
     # Exercise the real child boundary with imports, output writes and denied reads.
     probe='''from pathlib import Path
+from importlib.util import find_spec
 import numpy, scipy, torch, fpsample
+for module in ['method.mash', 'baseline.disk_splat', 'baseline.input_points', 'data.procedural_shapes', 'scripts.hardening.final_commands']:
+ assert find_spec(module) is not None, 'cannot discover package: '+module
 for target in ['eval/test/shapes.py', 'scoring/reference.json', '.git/config']:
  try:
   Path(target).read_bytes()

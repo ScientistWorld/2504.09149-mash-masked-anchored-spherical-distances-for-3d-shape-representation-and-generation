@@ -49,6 +49,9 @@ def restrict_method_fs():
         # Do not allow / or /home: either would re-expose the hidden workspace.
         for p in ['/usr', '/lib', '/lib64', '/bin', '/sbin', '/etc', '/opt', '/dev', '/proc', '/sys', '/tmp', '/var', '/run', '/.singularity.d/libs']:
             allow(p, handled)
+        # Python discovers namespace packages by listing its sys.path directories.
+        # READ_DIR grants names only; hidden descendants still lack READ_FILE.
+        allow(WORKSPACE, 1 << 3)
         for p in WORKSPACE.iterdir():
             if p.name not in DENIED:
                 allow(p, handled if p.name in {'outputs', 'tmp', '.cache', '.local'} else read)

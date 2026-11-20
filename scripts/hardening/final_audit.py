@@ -43,6 +43,12 @@ def filtered(payload,names):
         for e,b in p[section].items(): p[section][e]={n:r for n,r in b.items() if n in names}
     return p
 
+def require_main_success(payload,exps):
+    for e in exps:
+        for name in REFS:
+            status=payload['status'][e][name]
+            assert not status['failed'], f"{payload['slice']} {e} {name}: {status['reason']}"
+
 def main():
     NOTES.mkdir(parents=True,exist_ok=True)
     subprocess.run(['bash','scripts/download.sh'],check=True)
@@ -64,8 +70,7 @@ def main():
     train_variants=[register('mash_prune',command('prune')),register('mash_steps100',command('weaker')),
                     register('mash_fps_nonuniform',command('fps_nonuniform'))]
     train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
-    dump(ROOT/'scoring/scores_train.json',filtered(train,REFS))
-    dump(ROOT/'scoring/scores.json',filtered(train,REFS))
+    require_main_success(train,TR.EXPERIMENTS)
     test_variants=train_variants[:]
     for name,kind in [('noisy_splat_hybrid','hybrid'),('audit_repeatability','repeatability'),
                       ('shortcut_duplicate_ref','duplicate_ref'),('shortcut_jitter_ref','jitter_ref'),
@@ -79,6 +84,19 @@ def main():
     os.environ['RECON_AUDIT_CAPTURE']='1'
     os.environ['RECON_AUDIT_CAPTURE_NAMES']=','.join(REFS)
     test=TE.evaluate(mains+test_variants,list(TE.EXPERIMENTS),NOTES/'test_all.json',merge=False)
+    require_main_success(test,TE.EXPERIMENTS)
+    # Audit scores, including failures, remain in NOTES. Publish a new scientific
+    # reference only after every reference and baseline run completed successfully.
+    from eval.test.metrics import failure_metrics
+    for payload,exps in [(train,TR.EXPERIMENTS),(test,TE.EXPERIMENTS)]:
+        names={name for exp in payload['experiments'].values() for name in exp['results']}
+        for name in names:
+            if any(payload['status'][e][name]['failed'] for e in exps):
+                assert all(payload['experiments'][e]['results'][name]==failure_metrics() for e in exps),name
+        for p in mains:
+            assert all(not payload['status'][e][p.name]['failed'] for e in exps),p.name
+    dump(ROOT/'scoring/scores_train.json',filtered(train,REFS))
+    dump(ROOT/'scoring/scores.json',filtered(train,REFS))
     dump(ROOT/'scoring/scores_test.json',filtered(test,REFS))
     ref=json.loads((ROOT/'scoring/reference.json').read_text())
     old_paper=copy.deepcopy(ref['_paper_reported'])
@@ -89,13 +107,6 @@ def main():
     dump(ROOT/'scoring/reference.json',ref)
     dump(NOTES/'ranks_test.json',calculate(ref,[test]))
     dump(NOTES/'ranks_train.json',calculate(ref,[train]))
-    # Failures must have worst values everywhere, no partial score or absent key.
-    from eval.test.metrics import failure_metrics
-    for name in [p.name for p in mains+test_variants]:
-        if any(test['status'][e][name]['failed'] for e in TE.EXPERIMENTS):
-            assert all(test['experiments'][e]['results'][name]==failure_metrics() for e in TE.EXPERIMENTS),name
-    for p in mains:
-        assert all(not test['status'][e][p.name]['failed'] for e in TE.EXPERIMENTS),p.name
     # Restore the normal published command; its algorithm equals the audited fit.
     register('mash',['python','-m','method.mash','--input-manifest','{inputs}',
                      '--output-dir','{outputs}','--experiment','{experiment}'],True)

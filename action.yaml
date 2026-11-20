@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Bundled final hardening audit: regenerate version-5 data, rerun paper MASH and baselines sequentially on both splits, score paired variants and repaired shortcuts, refresh reference-only score files."
+notes: "Repeat bundled final audit after fixing Landlock namespace discovery; unchanged method/data/metrics, fresh sequential reference and baselines, paired variants and shortcut checks, publish only after successful reference runs."

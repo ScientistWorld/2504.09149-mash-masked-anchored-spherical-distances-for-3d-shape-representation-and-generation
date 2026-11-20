@@ -5,6 +5,19 @@ measured scores are preserved in `notes/hardening/previous_HARDENING.md`;
 `notes/hardening/final_before.json` freezes the pre-change reference and train
 and test measurements. No new result is claimed before that job completes.
 
+The first verification job `a4661016-865` failed before any method ran: the
+filesystem boundary denied directory listing at the workspace root, which
+Python needs to discover namespace packages. Its FPS, invalid-output, metric
+parity and hidden-file denial probes passed, but package discovery was missing
+from the probe. Both split boundaries now grant directory names without file
+contents, and the probe verifies namespace discovery as well as denied reads.
+A lightweight subprocess check passed for both boundaries. Failed-job audit
+outputs are archived in `notes/hardening/failed_a4661016/`; those zeros are
+not scientific measurements. Publication now requires successful reference and
+baseline runs on both splits, so an infrastructure failure cannot replace the
+stored reference. The same bundled audit is being resubmitted without any
+experimental adjustment.
+
 ## Changes decided from REDTEAM.md and REVIEW.md
 
 - Restored fitting of both mask-boundary and interior samples, as in the

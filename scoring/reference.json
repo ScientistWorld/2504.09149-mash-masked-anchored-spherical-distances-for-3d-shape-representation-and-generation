@@ -2,7 +2,7 @@
   "experiments": {
     "procedural_reconstruction": {
       "description": "8192 input points; Gaussian sigma=0.002 times bbox diagonal.",
-      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.4,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -55,45 +55,36 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.005043,
+          "chamfer_l2": 3.2e-05,
+          "fscore": 0.96646,
+          "precision": 0.972737,
+          "recall": 0.960279,
+          "hausdorff": 0.063777
         },
         "disk_splat": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.005176,
+          "chamfer_l2": 3.4e-05,
+          "fscore": 0.954433,
+          "precision": 0.96701,
+          "recall": 0.942206,
+          "hausdorff": 0.036519
         },
         "input_points": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.010733,
+          "chamfer_l2": 0.00017,
+          "fscore": 0.38852,
+          "precision": 0.918778,
+          "recall": 0.247083,
+          "hausdorff": 0.054746
         }
       }
     },
     "procedural_noisy_reconstruction": {
       "description": "8192 input points; Gaussian sigma=0.005 times bbox diagonal.",
-      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -146,45 +137,36 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.008724,
+          "chamfer_l2": 0.000105,
+          "fscore": 0.683527,
+          "precision": 0.588434,
+          "recall": 0.817367,
+          "hausdorff": 0.111617
         },
         "disk_splat": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.00783,
+          "chamfer_l2": 8.8e-05,
+          "fscore": 0.771967,
+          "precision": 0.70261,
+          "recall": 0.858824,
+          "hausdorff": 0.087719
         },
         "input_points": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.015369,
+          "chamfer_l2": 0.000305,
+          "fscore": 0.211524,
+          "precision": 0.458543,
+          "recall": 0.139747,
+          "hausdorff": 0.059568
         }
       }
     },
     "procedural_sparse_reconstruction": {
       "description": "1024 input points; Gaussian sigma=0.002 times bbox diagonal.",
-      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -237,45 +219,36 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.007035,
+          "chamfer_l2": 8.2e-05,
+          "fscore": 0.850794,
+          "precision": 0.908266,
+          "recall": 0.801343,
+          "hausdorff": 0.121198
         },
         "disk_splat": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.008375,
+          "chamfer_l2": 0.0001,
+          "fscore": 0.710187,
+          "precision": 0.835518,
+          "recall": 0.619509,
+          "hausdorff": 0.06171
         },
         "input_points": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.017215,
+          "chamfer_l2": 0.000542,
+          "fscore": 0.143223,
+          "precision": 0.923733,
+          "recall": 0.078624,
+          "hausdorff": 0.097913
         }
       }
     },
     "procedural_nonuniform_reconstruction": {
       "description": "8192 input points; sigma=0.002 times bbox diagonal; about 30x density gradient.",
-      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries will be refreshed by the final bundled job. No mesh extraction or generative model is packaged.",
       "weight": 0.2,
       "primary_metric": "chamfer_l1",
       "metrics": {
@@ -328,39 +301,30 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.00621,
+          "chamfer_l2": 7.7e-05,
+          "fscore": 0.896865,
+          "precision": 0.964924,
+          "recall": 0.838843,
+          "hausdorff": 0.113243
         },
         "disk_splat": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.006307,
+          "chamfer_l2": 6.7e-05,
+          "fscore": 0.871494,
+          "precision": 0.945177,
+          "recall": 0.809663,
+          "hausdorff": 0.071259
         },
         "input_points": {
           "type": "baseline",
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.013134,
+          "chamfer_l2": 0.000368,
+          "fscore": 0.392023,
+          "precision": 0.920603,
+          "recall": 0.251049,
+          "hausdorff": 0.125453
         }
       }
     }
