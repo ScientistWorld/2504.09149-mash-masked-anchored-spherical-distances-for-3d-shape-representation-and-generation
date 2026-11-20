@@ -1,8 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
 action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Repeat bundled final audit after fixing Landlock namespace discovery; unchanged method/data/metrics, fresh sequential reference and baselines, paired variants and shortcut checks, publish only after successful reference runs."
+notes: "Retry bundled final hardening audit after restoring authors' SH ReLU and distinct-sample export; fresh sequential reference/baselines, five- and 100-step diagnostics, paired improved variants, affected shortcuts, guarded score publication."
