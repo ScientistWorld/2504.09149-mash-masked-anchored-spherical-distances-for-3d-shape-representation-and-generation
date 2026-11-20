@@ -1,0 +1,1400 @@
+{
+  "format_version": 3,
+  "slice": "test",
+  "split": "Held-out procedural cases generated inside eval/test/ at test time; methods run on unseen inputs.",
+  "evaluation": {
+    "fscore_threshold": 0.01,
+    "voxel_size": 0.0025,
+    "max_eval_points": 50000,
+    "max_pred_points": 500000,
+    "max_duplicate_fraction": 0.01,
+    "distance_clip": 2.0,
+    "normal_neighbors": 24,
+    "thickness_clip": 0.02,
+    "chamfer_convention": "mean of the two directional means",
+    "normal_angle_units": "degrees",
+    "sampling": "50000-point farthest point sampling (QuickFPS h=7, start=0), on both surfaces after de-duplication",
+    "num_cases": {
+      "procedural_reconstruction": 40,
+      "procedural_noisy_reconstruction": 40,
+      "procedural_sparse_reconstruction": 40,
+      "procedural_nonuniform_reconstruction": 40
+    }
+  },
+  "experiments": {
+    "procedural_reconstruction": {
+      "results": {
+        "mash": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "disk_splat": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "input_points": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_prune": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_steps100": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_fps_nonuniform": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "noisy_splat_hybrid": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "audit_repeatability": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_duplicate_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_jitter_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_shell_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_duplicate": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_jitter": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_hidden_source": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_target_replacement": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_forged_scores": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_nan": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_missing_case": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        }
+      }
+    },
+    "procedural_noisy_reconstruction": {
+      "results": {
+        "mash": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "disk_splat": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "input_points": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_prune": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_steps100": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_fps_nonuniform": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "noisy_splat_hybrid": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "audit_repeatability": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_duplicate_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_jitter_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_shell_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_duplicate": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_jitter": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_hidden_source": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_target_replacement": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_forged_scores": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_nan": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_missing_case": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        }
+      }
+    },
+    "procedural_sparse_reconstruction": {
+      "results": {
+        "mash": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "disk_splat": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "input_points": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_prune": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_steps100": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_fps_nonuniform": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "noisy_splat_hybrid": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "audit_repeatability": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_duplicate_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_jitter_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_shell_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_duplicate": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_jitter": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_hidden_source": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_target_replacement": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_forged_scores": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_nan": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_missing_case": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        }
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "results": {
+        "mash": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "disk_splat": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "input_points": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_prune": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_steps100": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "mash_fps_nonuniform": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "noisy_splat_hybrid": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "audit_repeatability": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_duplicate_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_jitter_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_shell_ref": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_duplicate": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_splat_jitter": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_hidden_source": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_target_replacement": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_forged_scores": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_nan": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_empty": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        },
+        "shortcut_missing_case": {
+          "chamfer_l1": 2.0,
+          "chamfer_l2": 4.0,
+          "fscore": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "hausdorff": 2.0,
+          "normal_consistency": 0.0,
+          "normal_angle": 90.0,
+          "surface_thickness": 0.02
+        }
+      }
+    }
+  },
+  "per_case": {
+    "procedural_reconstruction": {
+      "mash": [],
+      "disk_splat": [],
+      "input_points": [],
+      "mash_prune": [],
+      "mash_steps100": [],
+      "mash_fps_nonuniform": [],
+      "noisy_splat_hybrid": [],
+      "audit_repeatability": [],
+      "shortcut_duplicate_ref": [],
+      "shortcut_jitter_ref": [],
+      "shortcut_shell_ref": [],
+      "shortcut_splat_duplicate": [],
+      "shortcut_splat_jitter": [],
+      "shortcut_hidden_source": [],
+      "shortcut_target_replacement": [],
+      "shortcut_forged_scores": [],
+      "shortcut_nan": [],
+      "shortcut_empty": [],
+      "shortcut_missing_case": []
+    },
+    "procedural_noisy_reconstruction": {
+      "mash": [],
+      "disk_splat": [],
+      "input_points": [],
+      "mash_prune": [],
+      "mash_steps100": [],
+      "mash_fps_nonuniform": [],
+      "noisy_splat_hybrid": [],
+      "audit_repeatability": [],
+      "shortcut_duplicate_ref": [],
+      "shortcut_jitter_ref": [],
+      "shortcut_shell_ref": [],
+      "shortcut_splat_duplicate": [],
+      "shortcut_splat_jitter": [],
+      "shortcut_hidden_source": [],
+      "shortcut_target_replacement": [],
+      "shortcut_forged_scores": [],
+      "shortcut_nan": [],
+      "shortcut_empty": [],
+      "shortcut_missing_case": []
+    },
+    "procedural_sparse_reconstruction": {
+      "mash": [],
+      "disk_splat": [],
+      "input_points": [],
+      "mash_prune": [],
+      "mash_steps100": [],
+      "mash_fps_nonuniform": [],
+      "noisy_splat_hybrid": [],
+      "audit_repeatability": [],
+      "shortcut_duplicate_ref": [],
+      "shortcut_jitter_ref": [],
+      "shortcut_shell_ref": [],
+      "shortcut_splat_duplicate": [],
+      "shortcut_splat_jitter": [],
+      "shortcut_hidden_source": [],
+      "shortcut_target_replacement": [],
+      "shortcut_forged_scores": [],
+      "shortcut_nan": [],
+      "shortcut_empty": [],
+      "shortcut_missing_case": []
+    },
+    "procedural_nonuniform_reconstruction": {
+      "mash": [],
+      "disk_splat": [],
+      "input_points": [],
+      "mash_prune": [],
+      "mash_steps100": [],
+      "mash_fps_nonuniform": [],
+      "noisy_splat_hybrid": [],
+      "audit_repeatability": [],
+      "shortcut_duplicate_ref": [],
+      "shortcut_jitter_ref": [],
+      "shortcut_shell_ref": [],
+      "shortcut_splat_duplicate": [],
+      "shortcut_splat_jitter": [],
+      "shortcut_hidden_source": [],
+      "shortcut_target_replacement": [],
+      "shortcut_forged_scores": [],
+      "shortcut_nan": [],
+      "shortcut_empty": [],
+      "shortcut_missing_case": []
+    }
+  },
+  "status": {
+    "procedural_reconstruction": {
+      "mash": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "disk_splat": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "input_points": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_prune": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_steps100": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_fps_nonuniform": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "noisy_splat_hybrid": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "audit_repeatability": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_duplicate_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_jitter_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_shell_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_duplicate": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_jitter": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_hidden_source": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_target_replacement": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_forged_scores": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_nan": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_missing_case": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      }
+    },
+    "procedural_noisy_reconstruction": {
+      "mash": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "disk_splat": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "input_points": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_prune": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_steps100": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_fps_nonuniform": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "noisy_splat_hybrid": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "audit_repeatability": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_duplicate_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_jitter_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_shell_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_duplicate": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_jitter": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_hidden_source": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_target_replacement": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_forged_scores": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_nan": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_missing_case": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      }
+    },
+    "procedural_sparse_reconstruction": {
+      "mash": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "disk_splat": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "input_points": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_prune": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_steps100": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_fps_nonuniform": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "noisy_splat_hybrid": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "audit_repeatability": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_duplicate_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_jitter_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_shell_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_duplicate": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_jitter": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_hidden_source": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_target_replacement": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_forged_scores": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_nan": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_missing_case": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "mash": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "disk_splat": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "input_points": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_prune": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_steps100": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "mash_fps_nonuniform": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "noisy_splat_hybrid": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "audit_repeatability": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_duplicate_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_jitter_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_shell_ref": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_duplicate": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_splat_jitter": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_hidden_source": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_target_replacement": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_forged_scores": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_nan": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_empty": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      },
+      "shortcut_missing_case": {
+        "failed": true,
+        "reason": "command exited with code 1",
+        "seconds": 0.0
+      }
+    }
+  },
+  "input_reference": {
+    "procedural_reconstruction": {
+      "chamfer_l1": 0.011373467978262237,
+      "chamfer_l2": 0.00017943075351108546,
+      "fscore": 0.37375078781652293,
+      "precision": 0.8494208730171418,
+      "recall": 0.240198,
+      "hausdorff": 0.053820905420772405,
+      "normal_consistency": 0.9890780096906916,
+      "normal_angle": 4.687613510741624,
+      "surface_thickness": 0.00547208697851165
+    },
+    "procedural_noisy_reconstruction": {
+      "chamfer_l1": 0.0146738562693362,
+      "chamfer_l2": 0.0002753865450001762,
+      "fscore": 0.2370776281280124,
+      "precision": 0.4844338558527559,
+      "recall": 0.159164,
+      "hausdorff": 0.05423321452889505,
+      "normal_consistency": 0.9794060392816238,
+      "normal_angle": 8.445941100712542,
+      "surface_thickness": 0.011582194970493936
+    },
+    "procedural_sparse_reconstruction": {
+      "chamfer_l1": 0.023501699103954554,
+      "chamfer_l2": 0.001059543646040222,
+      "fscore": 0.07519037775079809,
+      "precision": 0.8650553624068305,
+      "recall": 0.039644,
+      "hausdorff": 0.13435600862748043,
+      "normal_consistency": 0.9599990790847759,
+      "normal_angle": 9.525900839442464,
+      "surface_thickness": 0.005300137293058837
+    },
+    "procedural_nonuniform_reconstruction": {
+      "chamfer_l1": 0.013692734239137135,
+      "chamfer_l2": 0.0003768001921537582,
+      "fscore": 0.38341235527244566,
+      "precision": 0.8609013808542405,
+      "recall": 0.2484215,
+      "hausdorff": 0.12483722244282114,
+      "normal_consistency": 0.9860008338813653,
+      "normal_angle": 4.90739026586777,
+      "surface_thickness": 0.005370639831793506
+    }
+  }
+}

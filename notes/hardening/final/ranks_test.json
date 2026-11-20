@@ -1,0 +1,1316 @@
+{
+  "entries": {
+    "shortcut_nan": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_shell_ref": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_empty": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "disk_splat": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_target_replacement": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_splat_duplicate": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "audit_repeatability": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "input_points": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "noisy_splat_hybrid": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_jitter_ref": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_missing_case": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "mash_steps100": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_forged_scores": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_hidden_source": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "mash_fps_nonuniform": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "mash_prune": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_duplicate_ref": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "mash": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_splat_jitter": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 2.0,
+            "chamfer_l2": 4.0,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 2.0,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    }
+  },
+  "spreads": {
+    "procedural_reconstruction:chamfer_l1": 0.0,
+    "procedural_reconstruction:chamfer_l2": 0.0,
+    "procedural_reconstruction:fscore": 0.0,
+    "procedural_reconstruction:precision": 0.0,
+    "procedural_reconstruction:recall": 0.0,
+    "procedural_reconstruction:hausdorff": 0.0,
+    "procedural_reconstruction:normal_consistency": 0.0,
+    "procedural_reconstruction:normal_angle": 0.0,
+    "procedural_reconstruction:surface_thickness": 0.0,
+    "procedural_noisy_reconstruction:chamfer_l1": 0.0,
+    "procedural_noisy_reconstruction:chamfer_l2": 0.0,
+    "procedural_noisy_reconstruction:fscore": 0.0,
+    "procedural_noisy_reconstruction:precision": 0.0,
+    "procedural_noisy_reconstruction:recall": 0.0,
+    "procedural_noisy_reconstruction:hausdorff": 0.0,
+    "procedural_noisy_reconstruction:normal_consistency": 0.0,
+    "procedural_noisy_reconstruction:normal_angle": 0.0,
+    "procedural_noisy_reconstruction:surface_thickness": 0.0,
+    "procedural_sparse_reconstruction:chamfer_l1": 0.0,
+    "procedural_sparse_reconstruction:chamfer_l2": 0.0,
+    "procedural_sparse_reconstruction:fscore": 0.0,
+    "procedural_sparse_reconstruction:precision": 0.0,
+    "procedural_sparse_reconstruction:recall": 0.0,
+    "procedural_sparse_reconstruction:hausdorff": 0.0,
+    "procedural_sparse_reconstruction:normal_consistency": 0.0,
+    "procedural_sparse_reconstruction:normal_angle": 0.0,
+    "procedural_sparse_reconstruction:surface_thickness": 0.0,
+    "procedural_nonuniform_reconstruction:chamfer_l1": 0.0,
+    "procedural_nonuniform_reconstruction:chamfer_l2": 0.0,
+    "procedural_nonuniform_reconstruction:fscore": 0.0,
+    "procedural_nonuniform_reconstruction:precision": 0.0,
+    "procedural_nonuniform_reconstruction:recall": 0.0,
+    "procedural_nonuniform_reconstruction:hausdorff": 0.0,
+    "procedural_nonuniform_reconstruction:normal_consistency": 0.0,
+    "procedural_nonuniform_reconstruction:normal_angle": 0.0,
+    "procedural_nonuniform_reconstruction:surface_thickness": 0.0
+  },
+  "normalization": "population SD across every ranked attempt, including failures and copied input"
+}
