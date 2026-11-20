@@ -53,6 +53,8 @@ def main():
     NOTES.mkdir(parents=True,exist_ok=True)
     subprocess.run(['bash','scripts/download.sh'],check=True)
     checks=check()
+    from scripts.hardening.method_checks import check as check_method
+    checks['method_algebra']=check_method()
     # Metric parity uses arbitrary public clouds, never held-out answers.
     import numpy as np
     x=np.random.default_rng(19).normal(size=(256,3))
@@ -67,7 +69,8 @@ def main():
     for name in ['disk_splat','input_points']:
         mains.append(register(name,['python','-m','baseline.'+name,'--input-manifest','{inputs}',
                                     '--output-dir','{outputs}','--experiment','{experiment}'],True))
-    train_variants=[register('mash_prune',command('prune')),register('mash_steps100',command('weaker')),
+    train_variants=[register('mash_prune',command('prune')),register('mash_steps5',command('steps5')),
+                    register('mash_steps100',command('steps100')),
                     register('mash_fps_nonuniform',command('fps_nonuniform'))]
     train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
     require_main_success(train,TR.EXPERIMENTS)

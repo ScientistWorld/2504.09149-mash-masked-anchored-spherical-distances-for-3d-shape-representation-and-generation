@@ -82,3 +82,18 @@ The container probe now checks package discovery. Archived failed audit output,
 restored the previous measured scores, and gated reference publication on
 successful reference/baseline runs. No method, data or metric was changed from
 the bundled submission. The same full verification job will be repeated.
+
+## 2026-11-20: repair natural duplicate output and restore SH nonnegativity
+
+Job a3eeec6e-b77 passed the sandbox probe and completed the first three
+reference fits, but sparse MASH sampling exceeded the exact-duplicate output
+constraint. Global failure fill and the publication guard worked; previous
+reference scores remain intact. Export now preserves the distinct sampled
+surface as a set, and SH distance nonnegativity uses the authors' ReLU instead
+of the earlier softplus approximation. A small container algebra check covers
+the initial plane, mask derivative, and collapsed-ray serialization. The
+100-step fit is retained as a diagnostic because it was not consistently
+weaker; five steps supplies an additional paired weak comparison. Archive:
+notes/hardening/failed_a3eeec6e/. Full metrics, hybrid rejection and headroom
+remain unverified. Resubmitting the bundled fresh reference/baseline/variant
+and shortcut audit; no new scientific milestone claimed.

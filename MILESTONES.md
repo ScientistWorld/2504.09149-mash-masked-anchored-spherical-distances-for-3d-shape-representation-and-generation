@@ -48,3 +48,10 @@
 - Repaired directory-listing permission and verified namespace discovery plus
   hidden-file denial with stdlib-only probes. Preserved previous measurements;
   the same bundled scientific audit is being resubmitted.
+
+### [2026-11-20] - core_claim_plus
+- Job a3eeec6e-b77 failed the sparse output constraint after fitting, because
+  distinct rays collapsed to repeated coordinates. No new reference published.
+- Restored the authors' ReLU SH nonnegativity and set-valued sample export;
+  prepared algebra checks and a five-step paired weak variant. The full audit,
+  including the review's local-plane hybrid issue, is still pending.

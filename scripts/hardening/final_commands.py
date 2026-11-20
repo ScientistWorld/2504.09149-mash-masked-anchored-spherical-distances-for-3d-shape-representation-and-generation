@@ -44,15 +44,16 @@ def main():
     for index,c in enumerate(cases):
         x=np.load(c['input']).astype(np.float32)
         kind=args.kind
-        if kind in ['reference','prune','weaker','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','fps_nonuniform']:
+        if kind in ['reference','prune','steps5','steps100','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','fps_nonuniform']:
             if kind=='reference':
                 def checkpoint(step,p): np.save(path_for(x,str(step)),p)
                 p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,
-                                    checkpoint_steps={100},on_checkpoint=checkpoint)
+                                    checkpoint_steps={5,100},on_checkpoint=checkpoint)
                 np.save(path_for(x),p)
                 print(c['id'],info['steps'],info['converged'],flush=True)
             else:
-                p=np.load(path_for(x,'100' if kind=='weaker' else 'final'))
+                checkpoint_step = {'steps5':'5','steps100':'100'}.get(kind,'final')
+                p=np.load(path_for(x,checkpoint_step))
             if kind=='fps_nonuniform' and args.experiment=='procedural_nonuniform_reconstruction':
                 p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,anchor_init='fps')
                 print(c['id'],info['steps'],info['converged'],flush=True)

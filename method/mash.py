@@ -62,7 +62,6 @@ import torch.nn.functional as F  # noqa: E402
 torch.use_deterministic_algorithms(True)
 
 Y00 = 0.28209479177387814
-SOFTPLUS_BETA = 200.0  # keeps spherical distances positive; identity for d >~ 0.02
 NN_MAX_ELEMS = 1 << 26  # elements per chunk of a pairwise-distance matrix
 
 
@@ -290,7 +289,9 @@ class MashModel(torch.nn.Module):
         """World-space points of rays (theta, phi), each (M, n), Eq. (1), (8), (13)-(15)."""
 
         basis = real_sh_basis_l2(theta, phi)
-        dist = F.softplus((basis * self.coeff[:, None, :]).sum(dim=-1), beta=SOFTPLUS_BETA)
+        # Authors' compiled toSHValues uses the positive part of the SH sum.
+        # A softplus here changes both the represented surface and gradients.
+        dist = F.relu((basis * self.coeff[:, None, :]).sum(dim=-1))
         sin_t = torch.sin(theta)
         ray = torch.stack([sin_t * torch.cos(phi), sin_t * torch.sin(phi), torch.cos(theta)], dim=-1)
         local = dist[..., None] * ray
@@ -332,6 +333,18 @@ class MashModel(torch.nn.Module):
             keep = torch.randperm(pts.shape[0], generator=g)[:max_points].sort().values.to(pts.device)
             pts = pts[keep]
         return pts
+
+
+def sample_array(model: MashModel, cfg: MashConfig, seed: int) -> np.ndarray:
+    """Serialize the sampled surface as a set, preserving first-occurrence order.
+
+    Zero radial distances can make several rays of one patch meet at precisely
+    the same coordinate. Export that coordinate once; repetition carries no
+    surface information. This does not alter the fit or remove distinct points.
+    """
+    pred = model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy().astype(np.float32)
+    _, first = np.unique(pred, axis=0, return_index=True)
+    return pred[np.sort(first)]
 
 
 # ---------------------------------------------------------------------------
@@ -422,7 +435,7 @@ def fit_mash(
                 }
             )
         if checkpoint_steps and on_checkpoint and (step + 1) in checkpoint_steps:
-            on_checkpoint(step + 1, model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy())
+            on_checkpoint(step + 1, sample_array(model, cfg, seed))
 
         if stage == 1 and covered >= cfg.coverage_target:
             stage, stage2_start = 2, step + 1
@@ -437,7 +450,7 @@ def fit_mash(
                         break
                 prev_window, window = cur, []
 
-    pred = model.dense_samples(cfg.sample_dirs, cfg.max_output_points, seed).cpu().numpy().astype(np.float32)
+    pred = sample_array(model, cfg, seed)
     info = {
         "steps": step + 1,
         "stage2_start": stage2_start,

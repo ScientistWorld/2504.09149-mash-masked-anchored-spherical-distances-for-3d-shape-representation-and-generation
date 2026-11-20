@@ -1,0 +1,57 @@
+[hive] This stdout log is managed by Hive.
+[hive] job_id: c134dcc4
+[hive] host: node
+[hive] node_id: 9aed854d2d231062196e20b661ac0a6f10c1e2dc9e4e709549d827f7
+[hive] user: nexus/user (remote)
+[hive] resource: pli-1
+[hive] gpus: 1
+[hive] cpus: 1
+[hive] workdir: /home/user
+[hive] timeout_sec: 21600
+[hive] started_at: 2026-11-20 09:45:18 EST
+[hive] command: apptainer exec --nv --containall --cleanenv --env HF_HOME=/home/user/shared/hf_cache --env TRANSFORMERS_CACHE=/home/user/shared/hf_cache --env HF_DATASETS_CACHE=/home/user/shared/hf_cache/datasets --env TORCH_HOME=/home/user/shared/hf_cache/torch --bind /home/user/scratch/AgentWorkspaces/workspaces/2504.09149:/home/user --overlay /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/overlay.img:ro --bind /home/user/scratch/AgentWorkspaces/shared/datasets:/home/user/shared/datasets:ro --bind /home/user/scratch/AgentWorkspaces/shared/models:/home/user/shared/models:ro --bind /home/user/scratch/AgentWorkspaces/shared/hf_cache:/home/user/shared/hf_cache /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/container.sif bash -c 'cd /home/user && bash /home/user/scripts/run.sh'
+train split already present under data/generated/train
+sandbox import/write/read probe passed
+[train] procedural_reconstruction :: mash
+    chamfer_l1=0.00580 fscore=0.9509 ok
+[train] procedural_reconstruction :: disk_splat
+    chamfer_l1=0.00548 fscore=0.9575 ok
+[train] procedural_reconstruction :: input_points
+    chamfer_l1=0.01049 fscore=0.4387 ok
+[train] procedural_reconstruction :: mash_prune
+    chamfer_l1=0.00580 fscore=0.9509 ok
+[train] procedural_reconstruction :: mash_steps100
+    chamfer_l1=0.00579 fscore=0.9510 ok
+[train] procedural_reconstruction :: mash_fps_nonuniform
+    chamfer_l1=0.00580 fscore=0.9509 ok
+[train] procedural_noisy_reconstruction :: mash
+    chamfer_l1=0.00947 fscore=0.6307 ok
+[train] procedural_noisy_reconstruction :: disk_splat
+    chamfer_l1=0.00832 fscore=0.7512 ok
+[train] procedural_noisy_reconstruction :: input_points
+    chamfer_l1=0.01517 fscore=0.2167 ok
+[train] procedural_noisy_reconstruction :: mash_prune
+    chamfer_l1=0.00947 fscore=0.6307 ok
+[train] procedural_noisy_reconstruction :: mash_steps100
+    chamfer_l1=0.00935 fscore=0.6423 ok
+[train] procedural_noisy_reconstruction :: mash_fps_nonuniform
+    chamfer_l1=0.00947 fscore=0.6307 ok
+[train] procedural_sparse_reconstruction :: mash
+    chamfer_l1=2.00000 fscore=0.0000 FAILED: case train_000: more than 1% exact duplicate rows
+[train] procedural_sparse_reconstruction :: disk_splat
+    chamfer_l1=0.01091 fscore=0.5588 ok
+[train] procedural_sparse_reconstruction :: input_points
+    chamfer_l1=0.02327 fscore=0.0753 ok
+[train] procedural_sparse_reconstruction :: mash_prune
+    chamfer_l1=2.00000 fscore=0.0000 FAILED: case train_000: more than 1% exact duplicate rows
+[train] procedural_sparse_reconstruction :: mash_steps100
+    chamfer_l1=0.01147 fscore=0.7011 ok
+[train] procedural_sparse_reconstruction :: mash_fps_nonuniform
+    chamfer_l1=2.00000 fscore=0.0000 FAILED: case train_000: more than 1% exact duplicate rows
+[train] procedural_nonuniform_reconstruction :: disk_splat
+    chamfer_l1=0.00649 fscore=0.8793 ok
+[train] procedural_nonuniform_reconstruction :: input_points
+    chamfer_l1=0.01335 fscore=0.4245 ok
+[train] procedural_nonuniform_reconstruction :: mash_steps100
+    chamfer_l1=2.00000 fscore=0.0000 FAILED: command exited with code 1 (see /home/user/outputs/hardening_final/mash_steps100/train/procedural_nonuniform_reconstruction/run.log)
+wrote /home/user/notes/hardening/final/train_all.json

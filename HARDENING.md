@@ -18,6 +18,30 @@ baseline runs on both splits, so an infrastructure failure cannot replace the
 stored reference. The same bundled audit is being resubmitted without any
 experimental adjustment.
 
+The second verification job `a3eeec6e-b77` fitted the reference successfully
+on the first three visible conditions, but the sparse output contained more
+than 1% repeated coordinates and failed the new output constraint. Global
+failure handling correctly assigned worst values to every experiment and
+prevented publication. This was natural patch-ray collapse, not a duplication
+attack. Reference serialization now exports each distinct sampled coordinate
+once, including at audit checkpoints; it does not remove any distinct surface
+point or change the losses. The authors' compiled `toSHValues` also revealed
+an earlier approximation: it uses ReLU rather than this reproduction's
+softplus. The implementation now restores ReLU. All reference fits and
+baselines will therefore be rerun from the final code, not reused. Small
+container checks cover the initial inverse plane, mask derivative, and exact
+set preservation when rays collapse. The failed train audit and logs are
+archived in `notes/hardening/failed_a3eeec6e/`.
+
+That job's incomplete visible comparisons showed the 100-step checkpoint is
+not reliably weaker under the revised setup (noisy Chamfer-L1 0.00935 versus
+0.00947 at convergence). It remains a diagnostic rather than being labeled
+weak. A five-step checkpoint from the same trajectory supplies the weaker
+comparison. The local-plane baseline still beat the incomplete reference in
+noisy Chamfer/F-score; the review's hybrid issue is unresolved until the
+paired full-metric test completes. No successful full-test comparison exists
+yet for this final setup.
+
 ## Changes decided from REDTEAM.md and REVIEW.md
 
 - Restored fitting of both mask-boundary and interior samples, as in the
@@ -62,7 +86,8 @@ experimental adjustment.
 
 The one sequential job reruns reference and baselines end to end from final
 code on both splits. It scores input-only pruning (previous normalized rank
-+0.162, paired SE 0.020), a 100-step weaker fit (previous -3.212, SE 0.069),
++0.162, paired SE 0.020), five-step and 100-step fits (the latter previously
+-3.212, SE 0.069),
 farthest-point anchor initialization on the nonuniform condition (same fitting
 procedure, other conditions unchanged), the review's noisy-only local-plane
 hybrid (previous +0.08), repeatability,
