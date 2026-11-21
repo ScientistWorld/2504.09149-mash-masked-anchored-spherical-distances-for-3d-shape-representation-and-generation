@@ -70,7 +70,7 @@ def main():
                                     '--output-dir','{outputs}','--experiment','{experiment}'],True))
     train_variants=[register('mash_prune',command('prune')),register('mash_steps5',command('steps5')),
                     register('mash_steps100',command('steps100')),
-                    register('mash_fps_nonuniform',command('fps_nonuniform'))]
+                    register('mash_denoise_noisy',command('denoise_noisy'))]
     train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
     require_main_success(train,TR.EXPERIMENTS)
     test_variants=train_variants[:]

@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume bundled hardening audit after worker-node death: reuse 27 complete final-source/input-matched reference fits, refit incomplete cases, recompute metrics, finish paired variants and affected shortcuts; no scientific setup changes."
+notes: "Fresh bundled source-restoration audit: refit reference and baselines with author normalization, initialization, inverse transform and optimizer settings; paired denoising/pruning/checkpoints, noisy splat hybrid and affected shortcuts; preserve paper tables and publish only completed measured references."

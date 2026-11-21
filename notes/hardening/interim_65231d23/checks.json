@@ -1,0 +1,14 @@
+{
+  "fps_exact_property": true,
+  "duplicate_canonicalization": true,
+  "sandbox": true,
+  "invalid_predictions": true,
+  "method_algebra": {
+    "initial_plane": true,
+    "mask_gradient": true,
+    "collapsed_ray_serialization": true,
+    "interrupted_fit_rejected": true,
+    "cache_binds_inputs": true
+  },
+  "train_test_metric_parity": true
+}

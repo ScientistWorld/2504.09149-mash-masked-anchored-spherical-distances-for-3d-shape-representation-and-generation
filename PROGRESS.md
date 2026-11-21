@@ -1,4 +1,4 @@
-> **Historical log.** The current gym (paper-scale MASH, four conditions at 8,192/1,024 points, threshold 0.01) and its final scores are described in HARDENING.md and scoring/.
+> **Historical log.** The current gym has four conditions at 8,192/1,024 points and threshold 0.01. HARDENING.md distinguishes measured interim scores from the pending source-restoration verification.
 
 # Progress
 
@@ -53,7 +53,7 @@
 - The sparse/noisy setting improves `hausdorff_max` as well as average Chamfer and F-score, but it remains a procedural scaled substitute rather than the paper's full ShapeNet-V2 benchmark.
 - Final verification rerun refreshed `scoring/scores.json` after the ray-filtering fix and `python validate.py --compare` passes.
 
-## Deviations from Paper
+## Historical deviations from the first reproduction
 
 - Paper setting: ShapeNet-V2 surface reconstruction with 8,192 input points per object, 400 anchors, mask degree 3, and SH degree 2. Current reproduction setting: deterministic procedural surfaces with up to 384 sparse/noisy input points, reduced anchor count, mask degree 3, and SH degree 2. This scales data and anchor count down while preserving the MASH computation and optimization procedure.
 - The `procedural_sparse_noisy_reconstruction` entry further reduces observations to 256 input points and raises noise to 0.03 to test the same reconstruction pipeline on a harder local setting.
@@ -110,3 +110,25 @@ truncated case from the beginning. Metrics and baselines are recomputed.
 Added a container cache-interruption check; method/data/evaluator settings are
 unchanged. Validation passes. Scientific headroom and the hybrid comparison
 remain pending; resubmitting the same bundled audit without a new milestone.
+
+## 2026-11-21: complete audit, then restore remaining source settings
+
+Job `65231d23-8d7` exited 0. All four train/test conditions, baselines and
+affected shortcuts were scored. Invalid/empty/missing/duplicate/answer-access
+attacks failed globally with complete worst-value rows. Jitter and offset
+wrappers lost. The same-seed fit was bit-identical in fresh runs on one case
+per condition. The 100-step checkpoint beats the reference +0.052125
+(paired SE 0.003735); five steps loses -0.856141 (0.012288).
+
+The noisy-only disk-splat hybrid still wins +0.194760 (0.006190), so the
+review's principal issue remains open. Archived the complete successful
+interim audit and published measured score files in
+`notes/hardening/interim_65231d23/`. Checked the public source against the
+current reproduction: it still differed in normalization, initial patch
+scale, inverse-radius bounds, anchor sampling and optimizer settings.
+Restored those together, retaining the paper's two-stage loss procedure.
+Added small container algebra/frame checks; changed the now-redundant FPS
+variant to input-only PCA denoising followed by the full MASH fit. Source
+hashes document the restoration. Every main fit/baseline will run fresh;
+source-bound caches cannot substitute old fits. One sequential job will
+recheck science and affected shortcuts. No completed-hardening claim.

@@ -40,7 +40,7 @@
 - Open: the local-plane baseline disk_splat beats MASH on the high-noise condition (and on Hausdorff); it ranks below overall except when the copied-input baseline sets the metric spreads. See HARDENING.md.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Verification continues at `core_claim_plus`; final hardening is not complete.
 
 ### [2026-11-20] - core_claim_plus
 - Final hardening verification remains pending. Job a4661016-865 failed before
@@ -61,3 +61,14 @@
   and saved 27 final reference fits before external worker loss (exit -1).
 - Added atomic, source/input-bound fit-cache resume and partial-file rejection.
   No new scientific milestone; paired hidden-test verification is pending.
+
+### [2026-11-21] - core_claim_plus
+- Job `65231d23-8d7` completed all four conditions on both splits and passed
+  correctness, failure-fill, hidden-read and bit-identical repeatability checks.
+- The 100-step fit improves hidden rank by +0.052125 (paired SE 0.003735),
+  and five steps loses -0.856141 (0.012288). Major executed attacks fail or
+  lose, but the noisy-only local-plane hybrid wins +0.194760 (0.006190).
+- Restored remaining source settings (normalization, tiny-plane initialization,
+  signed inverse radius, FPS anchors and author optimizer/residual settings).
+  Preserved interim evidence; a fresh bundled source-restoration audit is
+  pending. No higher milestone or completed-hardening claim.

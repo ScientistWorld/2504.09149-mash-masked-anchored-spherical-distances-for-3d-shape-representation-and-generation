@@ -29,7 +29,7 @@ Losses (Eq. 16-19): fitting L_f (patch samples -> Q), coverage L_c (Q -> patch
 samples), boundary continuity L_b (mask-boundary samples of anchor i -> the
 mask-boundary samples of all other anchors), L = w_f L_f + w_c L_c + w_b L_b.
 
-Optimisation (Sec. 3.2).  M input points are sampled uniformly at random and
+Optimisation (Sec. 3.2).  M input points are sampled uniformly and
 moved by d_init along their locally estimated (PCA) normal to give the anchor
 positions; each anchor looks at its sampled point.  All other parameters are
 0 except C_0^0 = d_init / Y_0^0, so after the inverse transformation every
@@ -63,6 +63,7 @@ torch.use_deterministic_algorithms(True)
 
 Y00 = 0.28209479177387814
 NN_MAX_ELEMS = 1 << 26  # elements per chunk of a pairwise-distance matrix
+LOSS_EPSILON = 1e-6  # authors' Config/constant.py and BaseTrainer.trainStep
 
 
 # ---------------------------------------------------------------------------
@@ -152,8 +153,8 @@ def estimate_normals(points: torch.Tensor, seeds: torch.Tensor, k: int) -> torch
     are placed on the outer side of the surface where that is defined).
     """
 
-    k = min(k, points.shape[0] - 1)
-    nn = torch.cdist(seeds, points).topk(k + 1, dim=1, largest=False).indices
+    k = min(k, points.shape[0])
+    nn = torch.cdist(seeds, points).topk(k, dim=1, largest=False).indices
     neigh = points[nn].double().cpu()
     centred = neigh - neigh.mean(dim=1, keepdim=True)
     cov = centred.transpose(1, 2) @ centred
@@ -165,7 +166,7 @@ def estimate_normals(points: torch.Tensor, seeds: torch.Tensor, k: int) -> torch
 
 
 def farthest_point_indices(points: torch.Tensor, k: int, start: int = 0) -> torch.Tensor:
-    """Greedy farthest-point sampling (only used by the optional ``fps`` anchor init)."""
+    """Greedy farthest-point anchor sampling, as in the authors' downSample."""
 
     idx = torch.zeros(k, dtype=torch.long, device=points.device)
     dist = torch.full((points.shape[0],), float("inf"), device=points.device)
@@ -216,7 +217,7 @@ def nearest_other_anchor(B: torch.Tensor, b_ids: torch.Tensor, T: torch.Tensor, 
 
 
 def _dist(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
-    return torch.sqrt((a - b).square().sum(dim=-1) + 1e-12)
+    return torch.sqrt((a - b).square().sum(dim=-1) + LOSS_EPSILON)
 
 
 @torch.no_grad()
@@ -245,12 +246,18 @@ class MashConfig:
     boundary_dirs: int = 64  # mask-boundary samples per anchor (L_b)
     sample_dirs: int = 1024  # pre-sampled directions per anchor for the returned dense samples
     max_output_points: int = 400_000
-    d_init: float = 0.05  # initial anchor offset along the normal (unit-sphere frame)
-    normal_k: int = 16  # neighbours for the local normal estimate
+    # Authors' BaseTrainer.loadGTPoints: normalize the longest bbox side to .9,
+    # estimate local normals, and initialize an inverse-plane offset of 1e-4.
+    normalize_bbox: bool = True
+    d_init: float = 1e-4
+    normal_k: int = 30  # Open3D's default KNN normal-estimation neighborhood
     lr_position: float = 0.002
-    lr_rotation: float = 0.01
-    lr_sh: float = 0.005
-    lr_mask: float = 0.02
+    lr_rotation: float = 0.002
+    lr_sh: float = 0.002
+    lr_mask: float = 0.002
+    lr_warmup_steps: int = 80
+    min_lr_ratio: float = 0.5  # authors' lr=2e-3, min_lr=1e-3
+    lr_factor: float = 0.8
     coverage_target: float = 0.8  # stage switch: fraction of input points covered
     wc_ramp_steps: int = 200  # w_c: 0.5 -> 1
     wb_ramp_steps: int = 200  # w_b: 0 -> 1 in stage 2
@@ -295,12 +302,15 @@ class MashModel(torch.nn.Module):
         sin_t = torch.sin(theta)
         ray = torch.stack([sin_t * torch.cos(phi), sin_t * torch.sin(phi), torch.cos(theta)], dim=-1)
         local = dist[..., None] * ray
-        h = (self.coeff[:, 0] * Y00).clamp_min(1e-3)
+        h = self.coeff[:, 0] * Y00
         zeros = torch.zeros_like(h)
         O = torch.stack([zeros, zeros, -h], dim=-1)[:, None, :]
         R2 = (2.0 * h).square()[:, None, None]
         diff = local - O
-        fit_local = O + R2 / diff.square().sum(dim=-1, keepdim=True).clamp_min(1e-8) * diff
+        # Preserve the authors' signed inverse radius. A positive lower bound
+        # prevents their small-plane initialization and changes the surface.
+        denominator = diff.square().sum(dim=-1, keepdim=True).clamp_min(torch.finfo(diff.dtype).tiny)
+        fit_local = O + R2 / denominator * diff
         rot = rotvec_to_matrix(self.rotvec)
         return torch.einsum("aij,anj->ani", rot, fit_local) + self.anchor_pos[:, None, :]
 
@@ -327,7 +337,8 @@ class MashModel(torch.nn.Module):
     def dense_samples(self, n_dirs: int, max_points: int, seed: int) -> torch.Tensor:
         theta, phi = fibonacci_sphere(n_dirs, self.anchor_pos.device)
         pts, _ = self.interior(theta, phi)
-        pts = pts[torch.isfinite(pts).all(dim=1)]
+        if not bool(torch.isfinite(pts).all()):
+            raise RuntimeError('nonfinite MASH surface sample')
         if pts.shape[0] > max_points:
             g = torch.Generator(device="cpu").manual_seed(seed)
             keep = torch.randperm(pts.shape[0], generator=g)[:max_points].sort().values.to(pts.device)
@@ -357,22 +368,32 @@ def fit_mash(
     cfg: MashConfig,
     device: str,
     seed: int = 7,
-    anchor_init: str = "random",
+    anchor_init: str = "fps",
     checkpoint_steps: set[int] | None = None,
     on_checkpoint: Callable[[int, np.ndarray], None] | None = None,
 ) -> tuple[np.ndarray, dict]:
     torch.manual_seed(seed)
     gen = torch.Generator(device="cpu").manual_seed(seed)
-    points = torch.as_tensor(np.asarray(points_np, dtype=np.float32), device=device)
+    raw_points = np.asarray(points_np, dtype=np.float32)
+    translation = np.zeros(3, dtype=np.float32)
+    scale = 1.0
+    if cfg.normalize_bbox:
+        lo, hi = raw_points.min(axis=0), raw_points.max(axis=0)
+        length = float((hi - lo).max())
+        if not np.isfinite(length) or length <= 0:
+            raise ValueError('degenerate input bounding box')
+        translation = (lo + hi) / 2.
+        scale = 0.9 / length
+    points = torch.as_tensor((raw_points - translation) * scale, device=device)
     n = points.shape[0]
     m = min(cfg.anchors, n)
     if anchor_init == "fps":
         start = int(torch.randint(n, (1,), generator=gen))
         anchor_idx = farthest_point_indices(points, m, start=start)
-    else:  # the paper: M points sampled uniformly from the input
+    else:  # optional random sampling; the authors' downSample uses FPS
         anchor_idx = torch.randperm(n, generator=gen)[:m].to(device)
     model = MashModel(points, cfg, anchor_idx).to(device)
-    opt = torch.optim.Adam(
+    opt = torch.optim.AdamW(
         [
             {"params": [model.anchor_pos], "lr": cfg.lr_position},
             {"params": [model.rotvec], "lr": cfg.lr_rotation},
@@ -380,6 +401,15 @@ def fit_mash(
             {"params": [model.mask], "lr": cfg.lr_mask},
         ]
     )
+    base_lrs = [group['lr'] for group in opt.param_groups]
+    lr_ratio = 1.0
+
+    def export_samples():
+        # All comparisons are in the original input frame. The transform is
+        # estimated from inputs only, as in BaseTrainer.loadGTPoints.
+        pred = (sample_array(model, cfg, seed).astype(np.float64) / scale + translation).astype(np.float32)
+        _, first = np.unique(pred, axis=0, return_index=True)
+        return pred[np.sort(first)]
     delta = mean_nn_spacing(points)  # an input point is covered if a patch sample is this close
 
     stage, stage2_start = 1, None
@@ -390,6 +420,9 @@ def fit_mash(
     converged_at = None
     step = 0
     for step in range(cfg.max_steps):
+        warmup = min((step + 1) / max(cfg.lr_warmup_steps, 1), 1.0)
+        for group, base_lr in zip(opt.param_groups, base_lrs):
+            group['lr'] = base_lr * lr_ratio * warmup
         wc = 0.5 + 0.5 * min(step / max(cfg.wc_ramp_steps, 1), 1.0)
         wb = 0.0 if stage == 1 else min((step - stage2_start) / max(cfg.wb_ramp_steps, 1), 1.0)
 
@@ -414,10 +447,10 @@ def fit_mash(
             loss = loss + wb * boundary
 
         opt.zero_grad(set_to_none=True)
+        if not bool(torch.isfinite(loss)):
+            raise RuntimeError(f'nonfinite MASH loss at step {step}')
         loss.backward()
         opt.step()
-        with torch.no_grad():
-            model.coeff[:, 0].clamp_(0.002 / Y00, 1.0 / Y00)
 
         if step % 50 == 0:
             history.append(
@@ -432,10 +465,11 @@ def fit_mash(
                     "boundary": None if boundary is None else float(boundary),
                     "covered_fraction": covered,
                     "samples": int(P.shape[0]),
+                    "lr_ratio": lr_ratio,
                 }
             )
         if checkpoint_steps and on_checkpoint and (step + 1) in checkpoint_steps:
-            on_checkpoint(step + 1, sample_array(model, cfg, seed))
+            on_checkpoint(step + 1, export_samples())
 
         if stage == 1 and covered >= cfg.coverage_target:
             stage, stage2_start = 2, step + 1
@@ -444,13 +478,20 @@ def fit_mash(
             if len(window) == cfg.converge_window:
                 cur = sum(window) / len(window)
                 if prev_window is not None and (prev_window - cur) <= cfg.converge_tol * abs(prev_window):
-                    converged = True
-                    converged_at = converged_at or step + 1
-                    if cfg.stop_on_converge:
-                        break
+                    if lr_ratio > cfg.min_lr_ratio:
+                        # Use the authors' learning-rate range and decay factor
+                        # while retaining the paper's coverage-triggered stages.
+                        lr_ratio = max(cfg.min_lr_ratio, lr_ratio * cfg.lr_factor)
+                        prev_window, window = None, []
+                        continue
+                    else:
+                        converged = True
+                        converged_at = converged_at or step + 1
+                        if cfg.stop_on_converge:
+                            break
                 prev_window, window = cur, []
 
-    pred = sample_array(model, cfg, seed)
+    pred = export_samples()
     info = {
         "steps": step + 1,
         "stage2_start": stage2_start,
@@ -458,6 +499,10 @@ def fit_mash(
         "converged_at": converged_at,
         "coverage_delta": delta,
         "anchors": m,
+        "anchor_init": anchor_init,
+        "input_translation": translation.tolist(),
+        "input_scale": scale,
+        "lr_ratio": lr_ratio,
         "history": history,
     }
     return pred, info
@@ -520,7 +565,7 @@ def main() -> None:
     parser.add_argument("--dirs", type=int, default=None)
     parser.add_argument("--lr-scale", type=float, default=1.0)
     parser.add_argument("--boundary-to", choices=["boundary", "patch"], default=None)
-    parser.add_argument("--anchor-init", choices=["random", "fps"], default="random")
+    parser.add_argument("--anchor-init", choices=["random", "fps"], default="fps")
     parser.add_argument("--device", default=None, help="default: $MASH_DEVICE, else cuda if available, else cpu")
     args = parser.parse_args()
     device = args.device or os.environ.get("MASH_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")

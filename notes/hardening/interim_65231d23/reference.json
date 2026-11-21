@@ -1,0 +1,601 @@
+{
+  "experiments": {
+    "procedural_reconstruction": {
+      "description": "8192 input points; Gaussian sigma=0.002 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "weight": 0.4,
+      "primary_metric": "chamfer_l1",
+      "metrics": {
+        "chamfer_l1": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+        },
+        "chamfer_l2": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+        },
+        "fscore": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Paper: FScore. Harmonic mean of precision and recall at distance threshold 0.01."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Constraint (fidelity): fraction of returned surface points within 0.01 of the true surface; returning surface where the object is not lowers it."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Coverage: fraction of true-surface samples within 0.01 of the returned points."
+        },
+        "hausdorff": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
+        }
+      },
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.00617701127006757,
+          "chamfer_l2": 4.577957939354464e-05,
+          "fscore": 0.9375469680978764,
+          "precision": 0.9315979999999999,
+          "recall": 0.9436164999999999,
+          "hausdorff": 0.048889735139993354,
+          "normal_consistency": 0.9910132170582768,
+          "normal_angle": 5.291033584212047,
+          "surface_thickness": 0.004045492904050726
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.0059036354045327415,
+          "chamfer_l2": 4.173898791693113e-05,
+          "fscore": 0.9470298523914724,
+          "precision": 0.9316510000000001,
+          "recall": 0.9630604999999999,
+          "hausdorff": 0.037668736045004605,
+          "normal_consistency": 0.9878214811972322,
+          "normal_angle": 5.862055612174471,
+          "surface_thickness": 0.0038733703807847138
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.011373467978262237,
+          "chamfer_l2": 0.00017943075351108546,
+          "fscore": 0.37375078781652293,
+          "precision": 0.8494208730171418,
+          "recall": 0.240198,
+          "hausdorff": 0.053820905420772405,
+          "normal_consistency": 0.9890780096906916,
+          "normal_angle": 4.687613510741624,
+          "surface_thickness": 0.00547208697851165
+        }
+      }
+    },
+    "procedural_noisy_reconstruction": {
+      "description": "8192 input points; Gaussian sigma=0.005 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "weight": 0.2,
+      "primary_metric": "chamfer_l1",
+      "metrics": {
+        "chamfer_l1": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+        },
+        "chamfer_l2": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+        },
+        "fscore": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Paper: FScore. Harmonic mean of precision and recall at distance threshold 0.01."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Constraint (fidelity): fraction of returned surface points within 0.01 of the true surface; returning surface where the object is not lowers it."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Coverage: fraction of true-surface samples within 0.01 of the returned points."
+        },
+        "hausdorff": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
+        }
+      },
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.00924186636507136,
+          "chamfer_l2": 0.00010885958244554054,
+          "fscore": 0.6471268910315208,
+          "precision": 0.5640560000000001,
+          "recall": 0.760342,
+          "hausdorff": 0.05238169715647526,
+          "normal_consistency": 0.9430272246059832,
+          "normal_angle": 15.343401863485022,
+          "surface_thickness": 0.010005733668124435
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.008130270671493144,
+          "chamfer_l2": 8.912056200300406e-05,
+          "fscore": 0.766867039185127,
+          "precision": 0.6871795,
+          "recall": 0.8681249999999998,
+          "hausdorff": 0.07673862550394465,
+          "normal_consistency": 0.9518464946519316,
+          "normal_angle": 14.7345296349494,
+          "surface_thickness": 0.008606198739866958
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.0146738562693362,
+          "chamfer_l2": 0.0002753865450001762,
+          "fscore": 0.2370776281280124,
+          "precision": 0.4844338558527559,
+          "recall": 0.159164,
+          "hausdorff": 0.05423321452889505,
+          "normal_consistency": 0.9794060392816238,
+          "normal_angle": 8.445941100712542,
+          "surface_thickness": 0.011582194970493936
+        }
+      }
+    },
+    "procedural_sparse_reconstruction": {
+      "description": "1024 input points; Gaussian sigma=0.002 times bbox diagonal.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "weight": 0.2,
+      "primary_metric": "chamfer_l1",
+      "metrics": {
+        "chamfer_l1": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+        },
+        "chamfer_l2": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+        },
+        "fscore": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Paper: FScore. Harmonic mean of precision and recall at distance threshold 0.01."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Constraint (fidelity): fraction of returned surface points within 0.01 of the true surface; returning surface where the object is not lowers it."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Coverage: fraction of true-surface samples within 0.01 of the returned points."
+        },
+        "hausdorff": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
+        }
+      },
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.012302444022122615,
+          "chamfer_l2": 0.0003685614640329479,
+          "fscore": 0.6677848057113656,
+          "precision": 0.7993755,
+          "recall": 0.5769005,
+          "hausdorff": 0.12350860460343335,
+          "normal_consistency": 0.9615310366130121,
+          "normal_angle": 10.613252244348669,
+          "surface_thickness": 0.006634226932341056
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.011421325145946477,
+          "chamfer_l2": 0.00018951731277187467,
+          "fscore": 0.5336823272433515,
+          "precision": 0.561327,
+          "recall": 0.5096605000000001,
+          "hausdorff": 0.0877363644607155,
+          "normal_consistency": 0.9432059147087276,
+          "normal_angle": 12.551519726090726,
+          "surface_thickness": 0.010352617377055253
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.023501699103954554,
+          "chamfer_l2": 0.001059543646040222,
+          "fscore": 0.07519037775079809,
+          "precision": 0.8650553624068305,
+          "recall": 0.039644,
+          "hausdorff": 0.13435600862748043,
+          "normal_consistency": 0.9599990790847759,
+          "normal_angle": 9.525900839442464,
+          "surface_thickness": 0.005300137293058837
+        }
+      }
+    },
+    "procedural_nonuniform_reconstruction": {
+      "description": "8192 input points; sigma=0.002 times bbox diagonal; about 30x density gradient.",
+      "notes": "Procedural, unit-sphere reconstruction benchmark at paper input scale; light noise sigma=0.002 times each object's bounding-box diagonal, stronger noise 0.005 times that diagonal, sparse input 1024. 40 unseen test and 24 visible train cases per condition. MASH M=400, K=3, L=2; boundary AND interior samples fitted; 512 Fibonacci and 64 boundary loss samples per anchor. Paper-reported tables are unchanged under _paper_reported; reproduced entries measured by the final bundled job. No mesh extraction or generative model is packaged.",
+      "weight": 0.2,
+      "primary_metric": "chamfer_l1",
+      "metrics": {
+        "chamfer_l1": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+        },
+        "chamfer_l2": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+        },
+        "fscore": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Paper: FScore. Harmonic mean of precision and recall at distance threshold 0.01."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Constraint (fidelity): fraction of returned surface points within 0.01 of the true surface; returning surface where the object is not lowers it."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Coverage: fraction of true-surface samples within 0.01 of the returned points."
+        },
+        "hausdorff": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+        },
+        "normal_consistency": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper Scos: symmetric mean absolute normal dot product, range 0..1. Evaluator estimates both surfaces' normals by 24-neighbor PCA; no submitted normals or flags are trusted."
+        },
+        "normal_angle": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "Paper NIC: mean unoriented prediction-to-target normal angle in degrees (0..90), recomputed from raw points. This is an angle, not a count."
+        },
+        "surface_thickness": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Fidelity constraint: RMS normal displacement of predicted samples from nearest clean-surface tangent planes. Penalizes volumetric noise and offset sheets even when threshold recall rises; normal residuals capped at 0.02 (twice the F-score tolerance); units are normalized length."
+        }
+      },
+      "results": {
+        "mash": {
+          "type": "proposed",
+          "chamfer_l1": 0.007193534171352012,
+          "chamfer_l2": 9.758929828079358e-05,
+          "fscore": 0.8808369293243923,
+          "precision": 0.9250195,
+          "recall": 0.8413115000000001,
+          "hausdorff": 0.10660617423556422,
+          "normal_consistency": 0.9879274577821014,
+          "normal_angle": 5.798957387469421,
+          "surface_thickness": 0.004399228715397512
+        },
+        "disk_splat": {
+          "type": "baseline",
+          "chamfer_l1": 0.006758459859949026,
+          "chamfer_l2": 6.812113128014353e-05,
+          "fscore": 0.8739509755916913,
+          "precision": 0.8849075,
+          "recall": 0.863639,
+          "hausdorff": 0.06895637269729402,
+          "normal_consistency": 0.980808830537691,
+          "normal_angle": 6.96742664158401,
+          "surface_thickness": 0.005297133390231373
+        },
+        "input_points": {
+          "type": "baseline",
+          "chamfer_l1": 0.013692734239137135,
+          "chamfer_l2": 0.0003768001921537582,
+          "fscore": 0.38341235527244566,
+          "precision": 0.8609013808542405,
+          "recall": 0.2484215,
+          "hausdorff": 0.12483722244282114,
+          "normal_consistency": 0.9860008338813653,
+          "normal_angle": 4.90739026586777,
+          "surface_thickness": 0.005370639831793506
+        }
+      }
+    }
+  },
+  "_paper_reported": {
+    "notes": "The paper's own tables, kept unchanged for reference. They are not scored (weight 0) because this gym packages no ShapeNet-V2/Objaverse data or generative model.",
+    "experiments": {
+      "shapenet_v2_surface_reconstruction": {
+        "description": "Surface reconstruction on ShapeNet-V2 from 8,192 input points per shape. L1-CD is multiplied by 1000 in the paper's table.",
+        "primary_metric": "L1_CD_x1000",
+        "metrics": {
+          "L1_CD_x1000": {
+            "higher_is_better": false,
+            "coefficient": 1.0,
+            "description": "Paper-reported L1 Chamfer distance multiplied by 1000; lower values indicate better surface reconstruction."
+          },
+          "L2_CD": {
+            "higher_is_better": false,
+            "coefficient": 0.8,
+            "description": "Paper-reported squared Chamfer distance; lower values emphasize larger reconstruction errors."
+          },
+          "FScore": {
+            "higher_is_better": true,
+            "coefficient": 0.5,
+            "description": "Paper-reported surface F-score; higher values indicate better precision-recall coverage at the evaluation threshold."
+          },
+          "DH": {
+            "higher_is_better": false,
+            "coefficient": 0.4,
+            "description": "Paper-reported Hausdorff-style distance; lower values indicate fewer worst-case surface misses."
+          },
+          "Scos": {
+            "higher_is_better": true,
+            "coefficient": 0.4,
+            "description": "Paper-reported normal consistency score; higher values indicate better local surface orientation agreement."
+          },
+          "NIC": {
+            "higher_is_better": false,
+            "coefficient": 0.3,
+            "description": "Paper-reported normal inconsistency count; lower values indicate fewer orientation defects."
+          }
+        },
+        "results": {
+          "SPR": {
+            "type": "baseline",
+            "L1_CD_x1000": 89.565,
+            "L2_CD": 429.112,
+            "FScore": 0.497,
+            "DH": 0.272,
+            "Scos": 0.684,
+            "NIC": 65.023
+          },
+          "PGR": {
+            "type": "baseline",
+            "L1_CD_x1000": 6.381,
+            "L2_CD": 26.876,
+            "FScore": 0.988,
+            "DH": 0.023,
+            "Scos": 0.974,
+            "NIC": 19.178
+          },
+          "CONet": {
+            "type": "baseline",
+            "L1_CD_x1000": 17.732,
+            "L2_CD": 72.523,
+            "FScore": 0.812,
+            "DH": 0.131,
+            "Scos": 0.821,
+            "NIC": 29.81
+          },
+          "ARO": {
+            "type": "baseline",
+            "L1_CD_x1000": 15.697,
+            "L2_CD": 66.051,
+            "FScore": 0.88,
+            "DH": 0.117,
+            "Scos": 0.898,
+            "NIC": 23.035
+          },
+          "M_plus_M": {
+            "type": "baseline",
+            "L1_CD_x1000": 5.45,
+            "L2_CD": 22.523,
+            "FScore": 0.997,
+            "DH": 0.019,
+            "Scos": 0.98,
+            "NIC": 18.04
+          },
+          "MASH": {
+            "type": "proposed",
+            "L1_CD_x1000": 4.944,
+            "L2_CD": 2.268,
+            "FScore": 0.998,
+            "DH": 0.013,
+            "Scos": 0.984,
+            "NIC": 13.346
+          },
+          "FPS": {
+            "type": "baseline",
+            "L1_CD_x1000": 4.782,
+            "L2_CD": 1.871,
+            "FScore": 0.999,
+            "DH": 0.012,
+            "Scos": 0.991,
+            "NIC": 6.23
+          }
+        },
+        "notes": "Paper-reported numbers (unchanged). Not measured by this gym: no ShapeNet-V2/Objaverse data or generative model is packaged. The gym's procedural experiments use the paper's input density (8,192 points) and the paper's MASH settings, but procedural shapes, so their values are not on the scale of these numbers (the paper multiplies L1-CD by 1000 and its L2-CD scale is unspecified)."
+      },
+      "shapenet_v2_category_conditioned_generation": {
+        "description": "Category-conditioned shape generation on ShapeNet-V2, evaluated with render and point-feature distribution metrics on 200 generated shapes and real shapes per category.",
+        "primary_metric": "P_FID",
+        "metrics": {
+          "R_KID": {
+            "higher_is_better": false,
+            "coefficient": 0.6,
+            "description": "Kernel inception distance on rendered views; lower values indicate better visual distribution match."
+          },
+          "R_FID": {
+            "higher_is_better": false,
+            "coefficient": 0.8,
+            "description": "Frechet inception distance on rendered views; lower values indicate better visual distribution match."
+          },
+          "P_KID": {
+            "higher_is_better": false,
+            "coefficient": 0.8,
+            "description": "Kernel distance on point-feature distributions; lower values indicate better geometric distribution match."
+          },
+          "P_FID": {
+            "higher_is_better": false,
+            "coefficient": 1.0,
+            "description": "Frechet distance on point-feature distributions; lower values indicate better geometric distribution match."
+          }
+        },
+        "results": {
+          "LN3Diff": {
+            "type": "baseline",
+            "R_KID": 0.222,
+            "R_FID": 247.379,
+            "P_KID": 0.792,
+            "P_FID": 150.578
+          },
+          "3DShape2VecSet": {
+            "type": "baseline",
+            "R_KID": 0.138,
+            "R_FID": 173.649,
+            "P_KID": 0.146,
+            "P_FID": 38.021
+          },
+          "MASH": {
+            "type": "proposed",
+            "R_KID": 0.136,
+            "R_FID": 163.473,
+            "P_KID": 0.093,
+            "P_FID": 30.344
+          }
+        },
+        "notes": "Paper-reported numbers (unchanged). Not measured by this gym: no ShapeNet-V2/Objaverse data or generative model is packaged. The gym's procedural experiments use the paper's input density (8,192 points) and the paper's MASH settings, but procedural shapes, so their values are not on the scale of these numbers (the paper multiplies L1-CD by 1000 and its L2-CD scale is unspecified)."
+      },
+      "objaverse_image_conditioned_generation": {
+        "description": "Image-conditioned 3D generation on 100 randomly selected Objaverse objects rendered from random viewpoints, normalized and manually aligned before evaluation.",
+        "primary_metric": "L1_CD",
+        "metrics": {
+          "L1_CD": {
+            "higher_is_better": false,
+            "coefficient": 1.0,
+            "description": "L1 Chamfer distance for image-conditioned reconstruction; lower values indicate better geometry match."
+          },
+          "R_KID": {
+            "higher_is_better": false,
+            "coefficient": 0.4,
+            "description": "Kernel inception distance on rendered views; lower values indicate better visual distribution match."
+          },
+          "R_FID": {
+            "higher_is_better": false,
+            "coefficient": 0.5,
+            "description": "Frechet inception distance on rendered views; lower values indicate better visual distribution match."
+          },
+          "P_KID": {
+            "higher_is_better": false,
+            "coefficient": 0.6,
+            "description": "Kernel distance on point-feature distributions; lower values indicate better geometric distribution match."
+          },
+          "P_FID": {
+            "higher_is_better": false,
+            "coefficient": 0.7,
+            "description": "Frechet distance on point-feature distributions; lower values indicate better geometric distribution match."
+          },
+          "ULIP_I": {
+            "higher_is_better": true,
+            "coefficient": 0.5,
+            "description": "Image-shape alignment score from ULIP; higher values indicate better conditioning fidelity."
+          }
+        },
+        "results": {
+          "InstantMesh": {
+            "type": "baseline",
+            "L1_CD": 23.112,
+            "R_KID": 0.056,
+            "R_FID": 179.755,
+            "P_KID": 0.079,
+            "P_FID": 74.72,
+            "ULIP_I": 5.552
+          },
+          "Make_a_Shape": {
+            "type": "baseline",
+            "L1_CD": 31.105,
+            "R_KID": 0.032,
+            "R_FID": 161.428,
+            "P_KID": 0.074,
+            "P_FID": 49.857,
+            "ULIP_I": 7.36
+          },
+          "Hunyuan3D_1": {
+            "type": "baseline",
+            "L1_CD": 11.227,
+            "R_KID": 0.023,
+            "R_FID": 160.322,
+            "P_KID": 0.036,
+            "P_FID": 51.534,
+            "ULIP_I": 6.367
+          },
+          "MASH": {
+            "type": "proposed",
+            "L1_CD": 9.555,
+            "R_KID": 0.018,
+            "R_FID": 156.141,
+            "P_KID": 0.005,
+            "P_FID": 25.074,
+            "ULIP_I": 7.53
+          }
+        },
+        "notes": "Paper-reported numbers (unchanged). Not measured by this gym: no ShapeNet-V2/Objaverse data or generative model is packaged. The gym's procedural experiments use the paper's input density (8,192 points) and the paper's MASH settings, but procedural shapes, so their values are not on the scale of these numbers (the paper multiplies L1-CD by 1000 and its L2-CD scale is unspecified)."
+      }
+    }
+  },
+  "_reference_method": "mash"
+}

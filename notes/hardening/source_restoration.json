@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/565353780/ma-sh",
+  "upstream_file_sha256": {
+    "ma_sh/Module/base_trainer.py": "4ce2b4654cb4a8dc426b3296f8c03ce3835372c63a5b476f6d23905198c3c820",
+    "ma_sh/Module/pcd_trainer.py": "db282bdcfd36e6c7405158555f9d21f6aea645c46e8f7def5ac7b310b40bb9ab",
+    "ma_sh/Method/sample.py": "c770e6e7864b332f66c0ae076e88d9707da25df7bbee863a11fee758b1f0ecfb",
+    "ma_sh/Cpp/src/inv.cpp": "0b3fd0b49b1851eabeb361bb210b0feddd2419acdb950c8ca4981b9e394f8dad",
+    "ma_sh/Cpp/src/mash_unit.cpp": "784584f341effa2f324b0e13421507a57c9db9def6bb3003284d057ddd7e67b7",
+    "ma_sh/Config/constant.py": "dcf22588b243b4fd3986ae9f2302e00c4b27692d9db728d511dc39109f8828db"
+  },
+  "restorations": [
+    "bbox normalization to longest side .9",
+    "inverse-plane offset 1e-4",
+    "FPS input-anchor selection",
+    "30-neighbor local PCA normals",
+    "unclipped signed inverse radius",
+    "AdamW common lr 2e-3, 80-step warmup, minimum lr 1e-3, decay .8",
+    "sqrt squared residual plus 1e-6"
+  ],
+  "paper_over_source": [
+    "retain paper coverage-triggered stage switch at 80% and boundary weight ramp to 1",
+    "paper zero SH coefficients other than C00"
+  ],
+  "resource_reductions": [
+    "512 Fibonacci and 64 boundary loss directions instead of repository defaults 1000 and 90",
+    "2500-step deterministic fitting ceiling"
+  ],
+  "status": "source restored, fresh bundled measurement pending"
+}

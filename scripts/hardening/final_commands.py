@@ -18,7 +18,7 @@ sys.path.insert(0,str(ROOT))
 from method import mash
 from baseline.disk_splat import splat
 CACHE=ROOT/'outputs'/'hardening_final'/'cache'
-VERSION=hashlib.sha256((ROOT/'method/mash.py').read_bytes()).hexdigest()[:16]
+VERSION=hashlib.sha256((ROOT/'method/mash.py').read_bytes()+Path(__file__).read_bytes()).hexdigest()[:16]
 
 def path_for(x, step='final'):
     h=hashlib.sha256(np.ascontiguousarray(x,dtype=np.float32).tobytes()).hexdigest()
@@ -55,6 +55,20 @@ def prune(p,x):
     keep=dist <= 1.5*radius[idx]
     return p[keep] if keep.any() else p
 
+def denoise(x):
+    """Input-only PCA projection before an otherwise ordinary MASH fit.
+
+    This is an honest optimization variant, not an answer lookup or a new
+    evaluator operating point. It never accesses clean targets or scores.
+    """
+    points=x.astype(np.float64)
+    ids=cKDTree(points).query(points,k=min(32,len(points)))[1]
+    q=points[ids]
+    centre=q.mean(axis=1)
+    q=q-centre[:,None,:]
+    normals=np.linalg.eigh(np.einsum('nki,nkj->nij',q,q))[1][:,:,0]
+    return (points-((points-centre)*normals).sum(axis=1,keepdims=True)*normals).astype(np.float32)
+
 def main():
     a=argparse.ArgumentParser()
     a.add_argument('--kind',required=True)
@@ -69,7 +83,7 @@ def main():
     for index,c in enumerate(cases):
         x=np.load(c['input']).astype(np.float32)
         kind=args.kind
-        if kind in ['reference','prune','steps5','steps100','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','fps_nonuniform']:
+        if kind in ['reference','prune','steps5','steps100','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','denoise_noisy']:
             if kind=='reference':
                 p=cached_fit(x,['5','100','final'])
                 if p is None:
@@ -77,20 +91,22 @@ def main():
                     p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,
                                         checkpoint_steps={5,100},on_checkpoint=checkpoint)
                     save_array(path_for(x),p)
-                    print(c['id'],info['steps'],info['converged'],flush=True)
+                    path_for(x,'history').with_suffix('.json').write_text(json.dumps(info,indent=2)+'\n')
+                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],'lr',info['lr_ratio'],flush=True)
                 else:
                     print(c['id'],'resumed complete source/input-matched fit',flush=True)
             else:
                 checkpoint_step = {'steps5':'5','steps100':'100'}.get(kind,'final')
                 p=np.load(path_for(x,checkpoint_step))
-            if kind=='fps_nonuniform' and args.experiment=='procedural_nonuniform_reconstruction':
-                p=cached_fit(x,['fps_final'])
+            if kind=='denoise_noisy' and args.experiment=='procedural_noisy_reconstruction':
+                p=cached_fit(x,['denoise_final'])
                 if p is None:
-                    p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,anchor_init='fps')
-                    save_array(path_for(x,'fps_final'),p)
-                    print(c['id'],info['steps'],info['converged'],flush=True)
+                    p,info=mash.fit_mash(denoise(x),mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7)
+                    save_array(path_for(x,'denoise_final'),p)
+                    path_for(x,'denoise_history').with_suffix('.json').write_text(json.dumps(info,indent=2)+'\n')
+                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],'lr',info['lr_ratio'],flush=True)
                 else:
-                    print(c['id'],'resumed complete source/input-matched FPS fit',flush=True)
+                    print(c['id'],'resumed complete source/input-matched denoised fit',flush=True)
             if kind=='repeatability' and index==0:
                 again,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7)
                 exact=bool(np.array_equal(p,again))

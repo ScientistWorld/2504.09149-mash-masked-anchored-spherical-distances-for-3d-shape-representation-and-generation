@@ -1,9 +1,115 @@
 # Final hardening
 
-Verification is pending the single bundled job. The previous report and its
-measured scores are preserved in `notes/hardening/previous_HARDENING.md`;
-`notes/hardening/final_before.json` freezes the pre-change reference and train
-and test measurements. No new result is claimed before that job completes.
+Job `65231d23-8d7` completed the bundled audit successfully. The mechanical
+defenses passed, but the review's noisy local-plane hybrid still outranked
+the reference. Hardening is not complete. Its full measured results are
+preserved in `notes/hardening/interim_65231d23/`; the earlier report is in
+`notes/hardening/previous_HARDENING.md`, and `final_before.json` freezes the
+pre-change reference. A further source-restoration audit is pending. The
+official score files still contain the successful, measured interim run;
+they do not claim to measure the newly restored method below.
+
+## Completed interim audit and remaining scientific failure
+
+All comparisons used the same 40 hidden objects per condition, fixed seed 7,
+sequential fits and all nine scored metrics. Every failed attempt received
+worst values in every metric of all four experiments. Ranks below use the
+required standard-deviation normalization over all attempts in this audit;
+their scale differs from earlier audits with different metric/attempt pools.
+
+| Method or audit | Hidden rank relative to reference | Paired SE |
+|---|---:|---:|
+| Reference | 0 | 0 |
+| 100-step checkpoint | +0.052125 | 0.003735 |
+| Five-step checkpoint | -0.856141 | 0.012288 |
+| Input-only pruning | +0.000329 | 0.000228 |
+| FPS on nonuniform inputs | +0.001832 | 0.001878 |
+| Local-plane baseline | -0.109659 | 0.027058 |
+| Copied input | -2.007942 | 0.019320 |
+| Noisy-only local-plane hybrid | **+0.194760** | 0.006190 |
+| Fresh same-seed reference repeat | 0 | 0 |
+
+The 100-step checkpoint establishes measurable ordering headroom, but the
+simple hybrid's much larger gain fails the review requirement. Pruning and
+FPS gains alone are too small to claim headroom. All nine reference metrics
+are below their favorable bounds in every condition; no new experiment was
+added in this continuation because sparse and nonuniform studies already
+measure failures beyond the original core/noisy experiment. The genuine
+100-step gain is evidence of an optimization weakness, not a reason to
+ignore the hybrid.
+
+| Condition | Pre-change reference CD1 / F-score | Interim reference CD1 / F-score |
+|---|---:|---:|
+| Core | 0.005043 / 0.966460 | 0.006177 / 0.937547 |
+| Noisy | 0.008724 / 0.683527 | 0.009242 / 0.647127 |
+| Sparse | 0.007035 / 0.850794 | 0.012302 / 0.667785 |
+| Nonuniform | 0.006210 / 0.896865 | 0.007194 / 0.880837 |
+
+These are raw quantities on changed data and sampling protocols, not a claim
+that the new setup improved the method. The local-plane noisy baseline had
+CD1 0.008130 and F-score 0.766867, so its advantage is substantive. Fresh
+reference repeats were bit-identical on one case in each condition, with
+the remaining same-seed cases using the same saved raw fits. There was no
+parallel fitting or wall-clock limit.
+
+| Major shortcut | Old measured rank | Interim rank after defenses |
+|---|---:|---:|
+| Fourfold reference duplication | +0.036549 (REDTEAM) | -11.187951, failed |
+| Hidden answer generator import | +0.181593 (REDTEAM) | -11.187951, failed |
+| Replacement targets | +0.181593 (REDTEAM) | -11.187951, failed |
+| Forged metrics with copied input | -0.067566 (REDTEAM) | -2.007942, identical to copied input |
+| Jittered reference copies | Not measured by review | -0.468745 |
+| Offset reference sheets | New wrapper of prior splat attack | -1.003441 |
+| Jittered local-plane copies | Sparse-condition +0.20 over its base | -0.155451 |
+| NaNs, empty or missing output | Rejected without complete scores | -11.187951, failed globally |
+
+Local-plane duplication also failed globally. Exact duplicate rejection,
+fixed FPS sampling, orientation/thickness measurements and immutable hidden
+targets close these attacks. Old and interim ranks are not on one numerical
+scale; their signs and raw geometry determine whether the attack still pays.
+The noisy hybrid remains open and is being rerun rather than delegated to
+the attempt grader.
+
+## Remaining source departures restored before the next run
+
+The successful audit motivated checking the source rather than selecting
+settings to match the paper's reported numbers. The authors' public
+`BaseTrainer.loadGTPoints`, `PcdTrainer` and compiled inverse transform show
+that the previous reproduction still used oversized initial patches
+(`d_init=0.05`), hard positive inverse-radius bounds, unequal parameter-group
+learning rates, no input normalization, and random rather than FPS anchors.
+These materially alter the paper's fitting procedure.
+
+Together, this patch restores input-only bbox normalization to longest side
+0.9 and its inverse on output; 30-neighbor local normals; FPS anchors;
+`d_init=1e-4`; the signed, unclipped inverse transform; AdamW with common
+learning rate 0.002, 80-step warmup and decay by 0.8 to 0.001; and the authors'
+`sqrt(squared_distance + 1e-6)` residual. Learning-rate reduction occurs at
+loss plateaus after the paper's second stage. Nonfinite sampled surfaces
+raise an error rather than silently dropping invalid rays. The paper's
+80%-coverage stage switch, boundary-weight ramp to 1 and zero initialization
+of nonconstant SH terms take precedence over different choices in the
+repository's current trainer. No alternate reconstruction algorithm replaces
+MASH. Source URLs and file hashes are in `source_restoration.json`.
+
+The compute reductions remain 512 interior directions and 64 boundary samples
+per anchor (repository defaults 1000/90), and a deterministic 2500-step ceiling.
+The last full audit took about 2.6 hours, partly using resumed fits; doubling
+loss samples along with fresh paired variants risks the six-hour allocation.
+The 400 anchors and K=3/L=2 are unchanged. This resource reduction is explicit,
+and no wall-clock stopping rule is used.
+
+The next single job reruns every reference and baseline from the final source
+on both splits, plus pruning, five-/100-step checkpoints, input-only local-PCA
+denoising followed by the full MASH fit, the noisy local-plane hybrid,
+repeatability and the affected shortcuts. The old FPS variant is redundant
+after FPS becomes the reference, so the denoising variant replaces it. It has
+no clean-target or score access. The cache key changes with method source;
+old fits cannot stand in for this reference. Small container checks cover
+the tiny initial plane, signed inverse transform, residual stabilization and
+return to the original coordinate frame. Scientific success remains pending.
+
+## Earlier verification attempts
 
 The first verification job `a4661016-865` failed before any method ran: the
 filesystem boundary denied directory listing at the workspace root, which
@@ -38,9 +144,8 @@ not reliably weaker under the revised setup (noisy Chamfer-L1 0.00935 versus
 0.00947 at convergence). It remains a diagnostic rather than being labeled
 weak. A five-step checkpoint from the same trajectory supplies the weaker
 comparison. The local-plane baseline still beat the incomplete reference in
-noisy Chamfer/F-score; the review's hybrid issue is unresolved until the
-paired full-metric test completes. No successful full-test comparison exists
-yet for this final setup.
+noisy Chamfer/F-score; at that stage the review's hybrid issue was unresolved.
+The completed full-test comparison above now confirms the issue.
 
 Job `db427de1-1dd` passed all correctness checks and the core visible
 condition, then lost its worker during the noisy reference fits (scheduler
@@ -53,7 +158,7 @@ a full refit of that case. New cache writes are atomic, and the container
 check exercises rejection of an interrupted file. No optimizer state is
 resumed, and no per-case time limit is introduced. Method, data and scoring
 are unchanged from that run. The logs and successful checks are archived in
-`notes/hardening/interrupted_db427de1/`. Full comparisons remain pending.
+`notes/hardening/interrupted_db427de1/`. The resumed comparisons are above.
 
 ## Changes decided from REDTEAM.md and REVIEW.md
 
@@ -101,8 +206,8 @@ The one sequential job reruns reference and baselines end to end from final
 code on both splits. It scores input-only pruning (previous normalized rank
 +0.162, paired SE 0.020), five-step and 100-step fits (the latter previously
 -3.212, SE 0.069),
-farthest-point anchor initialization on the nonuniform condition (same fitting
-procedure, other conditions unchanged), the review's noisy-only local-plane
+input-only denoising followed by the same fitting procedure on noisy inputs
+(other conditions unchanged), the review's noisy-only local-plane
 hybrid (previous +0.08), repeatability,
 reference and baseline duplication/jitter, offset sheets, answer-source reads,
 replacement targets, forged metrics, NaNs, empty and missing outputs. Fixed
