@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Retry bundled final hardening audit after restoring authors' SH ReLU and distinct-sample export; fresh sequential reference/baselines, five- and 100-step diagnostics, paired improved variants, affected shortcuts, guarded score publication."
+notes: "Resume bundled hardening audit after worker-node death: reuse 27 complete final-source/input-matched reference fits, refit incomplete cases, recompute metrics, finish paired variants and affected shortcuts; no scientific setup changes."
