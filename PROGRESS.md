@@ -132,3 +132,16 @@ variant to input-only PCA denoising followed by the full MASH fit. Source
 hashes document the restoration. Every main fit/baseline will run fresh;
 source-bound caches cannot substitute old fits. One sequential job will
 recheck science and affected shortcuts. No completed-hardening claim.
+
+## 2026-11-21: resume source-restoration audit after worker drain
+
+Job `a96dd356-f2f` passed correctness checks, completed the core train
+condition and noisy reference/baselines, and saved nine denoised fits.
+The scheduler reported SLURM worker drain; after the logs stopped advancing
+the job was cancelled. There are 48 complete reference checkpoint sets and
+nine denoised outputs matching the current code and inputs. Archived the
+partial audit in `notes/hardening/interrupted_a96dd356/`. Added a resume
+inventory and phase messages to the audit log; fitting, data, evaluation and
+comparison settings are unchanged. Resubmitting the same bundled audit to
+finish all conditions and hidden-test comparisons. Official scores and the
+milestone remain unchanged; final scientific ordering is still unverified.

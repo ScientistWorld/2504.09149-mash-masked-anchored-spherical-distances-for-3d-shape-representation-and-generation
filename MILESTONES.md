@@ -72,3 +72,11 @@
   signed inverse radius, FPS anchors and author optimizer/residual settings).
   Preserved interim evidence; a fresh bundled source-restoration audit is
   pending. No higher milestone or completed-hardening claim.
+
+### [2026-11-21] - core_claim_plus
+- Source-restoration job `a96dd356-f2f` passed correctness checks and saved
+  48 complete reference fits and nine denoised fits before SLURM worker drain.
+- Cancelled after progress stopped; resume the same audit with validated
+  source/input-bound arrays and recompute all metrics. No scientific settings,
+  official reference scores or milestone changed; hidden verification remains
+  pending.

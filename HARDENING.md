@@ -9,6 +9,14 @@ pre-change reference. A further source-restoration audit is pending. The
 official score files still contain the successful, measured interim run;
 they do not claim to measure the newly restored method below.
 
+The source-restoration job `a96dd356-f2f` was preempted for a SLURM worker
+drain. Its logs stopped advancing, so it was cancelled. It completed 48
+reference fits and nine denoised fits; no hidden-test comparison completed.
+Partial checks and train measurements are archived in
+`notes/hardening/interrupted_a96dd356/`. The same bundled audit will resume
+validated source/input-bound raw fits and recompute the metrics. No algorithm,
+data, metric, comparison or official reference score changed on this restart.
+
 ## Completed interim audit and remaining scientific failure
 
 All comparisons used the same 40 hidden objects per condition, fixed seed 7,

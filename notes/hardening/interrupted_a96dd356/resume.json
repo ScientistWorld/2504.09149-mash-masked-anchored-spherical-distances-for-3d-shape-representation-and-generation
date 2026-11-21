@@ -1,0 +1,9 @@
+{
+  "completed_reference_fits": 48,
+  "completed_denoised_fits": 9,
+  "job": "a96dd356-f2f",
+  "cause": "SLURM worker drain, followed by no progress and cancellation",
+  "scientific_audit_complete": false,
+  "official_scores_replaced": false,
+  "cache_validation": "On resume, numeric shape, dtype, finiteness and checkpoint completeness are checked; this inventory counts filenames only."
+}

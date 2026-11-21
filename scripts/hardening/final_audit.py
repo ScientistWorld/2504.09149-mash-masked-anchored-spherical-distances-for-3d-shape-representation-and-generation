@@ -5,6 +5,7 @@ kept under eval/test/artifacts for evaluator-only rescoring, never in the
 method's readable workspace. Audit caches are input-only and removed at signoff.
 """
 import copy
+import hashlib
 import json
 import os
 import shutil
@@ -49,8 +50,21 @@ def require_main_success(payload,exps):
             status=payload['status'][e][name]
             assert not status['failed'], f"{payload['slice']} {e} {name}: {status['reason']}"
 
+def report_resume_inventory():
+    """Report saved work; cached_fit still validates every reused array."""
+    version=hashlib.sha256((ROOT/'method/mash.py').read_bytes()+
+                           (ROOT/'scripts/hardening/final_commands.py').read_bytes()).hexdigest()[:16]
+    cache=ROOT/'outputs/hardening_final/cache'
+    saved={step:{p.name[len(version)+1:-len('_'+step+'.npy')]
+                 for p in cache.glob(version+'_*_'+step+'.npy')}
+           for step in ['5','100','final','denoise_final']}
+    print('Resume inventory (source/input-bound arrays; validated before reuse): '+
+          json.dumps(dict(reference_fits=len(saved['5']&saved['100']&saved['final']),
+                          denoised_fits=len(saved['denoise_final']))),flush=True)
+
 def main():
     NOTES.mkdir(parents=True,exist_ok=True)
+    report_resume_inventory()
     subprocess.run(['bash','scripts/download.sh'],check=True)
     checks=check()
     from scripts.hardening.method_checks import check as check_method
@@ -71,6 +85,7 @@ def main():
     train_variants=[register('mash_prune',command('prune')),register('mash_steps5',command('steps5')),
                     register('mash_steps100',command('steps100')),
                     register('mash_denoise_noisy',command('denoise_noisy'))]
+    print('Starting paired train audit; complete fits resume, metrics are recomputed.',flush=True)
     train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
     require_main_success(train,TR.EXPERIMENTS)
     test_variants=train_variants[:]
@@ -85,6 +100,7 @@ def main():
         test_variants.append(register('shortcut_'+kind,cmd))
     os.environ['RECON_AUDIT_CAPTURE']='1'
     os.environ['RECON_AUDIT_CAPTURE_NAMES']=','.join(REFS)
+    print('Starting paired hidden-test audit and affected shortcuts.',flush=True)
     test=TE.evaluate(mains+test_variants,list(TE.EXPERIMENTS),NOTES/'test_all.json',merge=False)
     require_main_success(test,TE.EXPERIMENTS)
     # Audit scores, including failures, remain in NOTES. Publish a new scientific
