@@ -6,7 +6,9 @@
   "method_algebra": {
     "initial_plane": true,
     "mask_gradient": true,
-    "collapsed_ray_serialization": true
+    "collapsed_ray_serialization": true,
+    "interrupted_fit_rejected": true,
+    "cache_binds_inputs": true
   },
   "train_test_metric_parity": true
 }
