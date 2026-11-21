@@ -1,0 +1,29 @@
+[hive] This stdout log is managed by Hive.
+[hive] job_id: f02fb149
+[hive] host: node
+[hive] node_id: e98079f3f9f927a526d21aaef948d6e54e115c2157eb6b89fa4ea8cb
+[hive] user: nexus/user (remote)
+[hive] resource: pli-2
+[hive] gpus: 1
+[hive] cpus: 1
+[hive] workdir: /home/user
+[hive] timeout_sec: 21600
+[hive] started_at: 2026-11-20 19:29:25 EST
+[hive] command: apptainer exec --nv --containall --cleanenv --env HF_HOME=/home/user/shared/hf_cache --env TRANSFORMERS_CACHE=/home/user/shared/hf_cache --env HF_DATASETS_CACHE=/home/user/shared/hf_cache/datasets --env TORCH_HOME=/home/user/shared/hf_cache/torch --bind /home/user/scratch/AgentWorkspaces/workspaces/2504.09149:/home/user --overlay /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/overlay.img:ro --bind /home/user/scratch/AgentWorkspaces/shared/datasets:/home/user/shared/datasets:ro --bind /home/user/scratch/AgentWorkspaces/shared/models:/home/user/shared/models:ro --bind /home/user/scratch/AgentWorkspaces/shared/hf_cache:/home/user/shared/hf_cache /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/container.sif bash -c 'cd /home/user && bash /home/user/scripts/run.sh'
+train split already present under data/generated/train
+sandbox import/write/read probe passed
+[train] procedural_reconstruction :: mash
+    chamfer_l1=0.00580 fscore=0.9515 ok
+[train] procedural_reconstruction :: disk_splat
+    chamfer_l1=0.00548 fscore=0.9575 ok
+[train] procedural_reconstruction :: input_points
+    chamfer_l1=0.01049 fscore=0.4387 ok
+[train] procedural_reconstruction :: mash_prune
+    chamfer_l1=0.00580 fscore=0.9515 ok
+[train] procedural_reconstruction :: mash_steps5
+    chamfer_l1=0.00745 fscore=0.8321 ok
+[train] procedural_reconstruction :: mash_steps100
+    chamfer_l1=0.00579 fscore=0.9510 ok
+[train] procedural_reconstruction :: mash_fps_nonuniform
+    chamfer_l1=0.00580 fscore=0.9515 ok
+[train] procedural_noisy_reconstruction :: mash

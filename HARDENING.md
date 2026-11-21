@@ -42,6 +42,19 @@ noisy Chamfer/F-score; the review's hybrid issue is unresolved until the
 paired full-metric test completes. No successful full-test comparison exists
 yet for this final setup.
 
+Job `db427de1-1dd` passed all correctness checks and the core visible
+condition, then lost its worker during the noisy reference fits (scheduler
+exit -1, "Worker node ... died"). There was no fitting exception or reported
+divergence. It saved 27 complete reference fits from the final method source:
+all 24 core cases and three noisy cases. Their raw arrays will be rescored.
+Audit reference/FPS caches now resume only complete finite arrays matching
+both the method-source hash and input bytes; missing or truncated files cause
+a full refit of that case. New cache writes are atomic, and the container
+check exercises rejection of an interrupted file. No optimizer state is
+resumed, and no per-case time limit is introduced. Method, data and scoring
+are unchanged from that run. The logs and successful checks are archived in
+`notes/hardening/interrupted_db427de1/`. Full comparisons remain pending.
+
 ## Changes decided from REDTEAM.md and REVIEW.md
 
 - Restored fitting of both mask-boundary and interior samples, as in the

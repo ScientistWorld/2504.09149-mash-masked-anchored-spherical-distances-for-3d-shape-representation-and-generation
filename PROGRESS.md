@@ -97,3 +97,16 @@ weaker; five steps supplies an additional paired weak comparison. Archive:
 notes/hardening/failed_a3eeec6e/. Full metrics, hybrid rejection and headroom
 remain unverified. Resubmitting the bundled fresh reference/baseline/variant
 and shortcut audit; no new scientific milestone claimed.
+
+## 2026-11-21: resume after external worker loss
+
+Job db427de1-1dd passed the FPS, boundary, invalid-output, metric-parity and
+method-algebra checks. It completed the core train condition and three noisy
+reference fits, then the scheduler reported worker-node death (exit -1).
+There was no Python failure or reported divergence. Preserved 27 complete
+source/input-matched final reference caches. The audit now resumes those
+complete raw fits, writes future caches atomically, and refits any missing or
+truncated case from the beginning. Metrics and baselines are recomputed.
+Added a container cache-interruption check; method/data/evaluator settings are
+unchanged. Validation passes. Scientific headroom and the hybrid comparison
+remain pending; resubmitting the same bundled audit without a new milestone.

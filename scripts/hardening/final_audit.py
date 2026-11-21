@@ -62,9 +62,8 @@ def main():
     assert TE.M.case_metrics(x,t)==TR.M.case_metrics(x,t)
     checks['train_test_metric_parity']=True
     dump(NOTES/'checks.json',checks)
-    # A different code/data version must never resume an earlier reference fit.
-    cache=ROOT/'outputs/hardening_final/cache'
-    if cache.exists(): shutil.rmtree(cache)
+    # Complete fits survive worker loss. Cache keys bind the final method source
+    # and each input's bytes; incomplete cases are refitted without a time limit.
     mains=[register('mash',command('reference'),True)]
     for name in ['disk_splat','input_points']:
         mains.append(register(name,['python','-m','baseline.'+name,'--input-manifest','{inputs}',

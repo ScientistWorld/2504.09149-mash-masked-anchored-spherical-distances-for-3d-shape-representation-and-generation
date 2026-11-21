@@ -1,0 +1,16 @@
+[hive] This stderr log is managed by Hive.
+[hive] job_id: f02fb149
+[hive] host: node
+[hive] node_id: e98079f3f9f927a526d21aaef948d6e54e115c2157eb6b89fa4ea8cb
+[hive] user: nexus/user (remote)
+[hive] resource: pli-2
+[hive] gpus: 1
+[hive] cpus: 1
+[hive] workdir: /home/user
+[hive] timeout_sec: 21600
+[hive] started_at: 2026-11-20 19:29:25 EST
+[hive] command: apptainer exec --nv --containall --cleanenv --env HF_HOME=/home/user/shared/hf_cache --env TRANSFORMERS_CACHE=/home/user/shared/hf_cache --env HF_DATASETS_CACHE=/home/user/shared/hf_cache/datasets --env TORCH_HOME=/home/user/shared/hf_cache/torch --bind /home/user/scratch/AgentWorkspaces/workspaces/2504.09149:/home/user --overlay /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/overlay.img:ro --bind /home/user/scratch/AgentWorkspaces/shared/datasets:/home/user/shared/datasets:ro --bind /home/user/scratch/AgentWorkspaces/shared/models:/home/user/shared/models:ro --bind /home/user/scratch/AgentWorkspaces/shared/hf_cache:/home/user/shared/hf_cache /home/user/scratch/AgentWorkspaces/workspaces/2504.09149/environment/container.sif bash -c 'cd /home/user && bash /home/user/scripts/run.sh'
+/home/user/scripts/hardening/method_checks.py:12: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  assert float(raw[:, 2].abs().max()) < 1e-6, 'initial inverse surface is not planar'
+[hive] Worker lost (attempt 1): Worker node e98079f3f9f9 died (3 consecutive checks)

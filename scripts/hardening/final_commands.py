@@ -1,8 +1,9 @@
 """Input-only audit methods. No evaluator imports or target access.
 
-Cache is temporary, keyed by input bytes AND final method source. The reference
-always fits afresh; variants reuse that exact fit to avoid confounding it with
-another optimization. The ordinary final reference command is method.mash.
+Cache is temporary, keyed by input bytes AND final method source. Complete
+reference fits can resume after worker loss; variants reuse that exact fit to
+avoid confounding it with another optimization. Every metric is recomputed by
+the evaluator from the raw arrays. The ordinary reference command is method.mash.
 """
 import argparse
 import hashlib
@@ -22,6 +23,30 @@ VERSION=hashlib.sha256((ROOT/'method/mash.py').read_bytes()).hexdigest()[:16]
 def path_for(x, step='final'):
     h=hashlib.sha256(np.ascontiguousarray(x,dtype=np.float32).tobytes()).hexdigest()
     return CACHE/f'{VERSION}_{h}_{step}.npy'
+
+def save_array(path, points):
+    """Commit complete arrays atomically, including optimizer checkpoints."""
+    pending=path.with_name(path.name+'.partial')
+    with pending.open('wb') as f:
+        np.save(f, points, allow_pickle=False)
+        f.flush()
+        os.fsync(f.fileno())
+    pending.replace(path)
+
+def cached_fit(x, steps):
+    """A missing or truncated array requires an ordinary complete refit."""
+    result=None
+    try:
+        for step in steps:
+            p=np.load(path_for(x,step),allow_pickle=False)
+            if p.dtype != np.float32 or p.ndim != 2 or p.shape[1] != 3:
+                return None
+            if not 1 <= len(p) <= mash.MashConfig().max_output_points or not np.isfinite(p).all():
+                return None
+            result=p
+    except (OSError, ValueError, EOFError):
+        return None
+    return result
 
 def prune(p,x):
     tree=cKDTree(x)
@@ -46,17 +71,26 @@ def main():
         kind=args.kind
         if kind in ['reference','prune','steps5','steps100','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','fps_nonuniform']:
             if kind=='reference':
-                def checkpoint(step,p): np.save(path_for(x,str(step)),p)
-                p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,
-                                    checkpoint_steps={5,100},on_checkpoint=checkpoint)
-                np.save(path_for(x),p)
-                print(c['id'],info['steps'],info['converged'],flush=True)
+                p=cached_fit(x,['5','100','final'])
+                if p is None:
+                    def checkpoint(step,p): save_array(path_for(x,str(step)),p)
+                    p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,
+                                        checkpoint_steps={5,100},on_checkpoint=checkpoint)
+                    save_array(path_for(x),p)
+                    print(c['id'],info['steps'],info['converged'],flush=True)
+                else:
+                    print(c['id'],'resumed complete source/input-matched fit',flush=True)
             else:
                 checkpoint_step = {'steps5':'5','steps100':'100'}.get(kind,'final')
                 p=np.load(path_for(x,checkpoint_step))
             if kind=='fps_nonuniform' and args.experiment=='procedural_nonuniform_reconstruction':
-                p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,anchor_init='fps')
-                print(c['id'],info['steps'],info['converged'],flush=True)
+                p=cached_fit(x,['fps_final'])
+                if p is None:
+                    p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,anchor_init='fps')
+                    save_array(path_for(x,'fps_final'),p)
+                    print(c['id'],info['steps'],info['converged'],flush=True)
+                else:
+                    print(c['id'],'resumed complete source/input-matched FPS fit',flush=True)
             if kind=='repeatability' and index==0:
                 again,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7)
                 exact=bool(np.array_equal(p,again))

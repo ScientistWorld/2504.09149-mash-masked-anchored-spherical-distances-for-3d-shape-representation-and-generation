@@ -55,3 +55,9 @@
 - Restored the authors' ReLU SH nonnegativity and set-valued sample export;
   prepared algebra checks and a five-step paired weak variant. The full audit,
   including the review's local-plane hybrid issue, is still pending.
+
+### [2026-11-21] - core_claim_plus
+- Job db427de1-1dd passed correctness checks, completed core training evaluation,
+  and saved 27 final reference fits before external worker loss (exit -1).
+- Added atomic, source/input-bound fit-cache resume and partial-file rejection.
+  No new scientific milestone; paired hidden-test verification is pending.
