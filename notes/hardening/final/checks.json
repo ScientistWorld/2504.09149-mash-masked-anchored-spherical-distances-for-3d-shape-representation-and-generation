@@ -6,10 +6,8 @@
   "method_algebra": {
     "initial_plane": true,
     "mask_gradient": true,
-    "author_initialization": true,
-    "signed_inverse_radius": true,
-    "input_frame_roundtrip": true,
-    "author_loss_epsilon": true,
+    "dense_export_finite": true,
+    "reference_export_unchanged": true,
     "collapsed_ray_serialization": true,
     "interrupted_fit_rejected": true,
     "cache_binds_inputs": true
