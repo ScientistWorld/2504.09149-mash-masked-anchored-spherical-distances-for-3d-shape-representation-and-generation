@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final bundled audit from final code: MASH (paper-text procedure, interim step sizes) and baselines on train + hidden test, steps5/steps100/dense-export/denoise variants, noisy hybrid, shortcuts; publishes scores and reference."
+notes: "Resume final bundled audit after SLURM worker-drain preemption (same code; ~230 complete source/input-bound fits reused, remaining sparse/non-uniform test fits run fresh)."
