@@ -55,15 +55,15 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 0.00617701127006757,
-          "chamfer_l2": 4.577957939354464e-05,
-          "fscore": 0.9375469680978764,
-          "precision": 0.9315979999999999,
-          "recall": 0.9436164999999999,
-          "hausdorff": 0.048889735139993354,
-          "normal_consistency": 0.9910132170582768,
-          "normal_angle": 5.291033584212047,
-          "surface_thickness": 0.004045492904050726
+          "chamfer_l1": 0.006883825417751499,
+          "chamfer_l2": 7.168784799260708e-05,
+          "fscore": 0.8678063718331973,
+          "precision": 0.9230699999999998,
+          "recall": 0.8192225000000001,
+          "hausdorff": 0.06936974002834304,
+          "normal_consistency": 0.9839455480375211,
+          "normal_angle": 6.355959648365242,
+          "surface_thickness": 0.00405097508918156
         },
         "disk_splat": {
           "type": "baseline",
@@ -146,15 +146,15 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 0.00924186636507136,
-          "chamfer_l2": 0.00010885958244554054,
-          "fscore": 0.6471268910315208,
-          "precision": 0.5640560000000001,
-          "recall": 0.760342,
-          "hausdorff": 0.05238169715647526,
-          "normal_consistency": 0.9430272246059832,
-          "normal_angle": 15.343401863485022,
-          "surface_thickness": 0.010005733668124435
+          "chamfer_l1": 0.010174022240064168,
+          "chamfer_l2": 0.00015147850247947364,
+          "fscore": 0.6158396772808542,
+          "precision": 0.6600675,
+          "recall": 0.5777875,
+          "hausdorff": 0.07794500560040936,
+          "normal_consistency": 0.9308941304232932,
+          "normal_angle": 16.631920033888342,
+          "surface_thickness": 0.009011583405298711
         },
         "disk_splat": {
           "type": "baseline",
@@ -237,15 +237,15 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 0.012302444022122615,
-          "chamfer_l2": 0.0003685614640329479,
-          "fscore": 0.6677848057113656,
-          "precision": 0.7993755,
-          "recall": 0.5769005,
-          "hausdorff": 0.12350860460343335,
-          "normal_consistency": 0.9615310366130121,
-          "normal_angle": 10.613252244348669,
-          "surface_thickness": 0.006634226932341056
+          "chamfer_l1": 0.017416366484085778,
+          "chamfer_l2": 0.0006205230744526916,
+          "fscore": 0.41289465981058315,
+          "precision": 0.6796180640791448,
+          "recall": 0.2971395,
+          "hausdorff": 0.13078659808308593,
+          "normal_consistency": 0.8647268528380214,
+          "normal_angle": 25.034388328532145,
+          "surface_thickness": 0.008682889112022519
         },
         "disk_splat": {
           "type": "baseline",
@@ -328,15 +328,15 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 0.007193534171352012,
-          "chamfer_l2": 9.758929828079358e-05,
-          "fscore": 0.8808369293243923,
-          "precision": 0.9250195,
-          "recall": 0.8413115000000001,
-          "hausdorff": 0.10660617423556422,
-          "normal_consistency": 0.9879274577821014,
-          "normal_angle": 5.798957387469421,
-          "surface_thickness": 0.004399228715397512
+          "chamfer_l1": 0.010066519938333494,
+          "chamfer_l2": 0.0002940071595763295,
+          "fscore": 0.7724745833649194,
+          "precision": 0.920619,
+          "recall": 0.6664605,
+          "hausdorff": 0.1506861251095592,
+          "normal_consistency": 0.968156529245762,
+          "normal_angle": 7.37402319841005,
+          "surface_thickness": 0.004436228605053901
         },
         "disk_splat": {
           "type": "baseline",
