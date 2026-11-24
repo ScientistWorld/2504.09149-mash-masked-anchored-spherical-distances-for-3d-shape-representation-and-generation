@@ -97,7 +97,7 @@ def main():
                     save_array(path_for(x,'dense'),mash.export_surface(info.pop('model'),cfg,7,mode='dense'))
                     save_array(path_for(x),p)
                     path_for(x,'history').with_suffix('.json').write_text(json.dumps(info,indent=2)+'\n')
-                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],'lr',info['lr_ratio'],flush=True)
+                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],flush=True)
                 else:
                     print(c['id'],'resumed complete source/input-matched fit',flush=True)
             else:
@@ -109,7 +109,7 @@ def main():
                     p,info=mash.fit_mash(denoise(x),mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7)
                     save_array(path_for(x,'denoise_final'),p)
                     path_for(x,'denoise_history').with_suffix('.json').write_text(json.dumps(info,indent=2)+'\n')
-                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],'lr',info['lr_ratio'],flush=True)
+                    print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],flush=True)
                 else:
                     print(c['id'],'resumed complete source/input-matched denoised fit',flush=True)
             if kind=='repeatability' and index==0:
