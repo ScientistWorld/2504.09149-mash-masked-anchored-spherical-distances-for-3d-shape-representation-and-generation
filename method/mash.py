@@ -266,6 +266,17 @@ class MashConfig:
     max_steps: int = 2500
     boundary_to: str = "boundary"  # L_b target set: other anchors' mask-boundary samples (paper Eq. 18)
     stop_on_converge: bool = True  # False: record the convergence step but keep going (diagnostics only)
+    # Final value of the stage-2 boundary weight ramp. Paper text: 0 -> 1;
+    # authors' released PcdTrainer: boundary_connect_loss_weight_max = 0.1.
+    boundary_weight_max: float = 1.0
+    # How the fitted patches are sampled for the returned reconstruction.
+    #   "fibonacci": sample_dirs Fibonacci rays per anchor (random cap at max_output_points)
+    #   "paper_fps": 1000 rays per anchor, keep 80% of all samples by farthest point
+    #                sampling (supplement, "Optimization details")
+    #   "dense": export_dirs rays per anchor, one sample per export_voxel cell
+    export: str = "fibonacci"
+    export_dirs: int = 4096
+    export_voxel: float = 0.0025  # in the caller's (input) frame
 
 
 class MashModel(torch.nn.Module):
@@ -295,14 +306,20 @@ class MashModel(torch.nn.Module):
     def _patch_points(self, theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
         """World-space points of rays (theta, phi), each (M, n), Eq. (1), (8), (13)-(15)."""
 
+        return self._patch_points_subset(slice(0, self.M), theta, phi)
+
+    def _patch_points_subset(self, sub: slice, theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
+        """``_patch_points`` for the anchors ``sub`` (theta, phi have one row per anchor)."""
+
+        coeff = self.coeff[sub]
         basis = real_sh_basis_l2(theta, phi)
         # Authors' compiled toSHValues uses the positive part of the SH sum.
         # A softplus here changes both the represented surface and gradients.
-        dist = F.relu((basis * self.coeff[:, None, :]).sum(dim=-1))
+        dist = F.relu((basis * coeff[:, None, :]).sum(dim=-1))
         sin_t = torch.sin(theta)
         ray = torch.stack([sin_t * torch.cos(phi), sin_t * torch.sin(phi), torch.cos(theta)], dim=-1)
         local = dist[..., None] * ray
-        h = self.coeff[:, 0] * Y00
+        h = coeff[:, 0] * Y00
         zeros = torch.zeros_like(h)
         O = torch.stack([zeros, zeros, -h], dim=-1)[:, None, :]
         R2 = (2.0 * h).square()[:, None, None]
@@ -311,8 +328,8 @@ class MashModel(torch.nn.Module):
         # prevents their small-plane initialization and changes the surface.
         denominator = diff.square().sum(dim=-1, keepdim=True).clamp_min(torch.finfo(diff.dtype).tiny)
         fit_local = O + R2 / denominator * diff
-        rot = rotvec_to_matrix(self.rotvec)
-        return torch.einsum("aij,anj->ani", rot, fit_local) + self.anchor_pos[:, None, :]
+        rot = rotvec_to_matrix(self.rotvec[sub])
+        return torch.einsum("aij,anj->ani", rot, fit_local) + self.anchor_pos[sub][:, None, :]
 
     def interior(self, theta_pre: torch.Tensor | None = None, phi_pre: torch.Tensor | None = None):
         theta_pre = self.theta_pre if theta_pre is None else theta_pre
@@ -358,6 +375,67 @@ def sample_array(model: MashModel, cfg: MashConfig, seed: int) -> np.ndarray:
     return pred[np.sort(first)]
 
 
+def export_surface(model: MashModel, cfg: MashConfig, seed: int, translation: np.ndarray, scale: float,
+                   mode: str | None = None) -> np.ndarray:
+    """Points on the fitted MASH patches, returned in the input frame.
+
+    Only the sampling of the already-fitted representation differs between the
+    modes; the fitted parameters are the same.
+    """
+    mode = mode or cfg.export
+    to_input = lambda p: (p.astype(np.float64) / scale + translation)  # noqa: E731
+    if mode == "fibonacci":
+        pred = to_input(sample_array(model, cfg, seed))
+    elif mode == "paper_fps":
+        import fpsample
+
+        with torch.no_grad():
+            theta, phi = fibonacci_sphere(1000, model.anchor_pos.device)
+            pts, _ = model.interior(theta, phi)
+        pts = pts.double().cpu().numpy()
+        if not np.isfinite(pts).all():
+            raise RuntimeError("nonfinite MASH surface sample")
+        pts = np.unique(pts, axis=0)
+        keep = max(1, int(0.8 * len(pts)))
+        if keep < len(pts):
+            ids = fpsample.bucket_fps_kdline_sampling(pts.astype(np.float32), keep, h=7, start_idx=0)
+            pts = pts[np.sort(ids)]
+        pred = to_input(pts)
+    elif mode == "dense":
+        chunks = []
+        with torch.no_grad():
+            theta, phi = fibonacci_sphere(cfg.export_dirs, model.anchor_pos.device)
+            per = max(1, (1 << 22) // max(cfg.export_dirs, 1))
+            for s in range(0, model.M, per):
+                sub = slice(s, min(model.M, s + per))
+                phi_s = phi.expand(sub.stop - sub.start, -1)
+                alpha = mask_alpha(model.mask[sub], phi_s)
+                valid = theta[None, :] <= alpha
+                full = MashModel._patch_points_subset(model, sub, theta.expand_as(phi_s), phi_s)
+                chunks.append(full[valid].double().cpu().numpy())
+        pts = np.concatenate(chunks) if chunks else np.zeros((0, 3))
+        if not np.isfinite(pts).all():
+            raise RuntimeError("nonfinite MASH surface sample")
+        pts = to_input(pts)
+        # One representative per voxel (closest to the voxel centre) gives an
+        # approximately uniform sampling of the represented surface.
+        v = cfg.export_voxel
+        keys = np.floor(pts / v).astype(np.int64)
+        centre_dist = np.sum((pts - (keys + 0.5) * v) ** 2, axis=1)
+        order = np.argsort(centre_dist, kind="stable")
+        _, first = np.unique(keys[order], axis=0, return_index=True)
+        pts = pts[np.sort(order[first])]
+        if len(pts) > cfg.max_output_points:
+            g = np.random.default_rng(seed)
+            pts = pts[np.sort(g.choice(len(pts), cfg.max_output_points, replace=False))]
+        pred = pts
+    else:
+        raise ValueError(f"unknown export mode {mode!r}")
+    pred = pred.astype(np.float32)
+    _, first = np.unique(pred, axis=0, return_index=True)
+    return pred[np.sort(first)]
+
+
 # ---------------------------------------------------------------------------
 # Fitting
 # ---------------------------------------------------------------------------
@@ -371,6 +449,7 @@ def fit_mash(
     anchor_init: str = "fps",
     checkpoint_steps: set[int] | None = None,
     on_checkpoint: Callable[[int, np.ndarray], None] | None = None,
+    keep_model: bool = False,
 ) -> tuple[np.ndarray, dict]:
     torch.manual_seed(seed)
     gen = torch.Generator(device="cpu").manual_seed(seed)
@@ -407,9 +486,7 @@ def fit_mash(
     def export_samples():
         # All comparisons are in the original input frame. The transform is
         # estimated from inputs only, as in BaseTrainer.loadGTPoints.
-        pred = (sample_array(model, cfg, seed).astype(np.float64) / scale + translation).astype(np.float32)
-        _, first = np.unique(pred, axis=0, return_index=True)
-        return pred[np.sort(first)]
+        return export_surface(model, cfg, seed, translation, scale)
     delta = mean_nn_spacing(points)  # an input point is covered if a patch sample is this close
 
     stage, stage2_start = 1, None
@@ -424,7 +501,7 @@ def fit_mash(
         for group, base_lr in zip(opt.param_groups, base_lrs):
             group['lr'] = base_lr * lr_ratio * warmup
         wc = 0.5 + 0.5 * min(step / max(cfg.wc_ramp_steps, 1), 1.0)
-        wb = 0.0 if stage == 1 else min((step - stage2_start) / max(cfg.wb_ramp_steps, 1), 1.0)
+        wb = 0.0 if stage == 1 else cfg.boundary_weight_max * min((step - stage2_start) / max(cfg.wb_ramp_steps, 1), 1.0)
 
         P, p_ids = model.interior()
         # Authors' trainStep fits BOTH boundary and interior samples to Q.
@@ -473,7 +550,7 @@ def fit_mash(
 
         if stage == 1 and covered >= cfg.coverage_target:
             stage, stage2_start = 2, step + 1
-        elif stage == 2 and wb >= 1.0 and wc >= 1.0:
+        elif stage == 2 and wb >= cfg.boundary_weight_max and wc >= 1.0:
             window.append(float(loss))
             if len(window) == cfg.converge_window:
                 cur = sum(window) / len(window)
@@ -505,6 +582,9 @@ def fit_mash(
         "lr_ratio": lr_ratio,
         "history": history,
     }
+    if keep_model:  # callers that re-sample the fitted patches (not JSON-serialisable)
+        info["model"] = model
+        info["frame"] = (translation, scale)
     return pred, info
 
 
