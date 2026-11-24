@@ -19,6 +19,8 @@ from method import mash
 from baseline.disk_splat import splat
 CACHE=ROOT/'outputs'/'hardening_final'/'cache'
 VERSION=hashlib.sha256((ROOT/'method/mash.py').read_bytes()+Path(__file__).read_bytes()).hexdigest()[:16]
+# Checkpoint exports of one reference trajectory; 'final' must stay last.
+REFERENCE_STEPS=['5','100','dense','final']
 
 def path_for(x, step='final'):
     h=hashlib.sha256(np.ascontiguousarray(x,dtype=np.float32).tobytes()).hexdigest()
@@ -83,20 +85,23 @@ def main():
     for index,c in enumerate(cases):
         x=np.load(c['input']).astype(np.float32)
         kind=args.kind
-        if kind in ['reference','prune','steps5','steps100','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','denoise_noisy']:
+        if kind in ['reference','prune','steps5','steps100','dense_export','hybrid','duplicate_ref','jitter_ref','shell_ref','plain','leak','repeatability','denoise_noisy']:
             if kind=='reference':
-                p=cached_fit(x,['5','100','final'])
+                p=cached_fit(x,REFERENCE_STEPS)
                 if p is None:
                     def checkpoint(step,p): save_array(path_for(x,str(step)),p)
-                    p,info=mash.fit_mash(x,mash.MashConfig(),os.environ.get('MASH_DEVICE','cuda'),seed=7,
-                                        checkpoint_steps={5,100},on_checkpoint=checkpoint)
+                    cfg=mash.MashConfig()
+                    p,info=mash.fit_mash(x,cfg,os.environ.get('MASH_DEVICE','cuda'),seed=7,
+                                        checkpoint_steps={5,100},on_checkpoint=checkpoint,keep_model=True)
+                    # Same fitted parameters, sampled densely (variant mash_dense_export).
+                    save_array(path_for(x,'dense'),mash.export_surface(info.pop('model'),cfg,7,mode='dense'))
                     save_array(path_for(x),p)
                     path_for(x,'history').with_suffix('.json').write_text(json.dumps(info,indent=2)+'\n')
                     print(c['id'],info['steps'],info['converged'],'stage2',info['stage2_start'],'lr',info['lr_ratio'],flush=True)
                 else:
                     print(c['id'],'resumed complete source/input-matched fit',flush=True)
             else:
-                checkpoint_step = {'steps5':'5','steps100':'100'}.get(kind,'final')
+                checkpoint_step = {'steps5':'5','steps100':'100','dense_export':'dense'}.get(kind,'final')
                 p=np.load(path_for(x,checkpoint_step))
             if kind=='denoise_noisy' and args.experiment=='procedural_noisy_reconstruction':
                 p=cached_fit(x,['denoise_final'])

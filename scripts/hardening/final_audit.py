@@ -57,9 +57,9 @@ def report_resume_inventory():
     cache=ROOT/'outputs/hardening_final/cache'
     saved={step:{p.name[len(version)+1:-len('_'+step+'.npy')]
                  for p in cache.glob(version+'_*_'+step+'.npy')}
-           for step in ['5','100','final','denoise_final']}
+           for step in ['5','100','dense','final','denoise_final']}
     print('Resume inventory (source/input-bound arrays; validated before reuse): '+
-          json.dumps(dict(reference_fits=len(saved['5']&saved['100']&saved['final']),
+          json.dumps(dict(reference_fits=len(saved['5']&saved['100']&saved['dense']&saved['final']),
                           denoised_fits=len(saved['denoise_final']))),flush=True)
 
 def main():
@@ -83,7 +83,7 @@ def main():
         mains.append(register(name,['python','-m','baseline.'+name,'--input-manifest','{inputs}',
                                     '--output-dir','{outputs}','--experiment','{experiment}'],True))
     train_variants=[register('mash_prune',command('prune')),register('mash_steps5',command('steps5')),
-                    register('mash_steps100',command('steps100')),
+                    register('mash_steps100',command('steps100')),register('mash_dense_export',command('dense_export')),
                     register('mash_denoise_noisy',command('denoise_noisy'))]
     print('Starting paired train audit; complete fits resume, metrics are recomputed.',flush=True)
     train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
