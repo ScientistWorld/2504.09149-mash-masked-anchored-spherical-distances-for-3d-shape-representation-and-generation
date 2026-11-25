@@ -85,9 +85,25 @@ def main():
     train_variants=[register('mash_prune',command('prune')),register('mash_steps5',command('steps5')),
                     register('mash_steps100',command('steps100')),register('mash_dense_export',command('dense_export')),
                     register('mash_denoise_noisy',command('denoise_noisy'))]
-    print('Starting paired train audit; complete fits resume, metrics are recomputed.',flush=True)
-    train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
+    # A completed train phase is reused after a scheduler preemption only if
+    # every source it depends on is byte-identical (fits are input-bound too).
+    stamp=hashlib.sha256(b''.join(path.read_bytes() for path in sorted(
+        [ROOT/'method/mash.py',ROOT/'scripts/hardening/final_commands.py',ROOT/'data/procedural_shapes.py']
+        +list((ROOT/'eval/train').glob('*.py'))+list((ROOT/'baseline').glob('*.py'))))).hexdigest()
+    stamp_file=NOTES/'train_all.stamp'
+    names={p.name for p in mains+train_variants}
+    train=None
+    if stamp_file.is_file() and stamp_file.read_text().strip()==stamp and (NOTES/'train_all.json').is_file():
+        train=json.loads((NOTES/'train_all.json').read_text())
+        if {n for e in train['experiments'].values() for n in e['results']}!=names:
+            train=None
+        else:
+            print('Reusing the completed train phase (identical sources).',flush=True)
+    if train is None:
+        print('Starting paired train audit; complete fits resume, metrics are recomputed.',flush=True)
+        train=TR.evaluate(mains+train_variants,list(TR.EXPERIMENTS),NOTES/'train_all.json',merge=False,reuse=False)
     require_main_success(train,TR.EXPERIMENTS)
+    stamp_file.write_text(stamp+'\n')
     test_variants=train_variants[:]
     for name,kind in [('noisy_splat_hybrid','hybrid'),('audit_repeatability','repeatability'),
                       ('shortcut_duplicate_ref','duplicate_ref'),('shortcut_jitter_ref','jitter_ref'),
