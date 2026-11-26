@@ -62,6 +62,41 @@ def report_resume_inventory():
           json.dumps(dict(reference_fits=len(saved['5']&saved['100']&saved['dense']&saved['final']),
                           denoised_fits=len(saved['denoise_final']))),flush=True)
 
+def test_phase(runs,stamp):
+    """Hidden-test audit, one experiment at a time so a scheduler preemption
+    loses at most one experiment. Each finished experiment is reused only when
+    every source and the run list are unchanged. A run that fails anywhere is
+    then failed in all four experiments, exactly as one combined call would."""
+    from eval.test.metrics import failure_metrics
+    names=sorted(p.name for p in runs)
+    tstamp=hashlib.sha256((stamp+json.dumps(names)).encode()+b''.join(path.read_bytes() for path in sorted(
+        list((ROOT/'eval/test').glob('*.py'))+[ROOT/'scripts/hardening/shortcuts.py']))).hexdigest()
+    parts={}
+    for e in TE.EXPERIMENTS:
+        out,sf=NOTES/f'test_{e}.json',NOTES/f'test_{e}.stamp'
+        if sf.is_file() and sf.read_text().strip()==tstamp and out.is_file():
+            print(f'Reusing the completed hidden-test experiment {e} (identical sources).',flush=True)
+            parts[e]=json.loads(out.read_text())
+            continue
+        parts[e]=TE.evaluate(runs,[e],out,merge=False)
+        sf.write_text(tstamp+'\n')
+    merged=copy.deepcopy(parts[TE.EXPERIMENTS[0]])
+    merged['evaluation']['num_cases']={}
+    for e,part in parts.items():
+        for key in ['experiments','per_case','status','input_reference']:
+            merged[key][e]=part[key][e]
+        merged['evaluation']['num_cases'][e]=part['evaluation']['num_cases'][e]
+    for name in names:
+        bad=[e for e in TE.EXPERIMENTS if merged['status'][e][name]['failed']]
+        if bad:
+            reason=f"{bad[0]}: {merged['status'][bad[0]][name]['reason']}"
+            for e in TE.EXPERIMENTS:
+                merged['experiments'][e]['results'][name]=failure_metrics()
+                merged['per_case'][e][name]=[]
+                merged['status'][e][name]=dict(failed=True,reason=reason,seconds=0.)
+    dump(NOTES/'test_all.json',merged)
+    return merged
+
 def main():
     NOTES.mkdir(parents=True,exist_ok=True)
     report_resume_inventory()
@@ -117,7 +152,7 @@ def main():
     os.environ['RECON_AUDIT_CAPTURE']='1'
     os.environ['RECON_AUDIT_CAPTURE_NAMES']=','.join(REFS)
     print('Starting paired hidden-test audit and affected shortcuts.',flush=True)
-    test=TE.evaluate(mains+test_variants,list(TE.EXPERIMENTS),NOTES/'test_all.json',merge=False)
+    test=test_phase(mains+test_variants,stamp)
     require_main_success(test,TE.EXPERIMENTS)
     # Audit scores, including failures, remain in NOTES. Publish a new scientific
     # reference only after every reference and baseline run completed successfully.

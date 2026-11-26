@@ -237,7 +237,7 @@ def evaluate(run_dirs: list[Path], experiments: list[str], output: Path, merge: 
                 if outcome['status']['failed']:
                     failed_runs.add(name)
                     fail_run(scores, name, outcome['status']['reason'])
-                elif set(pending[name]) == set(EXPERIMENTS):
+                elif set(pending[name]) == set(experiments):
                     # Publish a complete successful run atomically. An interruption earlier
                     # leaves worst numbers in every experiment, including finished ones.
                     for done_exp, done in pending[name].items():
