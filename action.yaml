@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume final bundled audit after a stalled/preempted run; hidden test now checkpointed per experiment; cached complete fits reused."
+notes: "Resume final audit after worker-node death: train phase and three hidden-test experiments reused from identical sources; only the non-uniform hidden test (all fits cached) remains, then publication."
