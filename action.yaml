@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume final bundled audit after a second SLURM worker-drain preemption (same method/commands; cached complete fits reused; train phase now checkpointed)."
+notes: "Resume final bundled audit after a stalled/preempted run; hidden test now checkpointed per experiment; cached complete fits reused."

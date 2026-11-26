@@ -1104,7 +1104,7 @@
       },
       "audit_repeatability": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_duplicate_ref": {
@@ -1159,7 +1159,7 @@
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_3w_7hnz5/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_e_81odvv/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -1211,7 +1211,7 @@
       },
       "audit_repeatability": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_duplicate_ref": {
@@ -1266,7 +1266,7 @@
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_3w_7hnz5/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_e_81odvv/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -1318,7 +1318,7 @@
       },
       "audit_repeatability": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_duplicate_ref": {
@@ -1373,7 +1373,7 @@
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_3w_7hnz5/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_e_81odvv/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -1425,7 +1425,7 @@
       },
       "audit_repeatability": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_duplicate_ref": {
@@ -1480,7 +1480,7 @@
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_3w_7hnz5/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_e_81odvv/pred/shortcut_missing_case/procedural_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     }
