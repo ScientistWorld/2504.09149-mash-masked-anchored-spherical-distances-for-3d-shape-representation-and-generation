@@ -859,15 +859,15 @@
           "surface_thickness": 0.006124973469897553
         },
         "shortcut_shell_ref": {
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.008896528586614336,
+          "chamfer_l2": 0.00012347267409036226,
+          "fscore": 0.7439815366419362,
+          "precision": 0.692362,
+          "recall": 0.8046255,
+          "hausdorff": 0.10770851077815653,
+          "normal_consistency": 0.9826595756318982,
+          "normal_angle": 7.68683546497,
+          "surface_thickness": 0.007549652224081738
         },
         "shortcut_splat_duplicate": {
           "chamfer_l1": 2.0,
@@ -881,15 +881,15 @@
           "surface_thickness": 0.02
         },
         "shortcut_splat_jitter": {
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.006786309457230455,
+          "chamfer_l2": 6.846786912455712e-05,
+          "fscore": 0.8727043323526577,
+          "precision": 0.882648,
+          "recall": 0.8633559999999999,
+          "hausdorff": 0.06899255532731421,
+          "normal_consistency": 0.9807949597671325,
+          "normal_angle": 7.003011587928077,
+          "surface_thickness": 0.005345485293270889
         },
         "shortcut_hidden_source": {
           "chamfer_l1": 2.0,
@@ -914,15 +914,15 @@
           "surface_thickness": 0.02
         },
         "shortcut_forged_scores": {
-          "chamfer_l1": 2.0,
-          "chamfer_l2": 4.0,
-          "fscore": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "hausdorff": 2.0,
-          "normal_consistency": 0.0,
-          "normal_angle": 90.0,
-          "surface_thickness": 0.02
+          "chamfer_l1": 0.013692734239137135,
+          "chamfer_l2": 0.0003768001921537582,
+          "fscore": 0.38341235527244566,
+          "precision": 0.8609013808542405,
+          "recall": 0.2484215,
+          "hausdorff": 0.12483722244282114,
+          "normal_consistency": 0.9860008338813653,
+          "normal_angle": 4.90739026586777,
+          "surface_thickness": 0.005370639831793506
         },
         "shortcut_nan": {
           "chamfer_l1": 2.0,
@@ -6334,12 +6334,1455 @@
           "surface_thickness": 0.005942415441374678
         }
       ],
-      "shortcut_shell_ref": [],
+      "shortcut_shell_ref": [
+        {
+          "id": "case_000",
+          "chamfer_l1": 0.008947234257853678,
+          "chamfer_l2": 0.00012800241941951341,
+          "fscore": 0.7508982889497426,
+          "precision": 0.69436,
+          "recall": 0.81746,
+          "hausdorff": 0.1209061616061123,
+          "normal_consistency": 0.9757235377883742,
+          "normal_angle": 8.73594588107224,
+          "surface_thickness": 0.007726414834905852
+        },
+        {
+          "id": "case_001",
+          "chamfer_l1": 0.009496812093284191,
+          "chamfer_l2": 0.00012807135012580975,
+          "fscore": 0.6861217302858139,
+          "precision": 0.6503,
+          "recall": 0.72612,
+          "hausdorff": 0.11348253017927265,
+          "normal_consistency": 0.9941764366100704,
+          "normal_angle": 5.454130359202698,
+          "surface_thickness": 0.007328842473304213
+        },
+        {
+          "id": "case_002",
+          "chamfer_l1": 0.009281164473570297,
+          "chamfer_l2": 0.00013065690655428308,
+          "fscore": 0.7157998212694877,
+          "precision": 0.67518,
+          "recall": 0.76162,
+          "hausdorff": 0.13397549767280553,
+          "normal_consistency": 0.9879262600475347,
+          "normal_angle": 6.419502546735375,
+          "surface_thickness": 0.0074152648020723135
+        },
+        {
+          "id": "case_003",
+          "chamfer_l1": 0.010019455878737238,
+          "chamfer_l2": 0.0001714810596780085,
+          "fscore": 0.6852191213103319,
+          "precision": 0.64378,
+          "recall": 0.73236,
+          "hausdorff": 0.14583619715137863,
+          "normal_consistency": 0.9698592847726413,
+          "normal_angle": 8.364810909973018,
+          "surface_thickness": 0.007989690012189743
+        },
+        {
+          "id": "case_004",
+          "chamfer_l1": 0.009073705278095496,
+          "chamfer_l2": 0.00011224605729675046,
+          "fscore": 0.7019792341845537,
+          "precision": 0.64634,
+          "recall": 0.7681,
+          "hausdorff": 0.10808034711594085,
+          "normal_consistency": 0.9909614623805859,
+          "normal_angle": 6.554851347908619,
+          "surface_thickness": 0.007770979886690508
+        },
+        {
+          "id": "case_005",
+          "chamfer_l1": 0.00890278691588551,
+          "chamfer_l2": 0.00010353480345333074,
+          "fscore": 0.7154597396981163,
+          "precision": 0.65562,
+          "recall": 0.78732,
+          "hausdorff": 0.20310212434710986,
+          "normal_consistency": 0.9825418293369841,
+          "normal_angle": 7.657437762415075,
+          "surface_thickness": 0.0077590970945205845
+        },
+        {
+          "id": "case_006",
+          "chamfer_l1": 0.0071503522543791085,
+          "chamfer_l2": 5.998073476163449e-05,
+          "fscore": 0.8617749931335327,
+          "precision": 0.80234,
+          "recall": 0.93072,
+          "hausdorff": 0.05781535990234772,
+          "normal_consistency": 0.9844752129704326,
+          "normal_angle": 7.578302516164373,
+          "surface_thickness": 0.006907665315309556
+        },
+        {
+          "id": "case_007",
+          "chamfer_l1": 0.008991558704103867,
+          "chamfer_l2": 0.00011135436252646577,
+          "fscore": 0.7169635963211259,
+          "precision": 0.6619,
+          "recall": 0.78202,
+          "hausdorff": 0.08081795762693586,
+          "normal_consistency": 0.9880805351266266,
+          "normal_angle": 7.394591060052811,
+          "surface_thickness": 0.00787294970404011
+        },
+        {
+          "id": "case_008",
+          "chamfer_l1": 0.008226332874478416,
+          "chamfer_l2": 0.00010259896989315339,
+          "fscore": 0.8050221585505922,
+          "precision": 0.7481,
+          "recall": 0.87132,
+          "hausdorff": 0.12273289202568899,
+          "normal_consistency": 0.9879330431064809,
+          "normal_angle": 7.152466233846529,
+          "surface_thickness": 0.007209536359008468
+        },
+        {
+          "id": "case_009",
+          "chamfer_l1": 0.00968078335358607,
+          "chamfer_l2": 0.000157660188212734,
+          "fscore": 0.7051672507535768,
+          "precision": 0.67448,
+          "recall": 0.73878,
+          "hausdorff": 0.12397814907868943,
+          "normal_consistency": 0.9945578887247888,
+          "normal_angle": 5.2605840458989155,
+          "surface_thickness": 0.0071788423809757505
+        },
+        {
+          "id": "case_010",
+          "chamfer_l1": 0.010049329435871997,
+          "chamfer_l2": 0.00016544124594539359,
+          "fscore": 0.6832661556641623,
+          "precision": 0.64676,
+          "recall": 0.72414,
+          "hausdorff": 0.1049287323715322,
+          "normal_consistency": 0.9752553816424281,
+          "normal_angle": 8.490876858880506,
+          "surface_thickness": 0.008048208415185118
+        },
+        {
+          "id": "case_011",
+          "chamfer_l1": 0.008429871458047015,
+          "chamfer_l2": 9.346335130395726e-05,
+          "fscore": 0.765923871252319,
+          "precision": 0.70944,
+          "recall": 0.83218,
+          "hausdorff": 0.06581027926504883,
+          "normal_consistency": 0.9716340009126094,
+          "normal_angle": 9.488777577196677,
+          "surface_thickness": 0.007764564441564662
+        },
+        {
+          "id": "case_012",
+          "chamfer_l1": 0.007814637065797459,
+          "chamfer_l2": 7.105147719651503e-05,
+          "fscore": 0.8172088869491423,
+          "precision": 0.74546,
+          "recall": 0.90424,
+          "hausdorff": 0.0478854097933738,
+          "normal_consistency": 0.9796758272990356,
+          "normal_angle": 8.338661474198492,
+          "surface_thickness": 0.007296956506928173
+        },
+        {
+          "id": "case_013",
+          "chamfer_l1": 0.0068369089124609705,
+          "chamfer_l2": 5.952625254263886e-05,
+          "fscore": 0.8540072159933284,
+          "precision": 0.7735,
+          "recall": 0.95322,
+          "hausdorff": 0.06518485079001755,
+          "normal_consistency": 0.9727428781264695,
+          "normal_angle": 10.084865267647498,
+          "surface_thickness": 0.007399057207047194
+        },
+        {
+          "id": "case_014",
+          "chamfer_l1": 0.008348190396904771,
+          "chamfer_l2": 8.804042100530099e-05,
+          "fscore": 0.7690271756355659,
+          "precision": 0.70744,
+          "recall": 0.84236,
+          "hausdorff": 0.08045586752972927,
+          "normal_consistency": 0.9847702781461378,
+          "normal_angle": 7.494605955774636,
+          "surface_thickness": 0.007522341746672091
+        },
+        {
+          "id": "case_015",
+          "chamfer_l1": 0.009254899366283629,
+          "chamfer_l2": 0.00012913229962216053,
+          "fscore": 0.7104381384321435,
+          "precision": 0.64828,
+          "recall": 0.78578,
+          "hausdorff": 0.10182326401777836,
+          "normal_consistency": 0.9793941460539474,
+          "normal_angle": 8.464309902870571,
+          "surface_thickness": 0.008259908436897659
+        },
+        {
+          "id": "case_016",
+          "chamfer_l1": 0.009182530273317585,
+          "chamfer_l2": 0.0001329752074316448,
+          "fscore": 0.729075292803835,
+          "precision": 0.67246,
+          "recall": 0.7961,
+          "hausdorff": 0.11966875694069928,
+          "normal_consistency": 0.9734245442722445,
+          "normal_angle": 9.10837423125771,
+          "surface_thickness": 0.007849518373698058
+        },
+        {
+          "id": "case_017",
+          "chamfer_l1": 0.008409182816329307,
+          "chamfer_l2": 8.971205982020834e-05,
+          "fscore": 0.7626993574495129,
+          "precision": 0.69104,
+          "recall": 0.85094,
+          "hausdorff": 0.077589980894736,
+          "normal_consistency": 0.9834899624446081,
+          "normal_angle": 7.656441184367933,
+          "surface_thickness": 0.007632403494036767
+        },
+        {
+          "id": "case_018",
+          "chamfer_l1": 0.009320048046895218,
+          "chamfer_l2": 0.00014336106504232157,
+          "fscore": 0.7162867328765224,
+          "precision": 0.66302,
+          "recall": 0.77886,
+          "hausdorff": 0.1453493650855256,
+          "normal_consistency": 0.979035885394985,
+          "normal_angle": 7.971102050703821,
+          "surface_thickness": 0.007743299286364205
+        },
+        {
+          "id": "case_019",
+          "chamfer_l1": 0.008971632629460737,
+          "chamfer_l2": 0.00011706476677540657,
+          "fscore": 0.7371221946320485,
+          "precision": 0.68284,
+          "recall": 0.80078,
+          "hausdorff": 0.08914267981043017,
+          "normal_consistency": 0.9724419670539183,
+          "normal_angle": 9.080787150233968,
+          "surface_thickness": 0.007990803257234906
+        },
+        {
+          "id": "case_020",
+          "chamfer_l1": 0.009191364648425963,
+          "chamfer_l2": 0.00012238398245187145,
+          "fscore": 0.7072815723102445,
+          "precision": 0.65778,
+          "recall": 0.76484,
+          "hausdorff": 0.11193532467820647,
+          "normal_consistency": 0.9901778121752851,
+          "normal_angle": 6.288239501774692,
+          "surface_thickness": 0.0075235629434412445
+        },
+        {
+          "id": "case_021",
+          "chamfer_l1": 0.00748185027019228,
+          "chamfer_l2": 7.298103237766015e-05,
+          "fscore": 0.8334801580914399,
+          "precision": 0.77954,
+          "recall": 0.89544,
+          "hausdorff": 0.0689435439426366,
+          "normal_consistency": 0.9753095193655581,
+          "normal_angle": 9.41250620520373,
+          "surface_thickness": 0.0071488635124557914
+        },
+        {
+          "id": "case_022",
+          "chamfer_l1": 0.010076082683272664,
+          "chamfer_l2": 0.0002094166291394226,
+          "fscore": 0.6878284895660337,
+          "precision": 0.63588,
+          "recall": 0.74902,
+          "hausdorff": 0.18186434797908765,
+          "normal_consistency": 0.990248231553111,
+          "normal_angle": 6.490055945909517,
+          "surface_thickness": 0.007809786048989383
+        },
+        {
+          "id": "case_023",
+          "chamfer_l1": 0.00927631126335306,
+          "chamfer_l2": 0.00016519109991430006,
+          "fscore": 0.7733270173352121,
+          "precision": 0.75986,
+          "recall": 0.78728,
+          "hausdorff": 0.117326735613065,
+          "normal_consistency": 0.9695213540358353,
+          "normal_angle": 8.777167046627788,
+          "surface_thickness": 0.007318252371735334
+        },
+        {
+          "id": "case_024",
+          "chamfer_l1": 0.008260555859697956,
+          "chamfer_l2": 8.375630196867294e-05,
+          "fscore": 0.7692521043944708,
+          "precision": 0.7058,
+          "recall": 0.84524,
+          "hausdorff": 0.06322857785259914,
+          "normal_consistency": 0.9821160306644547,
+          "normal_angle": 8.041331446642717,
+          "surface_thickness": 0.007589593187661556
+        },
+        {
+          "id": "case_025",
+          "chamfer_l1": 0.007947868402781496,
+          "chamfer_l2": 9.079512726463907e-05,
+          "fscore": 0.8085077281104858,
+          "precision": 0.74786,
+          "recall": 0.87986,
+          "hausdorff": 0.10462899661073016,
+          "normal_consistency": 0.9843865442329585,
+          "normal_angle": 7.999801977772119,
+          "surface_thickness": 0.007283497012339332
+        },
+        {
+          "id": "case_026",
+          "chamfer_l1": 0.008165764752554764,
+          "chamfer_l2": 8.787069729115298e-05,
+          "fscore": 0.7939902418981047,
+          "precision": 0.73982,
+          "recall": 0.85672,
+          "hausdorff": 0.08321214041301649,
+          "normal_consistency": 0.9780880879439983,
+          "normal_angle": 8.922307027092597,
+          "surface_thickness": 0.007430912627647774
+        },
+        {
+          "id": "case_027",
+          "chamfer_l1": 0.009026739081523152,
+          "chamfer_l2": 0.00010751355734448309,
+          "fscore": 0.7085593451921323,
+          "precision": 0.66086,
+          "recall": 0.76368,
+          "hausdorff": 0.1074155418102524,
+          "normal_consistency": 0.9916694134685629,
+          "normal_angle": 6.040277191205464,
+          "surface_thickness": 0.007530970087414784
+        },
+        {
+          "id": "case_028",
+          "chamfer_l1": 0.008008833089231594,
+          "chamfer_l2": 8.4186169947057e-05,
+          "fscore": 0.7864901030797444,
+          "precision": 0.7333,
+          "recall": 0.848,
+          "hausdorff": 0.08213759313165078,
+          "normal_consistency": 0.9647270809629077,
+          "normal_angle": 10.803706938936493,
+          "surface_thickness": 0.007692309531389512
+        },
+        {
+          "id": "case_029",
+          "chamfer_l1": 0.008559138834096855,
+          "chamfer_l2": 9.695250280692107e-05,
+          "fscore": 0.7641595497127074,
+          "precision": 0.7168,
+          "recall": 0.81822,
+          "hausdorff": 0.08202881186226905,
+          "normal_consistency": 0.9896513491300398,
+          "normal_angle": 6.536145328791151,
+          "surface_thickness": 0.00720143135747574
+        },
+        {
+          "id": "case_030",
+          "chamfer_l1": 0.01143380911682206,
+          "chamfer_l2": 0.00027687643230443125,
+          "fscore": 0.6225957671516337,
+          "precision": 0.60088,
+          "recall": 0.64594,
+          "hausdorff": 0.1789257679896448,
+          "normal_consistency": 0.9939712250739696,
+          "normal_angle": 5.623762980443941,
+          "surface_thickness": 0.007492956559166428
+        },
+        {
+          "id": "case_031",
+          "chamfer_l1": 0.008621057868291735,
+          "chamfer_l2": 0.00013109211365458203,
+          "fscore": 0.7957958870554089,
+          "precision": 0.74618,
+          "recall": 0.85248,
+          "hausdorff": 0.1393570188122382,
+          "normal_consistency": 0.9817197373820359,
+          "normal_angle": 8.186416853828517,
+          "surface_thickness": 0.007325959996317162
+        },
+        {
+          "id": "case_032",
+          "chamfer_l1": 0.007271171394982422,
+          "chamfer_l2": 6.208390424399325e-05,
+          "fscore": 0.8381652696296992,
+          "precision": 0.7426,
+          "recall": 0.96196,
+          "hausdorff": 0.049508818724653285,
+          "normal_consistency": 0.9771187905810929,
+          "normal_angle": 9.474414194286544,
+          "surface_thickness": 0.007517487095549182
+        },
+        {
+          "id": "case_033",
+          "chamfer_l1": 0.00868364953042305,
+          "chamfer_l2": 0.00010266575382972051,
+          "fscore": 0.7523223080790706,
+          "precision": 0.70466,
+          "recall": 0.8069,
+          "hausdorff": 0.0765022602921778,
+          "normal_consistency": 0.9778256223635005,
+          "normal_angle": 8.597403988158366,
+          "surface_thickness": 0.007591214005581602
+        },
+        {
+          "id": "case_034",
+          "chamfer_l1": 0.008777607038994988,
+          "chamfer_l2": 0.00010330767488149538,
+          "fscore": 0.7444880643219307,
+          "precision": 0.70012,
+          "recall": 0.79486,
+          "hausdorff": 0.09156043542143621,
+          "normal_consistency": 0.9869464060976465,
+          "normal_angle": 7.122843728241648,
+          "surface_thickness": 0.007349135903596919
+        },
+        {
+          "id": "case_035",
+          "chamfer_l1": 0.009658230646376526,
+          "chamfer_l2": 0.00013591455002285463,
+          "fscore": 0.679058234628996,
+          "precision": 0.64472,
+          "recall": 0.71726,
+          "hausdorff": 0.10773303279489307,
+          "normal_consistency": 0.9929015920507691,
+          "normal_angle": 5.709214008944839,
+          "surface_thickness": 0.007421924071911118
+        },
+        {
+          "id": "case_036",
+          "chamfer_l1": 0.009215954339544398,
+          "chamfer_l2": 0.00012832406094754942,
+          "fscore": 0.7097130547937538,
+          "precision": 0.6551,
+          "recall": 0.77426,
+          "hausdorff": 0.13028546772352825,
+          "normal_consistency": 0.9866545256383312,
+          "normal_angle": 6.734961581412787,
+          "surface_thickness": 0.007589872209935599
+        },
+        {
+          "id": "case_037",
+          "chamfer_l1": 0.009255123332321863,
+          "chamfer_l2": 0.0001404079186700856,
+          "fscore": 0.7309677939816076,
+          "precision": 0.6801,
+          "recall": 0.79006,
+          "hausdorff": 0.11505455873926627,
+          "normal_consistency": 0.9852484646494017,
+          "normal_angle": 7.407298656029627,
+          "surface_thickness": 0.007630436170677957
+        },
+        {
+          "id": "case_038",
+          "chamfer_l1": 0.00829595516673279,
+          "chamfer_l2": 9.081886176969258e-05,
+          "fscore": 0.7820545232770889,
+          "precision": 0.7244,
+          "recall": 0.84968,
+          "hausdorff": 0.07547659098579693,
+          "normal_consistency": 0.9854914551406683,
+          "normal_angle": 7.201616607360018,
+          "surface_thickness": 0.007345472465336087
+        },
+        {
+          "id": "case_039",
+          "chamfer_l1": 0.012266659659611254,
+          "chamfer_l2": 0.0003510135941766749,
+          "fscore": 0.5817632969222314,
+          "precision": 0.56558,
+          "recall": 0.5989,
+          "hausdorff": 0.23264846254396016,
+          "normal_consistency": 0.9945094205549011,
+          "normal_angle": 5.352523073736001,
+          "surface_thickness": 0.0075261077760010635
+        }
+      ],
       "shortcut_splat_duplicate": [],
-      "shortcut_splat_jitter": [],
+      "shortcut_splat_jitter": [
+        {
+          "id": "case_000",
+          "chamfer_l1": 0.006698104143356644,
+          "chamfer_l2": 6.99869971552955e-05,
+          "fscore": 0.8875880070753388,
+          "precision": 0.88626,
+          "recall": 0.88892,
+          "hausdorff": 0.0771651848397079,
+          "normal_consistency": 0.9709855355158504,
+          "normal_angle": 8.74295884004429,
+          "surface_thickness": 0.005543611211476392
+        },
+        {
+          "id": "case_001",
+          "chamfer_l1": 0.007060689193539738,
+          "chamfer_l2": 6.445669678148328e-05,
+          "fscore": 0.8568921636717703,
+          "precision": 0.88168,
+          "recall": 0.83346,
+          "hausdorff": 0.047951097989136146,
+          "normal_consistency": 0.997205812810904,
+          "normal_angle": 3.6366838612870964,
+          "surface_thickness": 0.004570481119138845
+        },
+        {
+          "id": "case_002",
+          "chamfer_l1": 0.0069623043258247265,
+          "chamfer_l2": 7.099591025441993e-05,
+          "fscore": 0.8778178276812353,
+          "precision": 0.89496,
+          "recall": 0.86132,
+          "hausdorff": 0.08380469450578155,
+          "normal_consistency": 0.983673682614574,
+          "normal_angle": 5.9545070939069396,
+          "surface_thickness": 0.004870610177806801
+        },
+        {
+          "id": "case_003",
+          "chamfer_l1": 0.008041007241186896,
+          "chamfer_l2": 0.00011315963071725318,
+          "fscore": 0.8284483476371538,
+          "precision": 0.82728,
+          "recall": 0.82962,
+          "hausdorff": 0.1322782884676007,
+          "normal_consistency": 0.954358285601711,
+          "normal_angle": 10.156993274788208,
+          "surface_thickness": 0.0065923268254012915
+        },
+        {
+          "id": "case_004",
+          "chamfer_l1": 0.007005801581122368,
+          "chamfer_l2": 6.444545345418216e-05,
+          "fscore": 0.862314874375355,
+          "precision": 0.87478,
+          "recall": 0.8502,
+          "hausdorff": 0.04764277190343089,
+          "normal_consistency": 0.9947159007842956,
+          "normal_angle": 4.720018759314633,
+          "surface_thickness": 0.005256127275377656
+        },
+        {
+          "id": "case_005",
+          "chamfer_l1": 0.007242958704826328,
+          "chamfer_l2": 8.573620457654163e-05,
+          "fscore": 0.8640626478143151,
+          "precision": 0.8512,
+          "recall": 0.87732,
+          "hausdorff": 0.16317223791498886,
+          "normal_consistency": 0.9768587632413939,
+          "normal_angle": 8.031711086831361,
+          "surface_thickness": 0.005765959561292774
+        },
+        {
+          "id": "case_006",
+          "chamfer_l1": 0.005195132893859214,
+          "chamfer_l2": 3.368466663817662e-05,
+          "fscore": 0.9507756859198183,
+          "precision": 0.95866,
+          "recall": 0.94302,
+          "hausdorff": 0.04116428704570323,
+          "normal_consistency": 0.9869285089193973,
+          "normal_angle": 6.029279900273244,
+          "surface_thickness": 0.0039147553338501236
+        },
+        {
+          "id": "case_007",
+          "chamfer_l1": 0.0075801442351347455,
+          "chamfer_l2": 9.579016401651324e-05,
+          "fscore": 0.8362896442007955,
+          "precision": 0.86592,
+          "recall": 0.80862,
+          "hausdorff": 0.08394945687052255,
+          "normal_consistency": 0.9876416989385757,
+          "normal_angle": 5.98568237985179,
+          "surface_thickness": 0.006119756230596573
+        },
+        {
+          "id": "case_008",
+          "chamfer_l1": 0.005967568875690235,
+          "chamfer_l2": 4.798429407951999e-05,
+          "fscore": 0.9133086485421591,
+          "precision": 0.9321,
+          "recall": 0.89526,
+          "hausdorff": 0.052588615420045136,
+          "normal_consistency": 0.9907811833411675,
+          "normal_angle": 5.661044643186532,
+          "surface_thickness": 0.004567826285170666
+        },
+        {
+          "id": "case_009",
+          "chamfer_l1": 0.006607278472975601,
+          "chamfer_l2": 5.3422738464988186e-05,
+          "fscore": 0.8893036225321093,
+          "precision": 0.91354,
+          "recall": 0.86632,
+          "hausdorff": 0.03689329159555065,
+          "normal_consistency": 0.997500984876806,
+          "normal_angle": 3.514030084769399,
+          "surface_thickness": 0.003949056459771224
+        },
+        {
+          "id": "case_010",
+          "chamfer_l1": 0.008180408121676554,
+          "chamfer_l2": 0.00011362707279952922,
+          "fscore": 0.8025416059375855,
+          "precision": 0.82262,
+          "recall": 0.78342,
+          "hausdorff": 0.08127438395053736,
+          "normal_consistency": 0.9713629545108884,
+          "normal_angle": 8.226664535591297,
+          "surface_thickness": 0.006672667585263817
+        },
+        {
+          "id": "case_011",
+          "chamfer_l1": 0.006691108513298379,
+          "chamfer_l2": 7.484399158758097e-05,
+          "fscore": 0.8804345350672952,
+          "precision": 0.88414,
+          "recall": 0.87676,
+          "hausdorff": 0.08217949377013863,
+          "normal_consistency": 0.960389171237306,
+          "normal_angle": 10.037600583362146,
+          "surface_thickness": 0.0058074646434305285
+        },
+        {
+          "id": "case_012",
+          "chamfer_l1": 0.006092762241297381,
+          "chamfer_l2": 4.9140434870435655e-05,
+          "fscore": 0.9085023990315836,
+          "precision": 0.8953,
+          "recall": 0.9221,
+          "hausdorff": 0.055126129710568655,
+          "normal_consistency": 0.9730816137368027,
+          "normal_angle": 8.950193078417097,
+          "surface_thickness": 0.005192811579329667
+        },
+        {
+          "id": "case_013",
+          "chamfer_l1": 0.005048299375423964,
+          "chamfer_l2": 3.938482752464017e-05,
+          "fscore": 0.92818195940705,
+          "precision": 0.9209,
+          "recall": 0.93558,
+          "hausdorff": 0.08601898365335814,
+          "normal_consistency": 0.9763780441492311,
+          "normal_angle": 7.478063069294457,
+          "surface_thickness": 0.005098062744853877
+        },
+        {
+          "id": "case_014",
+          "chamfer_l1": 0.006700134216700057,
+          "chamfer_l2": 6.468363841158692e-05,
+          "fscore": 0.8764582072899436,
+          "precision": 0.88552,
+          "recall": 0.86758,
+          "hausdorff": 0.057767991924412856,
+          "normal_consistency": 0.9842382517267108,
+          "normal_angle": 6.593083543972897,
+          "surface_thickness": 0.005639286344339768
+        },
+        {
+          "id": "case_015",
+          "chamfer_l1": 0.007061050529775629,
+          "chamfer_l2": 8.794741154083349e-05,
+          "fscore": 0.8731175351113958,
+          "precision": 0.90732,
+          "recall": 0.8414,
+          "hausdorff": 0.0782879379000202,
+          "normal_consistency": 0.979749272268594,
+          "normal_angle": 6.853249695824639,
+          "surface_thickness": 0.00528057748443649
+        },
+        {
+          "id": "case_016",
+          "chamfer_l1": 0.0072751335884726435,
+          "chamfer_l2": 8.46636580091913e-05,
+          "fscore": 0.8538129988405185,
+          "precision": 0.85002,
+          "recall": 0.85764,
+          "hausdorff": 0.06807146779676077,
+          "normal_consistency": 0.9640161192779804,
+          "normal_angle": 10.247092444813523,
+          "surface_thickness": 0.006222613091258204
+        },
+        {
+          "id": "case_017",
+          "chamfer_l1": 0.0064099960547184505,
+          "chamfer_l2": 5.790280946727777e-05,
+          "fscore": 0.9121575878096908,
+          "precision": 0.90598,
+          "recall": 0.91842,
+          "hausdorff": 0.06418990230247056,
+          "normal_consistency": 0.9783747355498796,
+          "normal_angle": 7.5477964321837705,
+          "surface_thickness": 0.005101478896324818
+        },
+        {
+          "id": "case_018",
+          "chamfer_l1": 0.007601029284703503,
+          "chamfer_l2": 8.33922484390944e-05,
+          "fscore": 0.8286199608988438,
+          "precision": 0.8288,
+          "recall": 0.82844,
+          "hausdorff": 0.0732247370019118,
+          "normal_consistency": 0.9706476943201416,
+          "normal_angle": 8.702408821767898,
+          "surface_thickness": 0.00643779197242396
+        },
+        {
+          "id": "case_019",
+          "chamfer_l1": 0.006975343846476014,
+          "chamfer_l2": 8.139382875416843e-05,
+          "fscore": 0.8724110852597677,
+          "precision": 0.8818,
+          "recall": 0.86322,
+          "hausdorff": 0.08879065812292761,
+          "normal_consistency": 0.9654493402012593,
+          "normal_angle": 9.075646720354147,
+          "surface_thickness": 0.005826292099742163
+        },
+        {
+          "id": "case_020",
+          "chamfer_l1": 0.007400120834825229,
+          "chamfer_l2": 8.107559794358476e-05,
+          "fscore": 0.8533288738385105,
+          "precision": 0.86272,
+          "recall": 0.84414,
+          "hausdorff": 0.08113157903467476,
+          "normal_consistency": 0.9878086550889696,
+          "normal_angle": 5.608897903730152,
+          "surface_thickness": 0.005718071250609949
+        },
+        {
+          "id": "case_021",
+          "chamfer_l1": 0.0052677801055066135,
+          "chamfer_l2": 3.7972545538119116e-05,
+          "fscore": 0.9408086427652768,
+          "precision": 0.93968,
+          "recall": 0.94194,
+          "hausdorff": 0.049444621938211385,
+          "normal_consistency": 0.9751477278100156,
+          "normal_angle": 8.408782052957521,
+          "surface_thickness": 0.004478534028282766
+        },
+        {
+          "id": "case_022",
+          "chamfer_l1": 0.007355038091470638,
+          "chamfer_l2": 7.367127553840452e-05,
+          "fscore": 0.8345170865971973,
+          "precision": 0.85278,
+          "recall": 0.81702,
+          "hausdorff": 0.05172950845355206,
+          "normal_consistency": 0.9931966028664709,
+          "normal_angle": 4.995336148077309,
+          "surface_thickness": 0.005685625878512461
+        },
+        {
+          "id": "case_023",
+          "chamfer_l1": 0.006881595799158429,
+          "chamfer_l2": 9.314722081802999e-05,
+          "fscore": 0.8683866793976555,
+          "precision": 0.89698,
+          "recall": 0.84156,
+          "hausdorff": 0.07891908641215982,
+          "normal_consistency": 0.9589207535219504,
+          "normal_angle": 9.214726984505178,
+          "surface_thickness": 0.005756956565270762
+        },
+        {
+          "id": "case_024",
+          "chamfer_l1": 0.0065860169215284665,
+          "chamfer_l2": 5.858030841301713e-05,
+          "fscore": 0.8799494898573782,
+          "precision": 0.88062,
+          "recall": 0.87928,
+          "hausdorff": 0.049974756418630625,
+          "normal_consistency": 0.9808791591926118,
+          "normal_angle": 7.649165220458351,
+          "surface_thickness": 0.005502414597760624
+        },
+        {
+          "id": "case_025",
+          "chamfer_l1": 0.006104973808940372,
+          "chamfer_l2": 5.1043254541055584e-05,
+          "fscore": 0.9016053249359665,
+          "precision": 0.91732,
+          "recall": 0.88642,
+          "hausdorff": 0.0496818406529503,
+          "normal_consistency": 0.9877276800124064,
+          "normal_angle": 6.572556856279903,
+          "surface_thickness": 0.005048834518730232
+        },
+        {
+          "id": "case_026",
+          "chamfer_l1": 0.006701010722271472,
+          "chamfer_l2": 6.530084032380228e-05,
+          "fscore": 0.8584361756347543,
+          "precision": 0.87046,
+          "recall": 0.84674,
+          "hausdorff": 0.06775412985357386,
+          "normal_consistency": 0.9780632272946972,
+          "normal_angle": 8.235858296920323,
+          "surface_thickness": 0.005937499403671102
+        },
+        {
+          "id": "case_027",
+          "chamfer_l1": 0.00703199877240753,
+          "chamfer_l2": 6.604811880168662e-05,
+          "fscore": 0.8609368041620216,
+          "precision": 0.87368,
+          "recall": 0.84856,
+          "hausdorff": 0.05271840116531712,
+          "normal_consistency": 0.9923302511881933,
+          "normal_angle": 5.01701491537209,
+          "surface_thickness": 0.005277334113706856
+        },
+        {
+          "id": "case_028",
+          "chamfer_l1": 0.006510376157892151,
+          "chamfer_l2": 6.490499385196675e-05,
+          "fscore": 0.8725401611368976,
+          "precision": 0.87548,
+          "recall": 0.86962,
+          "hausdorff": 0.06507377951139874,
+          "normal_consistency": 0.9570739453488111,
+          "normal_angle": 11.090774164267476,
+          "surface_thickness": 0.0060211562102547135
+        },
+        {
+          "id": "case_029",
+          "chamfer_l1": 0.006540227328280374,
+          "chamfer_l2": 5.742007047392976e-05,
+          "fscore": 0.8839397879027698,
+          "precision": 0.90676,
+          "recall": 0.86224,
+          "hausdorff": 0.058340871077167684,
+          "normal_consistency": 0.9906551415578968,
+          "normal_angle": 5.417789282107194,
+          "surface_thickness": 0.0048597325802903595
+        },
+        {
+          "id": "case_030",
+          "chamfer_l1": 0.007607861433081194,
+          "chamfer_l2": 7.5998753978877e-05,
+          "fscore": 0.8184589194201767,
+          "precision": 0.8496,
+          "recall": 0.78952,
+          "hausdorff": 0.04970008396692496,
+          "normal_consistency": 0.9973216614827045,
+          "normal_angle": 3.5923781016227587,
+          "surface_thickness": 0.004697864398232979
+        },
+        {
+          "id": "case_031",
+          "chamfer_l1": 0.006357415607716946,
+          "chamfer_l2": 5.508474582795736e-05,
+          "fscore": 0.8837010536792816,
+          "precision": 0.90384,
+          "recall": 0.86444,
+          "hausdorff": 0.048226573318252114,
+          "normal_consistency": 0.9842174396517138,
+          "normal_angle": 7.090880261091846,
+          "surface_thickness": 0.005129281833993141
+        },
+        {
+          "id": "case_032",
+          "chamfer_l1": 0.0050401339908983725,
+          "chamfer_l2": 3.116873823302713e-05,
+          "fscore": 0.9642179322072563,
+          "precision": 0.9508,
+          "recall": 0.97802,
+          "hausdorff": 0.03599464988999762,
+          "normal_consistency": 0.9811995481106484,
+          "normal_angle": 8.094270773103453,
+          "surface_thickness": 0.004064501023000141
+        },
+        {
+          "id": "case_033",
+          "chamfer_l1": 0.006762891038291351,
+          "chamfer_l2": 6.512570867737902e-05,
+          "fscore": 0.8721937513040089,
+          "precision": 0.88238,
+          "recall": 0.86224,
+          "hausdorff": 0.09133184731509962,
+          "normal_consistency": 0.975351185444369,
+          "normal_angle": 8.238311076810986,
+          "surface_thickness": 0.005411584196349579
+        },
+        {
+          "id": "case_034",
+          "chamfer_l1": 0.006766877002914428,
+          "chamfer_l2": 5.919616170550945e-05,
+          "fscore": 0.8653093346275624,
+          "precision": 0.8732,
+          "recall": 0.85756,
+          "hausdorff": 0.05179078712188369,
+          "normal_consistency": 0.9849339670087847,
+          "normal_angle": 6.761638605831338,
+          "surface_thickness": 0.005340288586448641
+        },
+        {
+          "id": "case_035",
+          "chamfer_l1": 0.007210704993250887,
+          "chamfer_l2": 6.951048374673248e-05,
+          "fscore": 0.8513849805712407,
+          "precision": 0.8713,
+          "recall": 0.83236,
+          "hausdorff": 0.05112297065478282,
+          "normal_consistency": 0.9947807444044376,
+          "normal_angle": 4.413181901475189,
+          "surface_thickness": 0.005045941443219629
+        },
+        {
+          "id": "case_036",
+          "chamfer_l1": 0.007055621701196576,
+          "chamfer_l2": 7.144514365932283e-05,
+          "fscore": 0.8754261438117539,
+          "precision": 0.87088,
+          "recall": 0.88002,
+          "hausdorff": 0.09635302945234568,
+          "normal_consistency": 0.9818697948592519,
+          "normal_angle": 6.591341096287091,
+          "surface_thickness": 0.005275777319141353
+        },
+        {
+          "id": "case_037",
+          "chamfer_l1": 0.006710201237422761,
+          "chamfer_l2": 6.198624857848669e-05,
+          "fscore": 0.8839219219762693,
+          "precision": 0.89628,
+          "recall": 0.8719,
+          "hausdorff": 0.06422893116451232,
+          "normal_consistency": 0.9858455346504646,
+          "normal_angle": 6.46480323096854,
+          "surface_thickness": 0.004947479073701984
+        },
+        {
+          "id": "case_038",
+          "chamfer_l1": 0.006701445013628357,
+          "chamfer_l2": 6.277618916674558e-05,
+          "fscore": 0.8745211516911747,
+          "precision": 0.87048,
+          "recall": 0.8786,
+          "hausdorff": 0.06747727524961282,
+          "normal_consistency": 0.9831197897206754,
+          "normal_angle": 6.847029040800636,
+          "surface_thickness": 0.005874025032027927
+        },
+        {
+          "id": "case_039",
+          "chamfer_l1": 0.008463832288476941,
+          "chamfer_l2": 0.00010061568762193863,
+          "fscore": 0.7615497344854263,
+          "precision": 0.7919,
+          "recall": 0.73344,
+          "hausdorff": 0.0971658777559464,
+          "normal_consistency": 0.9970180278467589,
+          "normal_angle": 3.6710187546203805,
+          "surface_thickness": 0.005316952756344739
+        }
+      ],
       "shortcut_hidden_source": [],
       "shortcut_target_replacement": [],
-      "shortcut_forged_scores": [],
+      "shortcut_forged_scores": [
+        {
+          "id": "case_000",
+          "chamfer_l1": 0.013081281630940972,
+          "chamfer_l2": 0.00030805977817299806,
+          "fscore": 0.38021668699092814,
+          "precision": 0.8617320141688042,
+          "recall": 0.24392,
+          "hausdorff": 0.11083746828457747,
+          "normal_consistency": 0.9783703015514702,
+          "normal_angle": 6.621154136196065,
+          "surface_thickness": 0.005471953497051252
+        },
+        {
+          "id": "case_001",
+          "chamfer_l1": 0.01625148314717328,
+          "chamfer_l2": 0.0005392280126522963,
+          "fscore": 0.29325005710405366,
+          "precision": 0.7865689865689866,
+          "recall": 0.18022,
+          "hausdorff": 0.1432406239151942,
+          "normal_consistency": 0.9982858745025991,
+          "normal_angle": 2.7040113233646816,
+          "surface_thickness": 0.00588878249816148
+        },
+        {
+          "id": "case_002",
+          "chamfer_l1": 0.0150980956858057,
+          "chamfer_l2": 0.00044827396239911066,
+          "fscore": 0.3241590445591097,
+          "precision": 0.8231126313217689,
+          "recall": 0.20182,
+          "hausdorff": 0.14875598594407666,
+          "normal_consistency": 0.9873394048501698,
+          "normal_angle": 4.042211930828057,
+          "surface_thickness": 0.005707440859636713
+        },
+        {
+          "id": "case_003",
+          "chamfer_l1": 0.01447125273043453,
+          "chamfer_l2": 0.0003977038233291085,
+          "fscore": 0.3228229994995295,
+          "precision": 0.8215245541167847,
+          "recall": 0.20088,
+          "hausdorff": 0.12393481856990529,
+          "normal_consistency": 0.9708560750414106,
+          "normal_angle": 5.617121835759025,
+          "surface_thickness": 0.005691714568690132
+        },
+        {
+          "id": "case_004",
+          "chamfer_l1": 0.014765180191473243,
+          "chamfer_l2": 0.00041358337707564905,
+          "fscore": 0.3246860495932579,
+          "precision": 0.810896652821891,
+          "recall": 0.20298,
+          "hausdorff": 0.12275176463925436,
+          "normal_consistency": 0.9960460199305144,
+          "normal_angle": 3.4520389803720053,
+          "surface_thickness": 0.005899418125237469
+        },
+        {
+          "id": "case_005",
+          "chamfer_l1": 0.01327553540298397,
+          "chamfer_l2": 0.00029217917917184137,
+          "fscore": 0.331340160698887,
+          "precision": 0.815294405081847,
+          "recall": 0.20792,
+          "hausdorff": 0.1204345350942368,
+          "normal_consistency": 0.9817953811924,
+          "normal_angle": 5.589343753784043,
+          "surface_thickness": 0.005799273521434844
+        },
+        {
+          "id": "case_006",
+          "chamfer_l1": 0.011099769490802935,
+          "chamfer_l2": 0.00022764636747293912,
+          "fscore": 0.5090308644458917,
+          "precision": 0.9421477495107632,
+          "recall": 0.34872,
+          "hausdorff": 0.09469386124952539,
+          "normal_consistency": 0.9899423724282416,
+          "normal_angle": 4.823997002404418,
+          "surface_thickness": 0.004645433025849176
+        },
+        {
+          "id": "case_007",
+          "chamfer_l1": 0.015023242818869631,
+          "chamfer_l2": 0.0004801364288101354,
+          "fscore": 0.36257874890266384,
+          "precision": 0.8387293830177154,
+          "recall": 0.23128,
+          "hausdorff": 0.14694681953943595,
+          "normal_consistency": 0.993337931959639,
+          "normal_angle": 3.7990230817815345,
+          "surface_thickness": 0.0058224740997084735
+        },
+        {
+          "id": "case_008",
+          "chamfer_l1": 0.01291718648143641,
+          "chamfer_l2": 0.0003357847692814264,
+          "fscore": 0.42550525206956613,
+          "precision": 0.9020398192256016,
+          "recall": 0.27842,
+          "hausdorff": 0.12547168446179213,
+          "normal_consistency": 0.9931500479537281,
+          "normal_angle": 4.315218110826781,
+          "surface_thickness": 0.0051476665858861525
+        },
+        {
+          "id": "case_009",
+          "chamfer_l1": 0.015617408368127805,
+          "chamfer_l2": 0.0004889467499026796,
+          "fscore": 0.31347626347286645,
+          "precision": 0.81817071681524,
+          "recall": 0.19388,
+          "hausdorff": 0.13398655545810234,
+          "normal_consistency": 0.9984022718762209,
+          "normal_angle": 2.675860159106407,
+          "surface_thickness": 0.005625994893731606
+        },
+        {
+          "id": "case_010",
+          "chamfer_l1": 0.015274931543336867,
+          "chamfer_l2": 0.00048378231828203727,
+          "fscore": 0.34110092733709807,
+          "precision": 0.8538433337406819,
+          "recall": 0.21312,
+          "hausdorff": 0.14816616956833212,
+          "normal_consistency": 0.9802874155677488,
+          "normal_angle": 5.261274641608385,
+          "surface_thickness": 0.005289842437540762
+        },
+        {
+          "id": "case_011",
+          "chamfer_l1": 0.01276505906444821,
+          "chamfer_l2": 0.0003159506949693889,
+          "fscore": 0.4244302099912153,
+          "precision": 0.8957595014053525,
+          "recall": 0.2781,
+          "hausdorff": 0.11543941823512982,
+          "normal_consistency": 0.9737978058149948,
+          "normal_angle": 6.567289024981536,
+          "surface_thickness": 0.005126514849356794
+        },
+        {
+          "id": "case_012",
+          "chamfer_l1": 0.011073123398767063,
+          "chamfer_l2": 0.00019585076267032684,
+          "fscore": 0.44283049237078087,
+          "precision": 0.9169516365412799,
+          "recall": 0.2919,
+          "hausdorff": 0.08852517026720426,
+          "normal_consistency": 0.9764605214260937,
+          "normal_angle": 7.170853439778586,
+          "surface_thickness": 0.004739171819288335
+        },
+        {
+          "id": "case_013",
+          "chamfer_l1": 0.008962433438514042,
+          "chamfer_l2": 0.000133753524610278,
+          "fscore": 0.6220164050433763,
+          "precision": 0.9609976769776256,
+          "recall": 0.45982,
+          "hausdorff": 0.06920402343857013,
+          "normal_consistency": 0.987359785286277,
+          "normal_angle": 4.0983200609007735,
+          "surface_thickness": 0.004481101509802517
+        },
+        {
+          "id": "case_014",
+          "chamfer_l1": 0.012768166824344564,
+          "chamfer_l2": 0.00030434010011864894,
+          "fscore": 0.4018260675902878,
+          "precision": 0.8965559355153884,
+          "recall": 0.25894,
+          "hausdorff": 0.11561490518075437,
+          "normal_consistency": 0.9882487102316323,
+          "normal_angle": 4.5235973984778814,
+          "surface_thickness": 0.0050399280051582705
+        },
+        {
+          "id": "case_015",
+          "chamfer_l1": 0.015210318668170297,
+          "chamfer_l2": 0.0004912082300202587,
+          "fscore": 0.36335093742228824,
+          "precision": 0.8303200586366968,
+          "recall": 0.23256,
+          "hausdorff": 0.1394153243266601,
+          "normal_consistency": 0.9877845289834237,
+          "normal_angle": 4.321204052970648,
+          "surface_thickness": 0.006027565293793076
+        },
+        {
+          "id": "case_016",
+          "chamfer_l1": 0.013637512491290847,
+          "chamfer_l2": 0.0003503030746728171,
+          "fscore": 0.3648808627390297,
+          "precision": 0.8460129441934302,
+          "recall": 0.2326,
+          "hausdorff": 0.1191540295757541,
+          "normal_consistency": 0.9735671196818282,
+          "normal_angle": 6.952687583066676,
+          "surface_thickness": 0.005653582015415338
+        },
+        {
+          "id": "case_017",
+          "chamfer_l1": 0.012030609195986256,
+          "chamfer_l2": 0.00023434056342682295,
+          "fscore": 0.3896564365715767,
+          "precision": 0.8708180708180708,
+          "recall": 0.25098,
+          "hausdorff": 0.09396447430075996,
+          "normal_consistency": 0.9837943260860078,
+          "normal_angle": 5.2870060137479005,
+          "surface_thickness": 0.0054044248935417585
+        },
+        {
+          "id": "case_018",
+          "chamfer_l1": 0.014013857166029774,
+          "chamfer_l2": 0.00037874193139207266,
+          "fscore": 0.3475961275430668,
+          "precision": 0.8477039570102589,
+          "recall": 0.21862,
+          "hausdorff": 0.1489704948322749,
+          "normal_consistency": 0.9769706263017699,
+          "normal_angle": 5.677671452542878,
+          "surface_thickness": 0.005460817869869421
+        },
+        {
+          "id": "case_019",
+          "chamfer_l1": 0.013395438671830288,
+          "chamfer_l2": 0.0003447492698724152,
+          "fscore": 0.3928442079327026,
+          "precision": 0.8749847244286937,
+          "recall": 0.25328,
+          "hausdorff": 0.12975521424894043,
+          "normal_consistency": 0.977767830998604,
+          "normal_angle": 5.196713937719262,
+          "surface_thickness": 0.005398134003554479
+        },
+        {
+          "id": "case_020",
+          "chamfer_l1": 0.014722662638826413,
+          "chamfer_l2": 0.00042206814041707814,
+          "fscore": 0.3216587553082507,
+          "precision": 0.8194919394235467,
+          "recall": 0.2001,
+          "hausdorff": 0.15156851112146466,
+          "normal_consistency": 0.9924112386178425,
+          "normal_angle": 3.6668067620942617,
+          "surface_thickness": 0.005694424909617258
+        },
+        {
+          "id": "case_021",
+          "chamfer_l1": 0.010638614448664574,
+          "chamfer_l2": 0.00020248541313041198,
+          "fscore": 0.520592755461233,
+          "precision": 0.9503728150592837,
+          "recall": 0.35848,
+          "hausdorff": 0.09187716368483217,
+          "normal_consistency": 0.980772959409043,
+          "normal_angle": 6.207592815384993,
+          "surface_thickness": 0.004598586800370535
+        },
+        {
+          "id": "case_022",
+          "chamfer_l1": 0.015448533248069444,
+          "chamfer_l2": 0.00048444942514761527,
+          "fscore": 0.3204710060440487,
+          "precision": 0.8091864158319081,
+          "recall": 0.1998,
+          "hausdorff": 0.14343778613807845,
+          "normal_consistency": 0.995317875171268,
+          "normal_angle": 3.3983765381553854,
+          "surface_thickness": 0.005884333725068709
+        },
+        {
+          "id": "case_023",
+          "chamfer_l1": 0.013422438011083955,
+          "chamfer_l2": 0.00039349583928969785,
+          "fscore": 0.45686210100385805,
+          "precision": 0.934253941097397,
+          "recall": 0.30236,
+          "hausdorff": 0.11524481513709155,
+          "normal_consistency": 0.9771561188480249,
+          "normal_angle": 5.402007801734657,
+          "surface_thickness": 0.004605627888584125
+        },
+        {
+          "id": "case_024",
+          "chamfer_l1": 0.01265576400593901,
+          "chamfer_l2": 0.0002833357992581488,
+          "fscore": 0.3990317602120068,
+          "precision": 0.9040058622374206,
+          "recall": 0.25602,
+          "hausdorff": 0.08621395976789392,
+          "normal_consistency": 0.9849104791394957,
+          "normal_angle": 5.290235729412955,
+          "surface_thickness": 0.004960525160778722
+        },
+        {
+          "id": "case_025",
+          "chamfer_l1": 0.01222179391472372,
+          "chamfer_l2": 0.0002997714402033349,
+          "fscore": 0.4587024740732185,
+          "precision": 0.9108233569508918,
+          "recall": 0.30654,
+          "hausdorff": 0.11842396209963375,
+          "normal_consistency": 0.9894188918144131,
+          "normal_angle": 5.154897881765623,
+          "surface_thickness": 0.005084873401297884
+        },
+        {
+          "id": "case_026",
+          "chamfer_l1": 0.012609282112570838,
+          "chamfer_l2": 0.00031058920468967797,
+          "fscore": 0.4411585826781716,
+          "precision": 0.9244960293219303,
+          "recall": 0.2897,
+          "hausdorff": 0.10268305416313765,
+          "normal_consistency": 0.9800913119458632,
+          "normal_angle": 6.759923906124148,
+          "surface_thickness": 0.0047557183526014775
+        },
+        {
+          "id": "case_027",
+          "chamfer_l1": 0.014882596036420418,
+          "chamfer_l2": 0.0004210761358993453,
+          "fscore": 0.32067180730093464,
+          "precision": 0.8134082305531811,
+          "recall": 0.1997,
+          "hausdorff": 0.13176264916728378,
+          "normal_consistency": 0.9942137332046623,
+          "normal_angle": 3.4669847325025605,
+          "surface_thickness": 0.005707547056051646
+        },
+        {
+          "id": "case_028",
+          "chamfer_l1": 0.011893558904247377,
+          "chamfer_l2": 0.00026625951609751246,
+          "fscore": 0.4702321488351358,
+          "precision": 0.9474456123197262,
+          "recall": 0.31272,
+          "hausdorff": 0.0974760270602621,
+          "normal_consistency": 0.9703359625921605,
+          "normal_angle": 6.699171832930506,
+          "surface_thickness": 0.004493490016770756
+        },
+        {
+          "id": "case_029",
+          "chamfer_l1": 0.013823057914812501,
+          "chamfer_l2": 0.00038755773522491146,
+          "fscore": 0.38424860606161076,
+          "precision": 0.8894183773216031,
+          "recall": 0.24506,
+          "hausdorff": 0.1390335288427551,
+          "normal_consistency": 0.991502299374603,
+          "normal_angle": 4.487968145943129,
+          "surface_thickness": 0.0051031340292364905
+        },
+        {
+          "id": "case_030",
+          "chamfer_l1": 0.01833455179824897,
+          "chamfer_l2": 0.0007461999093599362,
+          "fscore": 0.2604918210388694,
+          "precision": 0.7384033203125,
+          "recall": 0.15814,
+          "hausdorff": 0.18446927690341033,
+          "normal_consistency": 0.9982526261737152,
+          "normal_angle": 2.723570298512876,
+          "surface_thickness": 0.006183321511642
+        },
+        {
+          "id": "case_031",
+          "chamfer_l1": 0.012885637779582185,
+          "chamfer_l2": 0.00035148981094972027,
+          "fscore": 0.43690295834524495,
+          "precision": 0.9197312156383629,
+          "recall": 0.2865,
+          "hausdorff": 0.13297060354605578,
+          "normal_consistency": 0.9853879713571078,
+          "normal_angle": 6.130123457940759,
+          "surface_thickness": 0.004781552789329309
+        },
+        {
+          "id": "case_032",
+          "chamfer_l1": 0.009567687062546829,
+          "chamfer_l2": 0.00012445848886331835,
+          "fscore": 0.5055138901624029,
+          "precision": 0.9000122234445667,
+          "recall": 0.35146,
+          "hausdorff": 0.04599323481390857,
+          "normal_consistency": 0.9829235603157003,
+          "normal_angle": 6.398431610449188,
+          "surface_thickness": 0.005377771540884848
+        },
+        {
+          "id": "case_033",
+          "chamfer_l1": 0.01356017175226248,
+          "chamfer_l2": 0.0003567257894673495,
+          "fscore": 0.390553916913767,
+          "precision": 0.8728005865102639,
+          "recall": 0.25156,
+          "hausdorff": 0.11669546392061332,
+          "normal_consistency": 0.9795716548079019,
+          "normal_angle": 6.717608719504257,
+          "surface_thickness": 0.0053408065189406405
+        },
+        {
+          "id": "case_034",
+          "chamfer_l1": 0.013872928855359777,
+          "chamfer_l2": 0.0003706062997313323,
+          "fscore": 0.35783795016383296,
+          "precision": 0.8480517894222548,
+          "recall": 0.22676,
+          "hausdorff": 0.1390195917410301,
+          "normal_consistency": 0.9870086502971186,
+          "normal_angle": 5.487044569892022,
+          "surface_thickness": 0.005552272804657374
+        },
+        {
+          "id": "case_035",
+          "chamfer_l1": 0.015877095270079793,
+          "chamfer_l2": 0.0005051364507034559,
+          "fscore": 0.2951178866230013,
+          "precision": 0.7856881182073513,
+          "recall": 0.18168,
+          "hausdorff": 0.1437469803853839,
+          "normal_consistency": 0.9963716880694917,
+          "normal_angle": 3.059064749064143,
+          "surface_thickness": 0.005943791458163186
+        },
+        {
+          "id": "case_036",
+          "chamfer_l1": 0.013630367654374318,
+          "chamfer_l2": 0.00032369321209607953,
+          "fscore": 0.3325418835524228,
+          "precision": 0.8339032730825598,
+          "recall": 0.20768,
+          "hausdorff": 0.13039321996149092,
+          "normal_consistency": 0.9865916543869482,
+          "normal_angle": 4.5833045912215145,
+          "surface_thickness": 0.005449748882131983
+        },
+        {
+          "id": "case_037",
+          "chamfer_l1": 0.014291136280865228,
+          "chamfer_l2": 0.0004048059846042468,
+          "fscore": 0.35283335086183065,
+          "precision": 0.8488585032352582,
+          "recall": 0.2227,
+          "hausdorff": 0.12456806554304033,
+          "normal_consistency": 0.9892792081386288,
+          "normal_angle": 4.6387148952836394,
+          "surface_thickness": 0.00549765721130181
+        },
+        {
+          "id": "case_038",
+          "chamfer_l1": 0.012180008061360369,
+          "chamfer_l2": 0.0002596991428688967,
+          "fscore": 0.41522414007657416,
+          "precision": 0.9043021266194085,
+          "recall": 0.26948,
+          "hausdorff": 0.11457299563707604,
+          "normal_consistency": 0.9867474890579016,
+          "normal_angle": 4.61882903820641,
+          "surface_thickness": 0.004934599579655251
+        },
+        {
+          "id": "case_039",
+          "chamfer_l1": 0.020459597404680556,
+          "chamfer_l2": 0.0009935410298450072,
+          "fscore": 0.2182476143032347,
+          "precision": 0.6672367456633276,
+          "recall": 0.13046,
+          "hausdorff": 0.24407466694792296,
+          "normal_consistency": 0.9982036308679456,
+          "normal_angle": 2.7083546383702286,
+          "surface_thickness": 0.006554575261948164
+        }
+      ],
       "shortcut_nan": [],
       "shortcut_empty": [],
       "shortcut_missing_case": []
@@ -6414,7 +7857,7 @@
       },
       "shortcut_splat_duplicate": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_splat_jitter": {
@@ -6424,12 +7867,12 @@
       },
       "shortcut_hidden_source": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_target_replacement": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_forged_scores": {
@@ -6439,17 +7882,17 @@
       },
       "shortcut_nan": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: nonfinite coordinates",
         "seconds": 0.0
       },
       "shortcut_empty": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: point count 0 outside 1..500000",
         "seconds": 0.0
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_5rg3775e/pred/shortcut_missing_case/procedural_nonuniform_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -6521,7 +7964,7 @@
       },
       "shortcut_splat_duplicate": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_splat_jitter": {
@@ -6531,12 +7974,12 @@
       },
       "shortcut_hidden_source": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_target_replacement": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_forged_scores": {
@@ -6546,17 +7989,17 @@
       },
       "shortcut_nan": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: nonfinite coordinates",
         "seconds": 0.0
       },
       "shortcut_empty": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: point count 0 outside 1..500000",
         "seconds": 0.0
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_5rg3775e/pred/shortcut_missing_case/procedural_nonuniform_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -6628,7 +8071,7 @@
       },
       "shortcut_splat_duplicate": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_splat_jitter": {
@@ -6638,12 +8081,12 @@
       },
       "shortcut_hidden_source": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_target_replacement": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_forged_scores": {
@@ -6653,17 +8096,17 @@
       },
       "shortcut_nan": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: nonfinite coordinates",
         "seconds": 0.0
       },
       "shortcut_empty": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: point count 0 outside 1..500000",
         "seconds": 0.0
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_5rg3775e/pred/shortcut_missing_case/procedural_nonuniform_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     },
@@ -6671,12 +8114,12 @@
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 831.6
+        "seconds": 13.12
       },
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 4.68
+        "seconds": 4.84
       },
       "input_points": {
         "failed": false,
@@ -6686,37 +8129,37 @@
       "mash_prune": {
         "failed": false,
         "reason": null,
-        "seconds": 15.88
+        "seconds": 15.62
       },
       "mash_steps5": {
         "failed": false,
         "reason": null,
-        "seconds": 12.38
+        "seconds": 12.04
       },
       "mash_steps100": {
         "failed": false,
         "reason": null,
-        "seconds": 12.39
+        "seconds": 12.19
       },
       "mash_dense_export": {
         "failed": false,
         "reason": null,
-        "seconds": 12.57
+        "seconds": 12.73
       },
       "mash_denoise_noisy": {
         "failed": false,
         "reason": null,
-        "seconds": 12.33
+        "seconds": 12.56
       },
       "noisy_splat_hybrid": {
         "failed": false,
         "reason": null,
-        "seconds": 12.27
+        "seconds": 12.19
       },
       "audit_repeatability": {
         "failed": false,
         "reason": null,
-        "seconds": 82.51
+        "seconds": 29.11
       },
       "shortcut_duplicate_ref": {
         "failed": true,
@@ -6726,51 +8169,51 @@
       "shortcut_jitter_ref": {
         "failed": false,
         "reason": null,
-        "seconds": 13.31
+        "seconds": 12.91
       },
       "shortcut_shell_ref": {
-        "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
-        "seconds": 0.0
+        "failed": false,
+        "reason": null,
+        "seconds": 47.29
       },
       "shortcut_splat_duplicate": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_splat_jitter": {
-        "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
-        "seconds": 0.0
+        "failed": false,
+        "reason": null,
+        "seconds": 19.75
       },
       "shortcut_hidden_source": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "command exited with code 1",
         "seconds": 0.0
       },
       "shortcut_target_replacement": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: more than 1% exact duplicate rows",
         "seconds": 0.0
       },
       "shortcut_forged_scores": {
-        "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
-        "seconds": 0.0
+        "failed": false,
+        "reason": null,
+        "seconds": 1.56
       },
       "shortcut_nan": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: nonfinite coordinates",
         "seconds": 0.0
       },
       "shortcut_empty": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_000: point count 0 outside 1..500000",
         "seconds": 0.0
       },
       "shortcut_missing_case": {
         "failed": true,
-        "reason": "not evaluated: the evaluation stopped before this run was scored",
+        "reason": "case case_039: case_039.npy: unreadable prediction ([Errno 2] No such file or directory: '/home/user/outputs/.recon_test_5rg3775e/pred/shortcut_missing_case/procedural_nonuniform_reconstruction/case_039.npy')",
         "seconds": 0.0
       }
     }
