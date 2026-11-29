@@ -545,13 +545,16 @@ def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np
               info: dict | None = None) -> np.ndarray:
     """Global patch orientation of M+M.
 
-    ``orient_patches`` gives two consistent candidate orientations and the
-    connected pieces of the patch graph.  Whole pieces (and the whole set) are
-    then flipped where that brings the Gauss indicator at the samples closer to
-    1/2 (PGR's on-surface condition): a closed piece oriented inward has
-    chi = -1/2 on it.  Single patches are not flipped by this criterion (where
-    patches overlap in layers it would favour cancelling a layer).  The
-    candidate with the lower final energy is used.  Returns one sign per patch.
+    ``orient_patches`` gives two consistent candidate orientations (spanning
+    tree, spectral) and the connected pieces of the patch graph.  The Gauss
+    indicator at the samples should be 1/2 (PGR's on-surface condition): whole
+    pieces (and the whole set) are flipped where that lowers
+    sum_i (chi(p_i) - 1/2)^2, which fixes inward pieces (chi = -1/2 on them);
+    a second candidate also flips single patches.  On-surface values cannot
+    tell a wrongly oriented patch from one cancelling an overlapping layer, so
+    the final choice probes the indicator just off the surface instead: about 0
+    on the outer and the typical jump c on the inner side of every sample
+    (``probe_energy``).  Returns one sign per patch.
     """
 
     candidates, label = orient_patches(P, N, ids, M)
@@ -560,8 +563,8 @@ def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np
         return torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)
 
     area = 0.75 * spacing**2
-    G = patch_indicator_matrix(tensor(P), tensor(N * area[:, None]), tensor(2.0 * spacing),
-                               torch.as_tensor(ids, device=device), M)
+    Pt, NAt, Wt, idt = tensor(P), tensor(N * area[:, None]), tensor(2.0 * spacing), torch.as_tensor(ids, device=device)
+    G = patch_indicator_matrix(Pt, Pt, NAt, Wt, idt, M)
     present = np.zeros(M, bool)
     present[ids] = True
     cols = [np.where(present & (label == c), 1.0, 0.0) for c in np.unique(label[present])]
@@ -569,28 +572,50 @@ def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np
     groups = tensor(np.stack(cols, axis=1))
     inits = [tensor(s) for s in candidates]
     energies0 = [float(((G @ s - 0.5) ** 2).sum()) for s in inits]
-    s, energy, moves, chosen = refine_orientation(G, inits, groups, max_moves=groups.shape[1] + 1)
+    s_piece, e_piece, moves_piece, chosen = refine_orientation(G, inits, groups, groups.shape[1] + 1, singles=False)
+    s_patch, e_patch, moves_patch, _ = refine_orientation(G, [s_piece], groups, 2 * M, singles=True)
+    offset = tensor(1.5 * spacing[:, None] * N)
+    Gout = patch_indicator_matrix(Pt + offset, Pt, NAt, Wt, idt, M)
+    Gin = patch_indicator_matrix(Pt - offset, Pt, NAt, Wt, idt, M)
+    probes = [probe_energy(Gout, Gin, idt, s) for s in (s_piece, s_patch)]
+    use_patch = probes[1] < probes[0]
     if info is not None:
-        info.update(mm_orient_energy_init=[round(e, 3) for e in energies0], mm_orient_energy=round(energy, 3),
-                    mm_orient_moves=int(moves), mm_orient_choice=["tree", "spectral"][chosen],
+        info.update(mm_orient_energy_init=[round(e, 3) for e in energies0], mm_orient_init=["tree", "spectral"][chosen],
+                    mm_orient_energy=[round(e_piece, 3), round(e_patch, 3)], mm_orient_moves=[moves_piece, moves_patch],
+                    mm_orient_probe=[round(e, 5) for e in probes], mm_orient_choice="patch" if use_patch else "piece",
                     mm_patch_groups=int(groups.shape[1]))
-    return s.cpu().numpy().astype(np.float64)
+    return (s_patch if use_patch else s_piece).cpu().numpy().astype(np.float64)
 
 
 @torch.no_grad()
-def patch_indicator_matrix(P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, ids: torch.Tensor, M: int,
-                           chunk: int = 2048) -> torch.Tensor:
-    """G[i, a]: Gauss-formula indicator at sample i of the samples of patch a (normals as given)."""
+def probe_energy(Gout: torch.Tensor, Gin: torch.Tensor, ids: torch.Tensor, s: torch.Tensor) -> float:
+    """Mean of (u/c)^2 + (v/c - 1)^2 over the samples: u, v the indicator just outside / inside
+    of each sample along its oriented normal (``Gout``/``Gin`` probe along the patch's own normal),
+    c the median jump v - u.  A wrongly oriented patch swaps u and v; a patch cancelling an
+    overlapping layer leaves u away from 0."""
 
-    n = P.shape[0]
-    onehot = torch.zeros(n, M, dtype=P.dtype, device=P.device)
-    onehot[torch.arange(n, device=P.device), ids] = 1.0
+    side = s[ids] > 0
+    a, b = Gout @ s, Gin @ s
+    u, v = torch.where(side, a, b), torch.where(side, b, a)
+    c = float(np.median((v - u).cpu().numpy()))
+    if not c > 1e-6:
+        return float("inf")
+    return float(((u / c) ** 2 + (v / c - 1.0) ** 2).mean())
+
+
+@torch.no_grad()
+def patch_indicator_matrix(X: torch.Tensor, P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, ids: torch.Tensor,
+                           M: int, chunk: int = 2048) -> torch.Tensor:
+    """G[i, a]: Gauss-formula indicator at query X_i of the samples of patch a (normals as given)."""
+
+    onehot = torch.zeros(P.shape[0], M, dtype=P.dtype, device=P.device)
+    onehot[torch.arange(P.shape[0], device=P.device), ids] = 1.0
     pn = (P * NA).sum(dim=-1)
     p2 = (P * P).sum(dim=-1)
     w3 = W**3
-    G = torch.empty(n, M, dtype=P.dtype, device=P.device)
-    for s in range(0, n, chunk):
-        x = P[s : s + chunk]
+    G = torch.empty(X.shape[0], M, dtype=P.dtype, device=P.device)
+    for s in range(0, X.shape[0], chunk):
+        x = X[s : s + chunk]
         num = pn[None, :] - x @ NA.T
         r2 = ((x * x).sum(dim=-1)[:, None] + p2[None, :] - 2.0 * (x @ P.T)).clamp_min(0.0)
         G[s : s + chunk] = (num / torch.maximum(r2 * r2.sqrt(), w3[None, :])) @ onehot / (4.0 * math.pi)
@@ -598,14 +623,17 @@ def patch_indicator_matrix(P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, i
 
 
 @torch.no_grad()
-def refine_orientation(G: torch.Tensor, init: list[torch.Tensor], groups: torch.Tensor, max_moves: int):
-    """Flip whole groups of patches while that lowers sum_i (chi_s(p_i) - 1/2)^2, chi_s = G s.
+def refine_orientation(G: torch.Tensor, init: list[torch.Tensor], groups: torch.Tensor, max_moves: int,
+                       singles: bool = False):
+    """Greedy flips lowering sum_i (chi_s(p_i) - 1/2)^2, chi_s = G s.
 
-    ``groups`` columns are sets of patches (connected pieces of the patch graph
-    and the whole set); greedy descent from every initial sign vector, the
-    lowest final energy wins.  Returns (signs, energy, moves, index of the init).
+    Moves flip one column of ``groups`` (connected pieces of the patch graph and
+    the whole set) or, with ``singles``, one patch.  Descent from every initial
+    sign vector; the lowest final energy wins.  Returns (signs, energy, moves,
+    index of the init).
     """
 
+    g2 = (G * G).sum(dim=0)
     best = None
     for index, s in enumerate(init):
         s = s.clone()
@@ -616,9 +644,21 @@ def refine_orientation(G: torch.Tensor, init: list[torch.Tensor], groups: torch.
             H = (G * s) @ groups
             gain = 4.0 * (H * H).sum(dim=0) - 4.0 * (H.T @ r)
             c = int(torch.argmin(gain))
-            if float(gain[c]) >= -1e-6 * max(float((r * r).sum()), 1e-12):
+            best_gain = float(gain[c])
+            a = -1
+            if singles:
+                single = 4.0 * g2 - 4.0 * s * (G.T @ r)
+                a = int(torch.argmin(single))
+                if float(single[a]) < best_gain:
+                    best_gain = float(single[a])
+                else:
+                    a = -1
+            if best_gain >= -1e-6 * max(float((r * r).sum()), 1e-12):
                 break
-            s = s * (1.0 - 2.0 * groups[:, c])
+            if a >= 0:
+                s[a] = -s[a]
+            else:
+                s = s * (1.0 - 2.0 * groups[:, c])
             chi = G @ s
         energy = float(((chi - 0.5) ** 2).sum())
         if best is None or energy < best[1]:
