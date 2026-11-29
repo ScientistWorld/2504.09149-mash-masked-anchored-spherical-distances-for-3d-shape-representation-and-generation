@@ -1,0 +1,262 @@
+{
+ "procedural_noisy_reconstruction": {
+  "raw": {
+   "chamfer_l1": 0.00917,
+   "chamfer_l2": 0.00011,
+   "fscore": 0.6523,
+   "precision": 0.57267,
+   "recall": 0.75893,
+   "hausdorff": 0.05411,
+   "normal_consistency": 0.94589,
+   "normal_angle": 15.05885,
+   "surface_thickness": 0.00981,
+   "seconds": 1.175,
+   "n": 8
+  },
+  "mm_w1_v008": {
+   "chamfer_l1": 0.00751,
+   "chamfer_l2": 8e-05,
+   "fscore": 0.8232,
+   "precision": 0.82009,
+   "recall": 0.82708,
+   "hausdorff": 0.04968,
+   "normal_consistency": 0.96977,
+   "normal_angle": 10.53744,
+   "surface_thickness": 0.00635,
+   "seconds": 4.49375,
+   "n": 8
+  },
+  "mm_w2_v008": {
+   "chamfer_l1": 0.00746,
+   "chamfer_l2": 9e-05,
+   "fscore": 0.83811,
+   "precision": 0.84237,
+   "recall": 0.83426,
+   "hausdorff": 0.05261,
+   "normal_consistency": 0.97231,
+   "normal_angle": 9.29875,
+   "surface_thickness": 0.006,
+   "seconds": 4.45875,
+   "n": 8
+  },
+  "disk_splat": {
+   "chamfer_l1": 0.00812,
+   "chamfer_l2": 9e-05,
+   "fscore": 0.76572,
+   "precision": 0.68857,
+   "recall": 0.86273,
+   "hausdorff": 0.08008,
+   "normal_consistency": 0.9529,
+   "normal_angle": 14.61811,
+   "surface_thickness": 0.00851,
+   "n": 8
+  },
+  "input_points": {
+   "chamfer_l1": 0.01465,
+   "chamfer_l2": 0.00028,
+   "fscore": 0.23729,
+   "precision": 0.48831,
+   "recall": 0.15841,
+   "hausdorff": 0.0533,
+   "normal_consistency": 0.97849,
+   "normal_angle": 8.62884,
+   "surface_thickness": 0.01149,
+   "n": 8
+  }
+ },
+ "procedural_nonuniform_reconstruction": {
+  "raw": {
+   "chamfer_l1": 0.00657,
+   "chamfer_l2": 9e-05,
+   "fscore": 0.90478,
+   "precision": 0.94716,
+   "recall": 0.86683,
+   "hausdorff": 0.09645,
+   "normal_consistency": 0.98416,
+   "normal_angle": 6.59903,
+   "surface_thickness": 0.00435,
+   "seconds": 1.0425,
+   "n": 8
+  },
+  "mm_w1_v008": {
+   "chamfer_l1": 0.00605,
+   "chamfer_l2": 8e-05,
+   "fscore": 0.91842,
+   "precision": 0.92184,
+   "recall": 0.91525,
+   "hausdorff": 0.07924,
+   "normal_consistency": 0.98228,
+   "normal_angle": 6.07236,
+   "surface_thickness": 0.00445,
+   "seconds": 3.505,
+   "n": 8
+  },
+  "mm_w2_v008": {
+   "chamfer_l1": 0.00674,
+   "chamfer_l2": 0.00013,
+   "fscore": 0.8884,
+   "precision": 0.89928,
+   "recall": 0.87821,
+   "hausdorff": 0.0939,
+   "normal_consistency": 0.98192,
+   "normal_angle": 5.61751,
+   "surface_thickness": 0.00493,
+   "seconds": 3.485,
+   "n": 8
+  },
+  "disk_splat": {
+   "chamfer_l1": 0.00606,
+   "chamfer_l2": 6e-05,
+   "fscore": 0.89437,
+   "precision": 0.90599,
+   "recall": 0.88349,
+   "hausdorff": 0.06489,
+   "normal_consistency": 0.97733,
+   "normal_angle": 7.49477,
+   "surface_thickness": 0.00495,
+   "n": 8
+  },
+  "input_points": {
+   "chamfer_l1": 0.01194,
+   "chamfer_l2": 0.0003,
+   "fscore": 0.49294,
+   "precision": 0.9027,
+   "recall": 0.34789,
+   "hausdorff": 0.11482,
+   "normal_consistency": 0.98412,
+   "normal_angle": 5.13612,
+   "surface_thickness": 0.00501,
+   "n": 8
+  }
+ },
+ "procedural_reconstruction": {
+  "raw": {
+   "chamfer_l1": 0.00555,
+   "chamfer_l2": 4e-05,
+   "fscore": 0.95917,
+   "precision": 0.9548,
+   "recall": 0.96359,
+   "hausdorff": 0.04087,
+   "normal_consistency": 0.99035,
+   "normal_angle": 5.65732,
+   "surface_thickness": 0.00399,
+   "seconds": 1.07625,
+   "n": 8
+  },
+  "mm_w1_v008": {
+   "chamfer_l1": 0.005,
+   "chamfer_l2": 3e-05,
+   "fscore": 0.96941,
+   "precision": 0.96791,
+   "recall": 0.97106,
+   "hausdorff": 0.03961,
+   "normal_consistency": 0.98981,
+   "normal_angle": 4.9227,
+   "surface_thickness": 0.003,
+   "seconds": 3.73125,
+   "n": 8
+  },
+  "mm_w2_v008": {
+   "chamfer_l1": 0.00507,
+   "chamfer_l2": 4e-05,
+   "fscore": 0.96107,
+   "precision": 0.96489,
+   "recall": 0.95745,
+   "hausdorff": 0.04678,
+   "normal_consistency": 0.98922,
+   "normal_angle": 4.63187,
+   "surface_thickness": 0.003,
+   "seconds": 3.7175,
+   "n": 8
+  },
+  "disk_splat": {
+   "chamfer_l1": 0.00517,
+   "chamfer_l2": 3e-05,
+   "fscore": 0.96598,
+   "precision": 0.95483,
+   "recall": 0.97753,
+   "hausdorff": 0.03658,
+   "normal_consistency": 0.98741,
+   "normal_angle": 6.18746,
+   "surface_thickness": 0.00356,
+   "n": 8
+  },
+  "input_points": {
+   "chamfer_l1": 0.00992,
+   "chamfer_l2": 0.00014,
+   "fscore": 0.48734,
+   "precision": 0.89925,
+   "recall": 0.34288,
+   "hausdorff": 0.04731,
+   "normal_consistency": 0.98885,
+   "normal_angle": 4.87457,
+   "surface_thickness": 0.00504,
+   "n": 8
+  }
+ },
+ "procedural_sparse_reconstruction": {
+  "raw": {
+   "chamfer_l1": 0.01236,
+   "chamfer_l2": 0.00037,
+   "fscore": 0.66374,
+   "precision": 0.79302,
+   "recall": 0.5748,
+   "hausdorff": 0.1329,
+   "normal_consistency": 0.96687,
+   "normal_angle": 10.19487,
+   "surface_thickness": 0.00657,
+   "seconds": 0.84875,
+   "n": 8
+  },
+  "mm_w1_v008": {
+   "chamfer_l1": 0.00851,
+   "chamfer_l2": 0.00012,
+   "fscore": 0.78157,
+   "precision": 0.81,
+   "recall": 0.7553,
+   "hausdorff": 0.09066,
+   "normal_consistency": 0.97632,
+   "normal_angle": 8.6863,
+   "surface_thickness": 0.0064,
+   "seconds": 3.945,
+   "n": 8
+  },
+  "mm_w2_v008": {
+   "chamfer_l1": 0.00847,
+   "chamfer_l2": 0.00012,
+   "fscore": 0.78581,
+   "precision": 0.81892,
+   "recall": 0.75542,
+   "hausdorff": 0.09106,
+   "normal_consistency": 0.97947,
+   "normal_angle": 7.80184,
+   "surface_thickness": 0.00624,
+   "seconds": 3.93625,
+   "n": 8
+  },
+  "disk_splat": {
+   "chamfer_l1": 0.01096,
+   "chamfer_l2": 0.00017,
+   "fscore": 0.53681,
+   "precision": 0.5667,
+   "recall": 0.51142,
+   "hausdorff": 0.07775,
+   "normal_consistency": 0.95769,
+   "normal_angle": 10.65398,
+   "surface_thickness": 0.00991,
+   "n": 8
+  },
+  "input_points": {
+   "chamfer_l1": 0.02414,
+   "chamfer_l2": 0.00111,
+   "fscore": 0.06788,
+   "precision": 0.84533,
+   "recall": 0.03544,
+   "hausdorff": 0.13716,
+   "normal_consistency": 0.97107,
+   "normal_angle": 7.69572,
+   "surface_thickness": 0.00546,
+   "n": 8
+  }
+ }
+}
