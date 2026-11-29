@@ -74,7 +74,9 @@ def prefit():
         gpus = max(1, sum(1 for line in out.splitlines() if line.startswith('GPU ')))
     except (OSError, subprocess.CalledProcessError):
         gpus = 1
-    print(f'Prefit on {gpus} GPU(s).', flush=True)
+    # Use at most the number of GPUs this job requested (AUDIT_GPUS), even if more are visible.
+    gpus = max(1, min(gpus, int(os.environ.get('AUDIT_GPUS', '1'))))
+    print(f"Prefit on {gpus} GPU(s); CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES')}", flush=True)
     procs = []
     for i in range(gpus):
         env = dict(os.environ, MASH_DEVICE=f'cuda:{i}')
