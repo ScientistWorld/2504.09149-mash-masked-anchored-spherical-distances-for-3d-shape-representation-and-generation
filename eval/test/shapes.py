@@ -13,11 +13,12 @@ from __future__ import annotations
 import numpy as np
 
 
-# Generator version 5 (bbox-relative noise): paper-scale inputs (8,192 points as in the paper's
-# reconstruction benchmark; 1,024 in the sparse condition) and a dense clean
-# target (2^17 points) so that distances at the 0.01 F-score threshold are
-# resolved.
-GENERATOR_VERSION = 5
+# Generator version 6: paper-scale inputs (8,192 points as in the paper's
+# reconstruction benchmark; 1,024 in the sparse condition), bbox-relative noise,
+# a dense clean target (2^17 points) so that distances at the 0.01 F-score
+# threshold are resolved, and (new in version 6) a random smooth space warp of
+# every composite, so that surfaces are free-form rather than exact primitives.
+GENERATOR_VERSION = 6
 TARGET_POINTS = 131072
 
 EXPERIMENTS = {
@@ -31,6 +32,14 @@ EXPERIMENT_INDEX = {name: index for index, name in enumerate(EXPERIMENTS)}
 # Non-uniform condition: acceptance probability floor + (1 - floor) * sigmoid(sharpness * <x, d>)
 DENSITY_FLOOR = 0.03
 DENSITY_SHARPNESS = 6.0
+
+# Smooth random warp of every composite: x -> x + sum_k a_k sin(<w_k, x> + phi_k).
+# sum_k |a_k| |w_k| = WARP_LIPSCHITZ < 1 makes the map a diffeomorphism, so the
+# warped boundary is still the closed surface of a solid (no folds or
+# self-intersections), but its faces bend and no part is a closed-form primitive.
+WARP_TERMS = 12
+WARP_FREQUENCY = (2.0, 5.0)
+WARP_LIPSCHITZ = 0.6
 
 KINDS = ("ellipsoid", "box", "torus", "cylinder", "blob")
 KIND_PROBS = np.array([0.22, 0.22, 0.18, 0.18, 0.20])
@@ -234,6 +243,18 @@ def random_shape(rng: np.random.Generator) -> list[dict]:
     return prims
 
 
+def random_warp(rng: np.random.Generator) -> dict:
+    freq = _random_direction(rng, WARP_TERMS) * rng.uniform(*WARP_FREQUENCY, size=(WARP_TERMS, 1))
+    amp = _random_direction(rng, WARP_TERMS) * rng.uniform(0.5, 1.0, size=(WARP_TERMS, 1))
+    phase = rng.uniform(0.0, 2.0 * np.pi, size=WARP_TERMS)
+    lipschitz = float((np.linalg.norm(amp, axis=1) * np.linalg.norm(freq, axis=1)).sum())
+    return {"freq": freq, "amp": amp * (WARP_LIPSCHITZ / lipschitz), "phase": phase}
+
+
+def apply_warp(points: np.ndarray, warp: dict) -> np.ndarray:
+    return points + np.sin(points @ warp["freq"].T + warp["phase"]) @ warp["amp"]
+
+
 def sample_union_surface(prims: list[dict], n: int, rng: np.random.Generator) -> np.ndarray:
     """Uniform samples on the boundary of the union of primitives (world frame)."""
 
@@ -266,9 +287,15 @@ def make_case(entropy: list[int], experiment: str) -> dict[str, np.ndarray]:
     """Return {"input": (n_input, 3), "target": (TARGET_POINTS, 3)} float32 arrays."""
 
     cfg = EXPERIMENTS[experiment]
-    shape_ss, target_ss, input_ss, noise_ss = np.random.SeedSequence(entropy).spawn(4)
+    # The fifth stream (the warp) leaves the first four, and so the base composite, unchanged.
+    shape_ss, target_ss, input_ss, noise_ss, warp_ss = np.random.SeedSequence(entropy).spawn(5)
     prims = random_shape(np.random.default_rng(shape_ss))
-    target = sample_union_surface(prims, TARGET_POINTS, np.random.default_rng(target_ss))
+    warp = random_warp(np.random.default_rng(warp_ss))
+
+    def surface(n: int, rng: np.random.Generator) -> np.ndarray:
+        return apply_warp(sample_union_surface(prims, n, rng), warp)
+
+    target = surface(TARGET_POINTS, np.random.default_rng(target_ss))
     center = 0.5 * (target.min(axis=0) + target.max(axis=0))
     scale = float(np.linalg.norm(target - center, axis=1).max())
     target = (target - center) / scale
@@ -280,14 +307,14 @@ def make_case(entropy: list[int], experiment: str) -> dict[str, np.ndarray]:
         chosen: list[np.ndarray] = []
         count = 0
         while count < n_input:
-            pool = (sample_union_surface(prims, 8 * n_input, rng_in) - center) / scale
+            pool = (surface(8 * n_input, rng_in) - center) / scale
             prob = DENSITY_FLOOR + (1.0 - DENSITY_FLOOR) / (1.0 + np.exp(-DENSITY_SHARPNESS * (pool @ direction)))
             accepted = pool[rng_in.random(len(pool)) < prob]
             chosen.append(accepted)
             count += len(accepted)
         inputs = np.concatenate(chosen)[:n_input]
     else:
-        inputs = (sample_union_surface(prims, n_input, rng_in) - center) / scale
+        inputs = (surface(n_input, rng_in) - center) / scale
     inputs = inputs + np.random.default_rng(noise_ss).normal(scale=float(cfg["noise"]) * float(np.linalg.norm(np.ptp(target, axis=0))), size=inputs.shape)
     return {"input": inputs.astype(np.float32), "target": target.astype(np.float32)}
 

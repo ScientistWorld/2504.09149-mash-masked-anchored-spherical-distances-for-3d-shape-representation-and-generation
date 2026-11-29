@@ -1,7 +1,8 @@
 """Differentiable MASH fitting (Masked Anchored SpHerical distances), paper settings.
 
 Implements Sec. 3 of the paper for converting an unoriented point cloud Q into
-a MASH representation and returns dense samples of the fitted patches.
+a MASH representation, and the paper's surface extraction from it (M+M,
+Sec. 4.2), whose surface is returned as dense points.
 
 Representation (Sec. 3.1).  Each of M anchors owns
     A_i = {p_i, v_i, C_i, V_i}
@@ -39,6 +40,21 @@ the input points are covered, stage 2 increases w_b linearly from 0 to 1, and
 the optimisation then continues until the loss converges.
 
 Paper settings: M = 400 anchors, K = 3, L = 2 in all experiments.
+
+Surface extraction, M+M (Sec. 4.2; the paper's reconstruction results, e.g.
+supplement Tables 5-8 "Ours", are M+M surfaces).  Points P are sampled on all
+patches; each gets the normal n_src of its own patch, which is consistently
+oriented inside the patch.  A farthest-point subset P' fixes one global
+orientation: whole patches are flipped so that nearby samples of different
+patches agree and every connected surface faces outward.  Normals near mask
+boundaries are blended towards the oriented neighbourhood normal,
+n = slerp(n_src, n_ref, sqrt(omega)) (Eq. 20), and the iso-surface of the Gauss
+formula indicator of the oriented samples (as in PGR's iso-surfacing) is
+extracted with marching cubes on a narrow band around the patches; the
+marching-cubes vertices (the iso-surface crossings of the grid edges) are the
+returned surface points.  Departures, recorded in scoring/reference.json: the
+global orientation is solved on the patch graph instead of with PGR on P', and
+the grid is a uniform 0.008 grid on a narrow band, not a depth-10 octree.
 """
 
 from __future__ import annotations
@@ -58,8 +74,11 @@ from typing import Callable  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 torch.use_deterministic_algorithms(True)
+# Full fp32 products (PyTorch's default): the M+M indicator forms |x|^2 + |p|^2 - 2 x.p.
+torch.backends.cuda.matmul.allow_tf32 = False
 
 Y00 = 0.28209479177387814
 NN_MAX_ELEMS = 1 << 26  # elements per chunk of a pairwise-distance matrix
@@ -85,6 +104,12 @@ def real_sh_basis_l2(theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
     x = torch.sin(theta) * torch.cos(phi)
     y = torch.sin(theta) * torch.sin(phi)
     z = torch.cos(theta)
+    return real_sh_basis_xyz(x, y, z)
+
+
+def real_sh_basis_xyz(x: torch.Tensor, y: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
+    """``real_sh_basis_l2`` of the unit direction (x, y, z)."""
+
     return torch.stack(
         [
             torch.full_like(theta, Y00),
@@ -262,13 +287,21 @@ class MashConfig:
     # Final value of the stage-2 boundary weight ramp (paper text: w_b rises 0 -> 1;
     # the authors' released trainer caps it at 0.1, which fitted worse here).
     boundary_weight_max: float = 1.0
-    # How the fitted patches are sampled for the returned reconstruction.
-    #   "fibonacci": sample_dirs Fibonacci rays per anchor (reference)
-    #   "paper_fps": 1000 rays per anchor, keep 80% by farthest point sampling (supplement)
-    #   "dense":     export_dirs rays per anchor, one sample per export_voxel cell
-    export: str = "fibonacci"
+    # What is returned for the fitted MASH.
+    #   "mm":        the M+M surface (paper Sec. 4.2) sampled at its marching-cubes vertices (reference)
+    #   "fibonacci": raw patch samples, sample_dirs Fibonacci rays per anchor (paper Table 1 "MASH")
+    #   "paper_fps": raw patch samples, 1000 rays per anchor, keep 80% by farthest point sampling
+    #   "dense":     raw patch samples, export_dirs rays per anchor, one sample per export_voxel cell
+    export: str = "mm"
     export_dirs: int = 4096
     export_voxel: float = 0.0025
+    # M+M surface extraction.
+    mm_points: int = 30000  # |P'|: farthest-point subset of the patch samples
+    mm_voxel: float = 0.008  # marching-cubes grid spacing (unit-sphere frame)
+    mm_band: int = 4  # narrow band (grid cells) around P' where the indicator is evaluated exactly
+    mm_coarse: int = 4  # far field: evaluated every mm_coarse cells and interpolated
+    mm_width: float = 1.0  # Gauss-formula kernel width, in units of the local sample spacing
+    mm_blend_k: int = 16  # neighbours of the reference normal in Eq. (20)
 
 
 class MashModel(torch.nn.Module):
@@ -294,6 +327,47 @@ class MashModel(torch.nn.Module):
         coeff[:, 0] = cfg.d_init / Y00
         self.coeff = torch.nn.Parameter(coeff)
         self.mask = torch.nn.Parameter(torch.zeros(self.M, 2 * cfg.mask_degree + 1, device=device))
+
+    STATE_KEYS = ("anchor_pos", "rotvec", "coeff", "mask")
+
+    def state_arrays(self) -> dict[str, np.ndarray]:
+        """The MASH parameters {p, v, C, V} of every anchor (M x 22 numbers for K=3, L=2)."""
+
+        return {key: getattr(self, key).detach().cpu().numpy().copy() for key in self.STATE_KEYS}
+
+    @classmethod
+    def from_state(cls, state: dict, cfg: MashConfig, device: torch.device | str) -> "MashModel":
+        """Rebuild a fitted model from ``state_arrays`` (for re-sampling or surface extraction)."""
+
+        model = cls.__new__(cls)
+        torch.nn.Module.__init__(model)
+        model.cfg = cfg
+        model.M = int(np.asarray(state["anchor_pos"]).shape[0])
+        theta, phi = fibonacci_sphere(cfg.dirs, device)
+        model.register_buffer("theta_pre", theta)
+        model.register_buffer("phi_pre", phi)
+        boundary_phi = torch.linspace(0.0, 2.0 * math.pi, cfg.boundary_dirs + 1, device=device)[:-1]
+        model.register_buffer("boundary_phi", boundary_phi)
+        for key in cls.STATE_KEYS:
+            value = torch.as_tensor(np.asarray(state[key]), dtype=torch.float32, device=device)
+            setattr(model, key, torch.nn.Parameter(value))
+        return model
+
+    def _patch_points_dirs(self, sub: slice, d: torch.Tensor) -> torch.Tensor:
+        """``_patch_points_subset`` for unit local ray directions ``d`` (one row per anchor of ``sub``)."""
+
+        coeff, rotvec, anchor_pos = self.coeff[sub], self.rotvec[sub], self.anchor_pos[sub]
+        basis = real_sh_basis_xyz(d[..., 0], d[..., 1], d[..., 2])
+        dist = F.relu((basis * coeff[:, None, :]).sum(dim=-1))
+        local = dist[..., None] * d
+        h = (coeff[:, 0] * Y00).clamp_min(1e-3)
+        zeros = torch.zeros_like(h)
+        O = torch.stack([zeros, zeros, -h], dim=-1)[:, None, :]
+        R2 = (2.0 * h).square()[:, None, None]
+        diff = local - O
+        fit_local = O + R2 / diff.square().sum(dim=-1, keepdim=True).clamp_min(1e-8) * diff
+        rot = rotvec_to_matrix(rotvec)
+        return torch.einsum("aij,anj->ani", rot, fit_local) + anchor_pos[:, None, :]
 
     def _patch_points(self, theta: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
         """World-space points of rays (theta, phi), each (M, n), Eq. (1), (8), (13)-(15)."""
@@ -363,13 +437,232 @@ def sample_array(model: MashModel, cfg: MashConfig, seed: int) -> np.ndarray:
     return pred[np.sort(first)]
 
 
-def export_surface(model: MashModel, cfg: MashConfig, seed: int, mode: str | None = None) -> np.ndarray:
-    """Points on the fitted MASH patches (input frame).
+# ---------------------------------------------------------------------------
+# M+M surface extraction (Sec. 4.2)
+# ---------------------------------------------------------------------------
 
-    Only the sampling of the already-fitted representation differs between the
-    modes; the fitted parameters are the same. ``fibonacci`` is the reference.
+
+@torch.no_grad()
+def oriented_patch_samples(model: MashModel, n_dirs: int, eps: float = 2e-3):
+    """Samples of every patch with the patch's own unit normal and mask coordinate omega.
+
+    The rays are the pre-sampled Fibonacci directions inside each mask.  The
+    normal is the cross product of the patch's derivatives along two tangent
+    directions (t1, t2) of the ray with (t1, t2, r) right-handed, so its sign is
+    consistent inside each patch; the global sign is fixed per patch later.
+    Returns (points, normals, anchor ids, omega) on the model's device.
+    """
+
+    device = model.anchor_pos.device
+    theta, phi = fibonacci_sphere(n_dirs, device)
+    sin_t = torch.sin(theta)
+    dirs = torch.stack([sin_t * torch.cos(phi), sin_t * torch.sin(phi), torch.cos(theta)], dim=-1)
+    polar = (dirs[:, 2].abs() > 0.9)[:, None]
+    ez = torch.tensor([0.0, 0.0, 1.0], device=device).expand_as(dirs)
+    ex = torch.tensor([1.0, 0.0, 0.0], device=device).expand_as(dirs)
+    t1 = F.normalize(torch.cross(torch.where(polar, ex, ez), dirs, dim=-1), dim=-1)
+    t2 = torch.cross(dirs, t1, dim=-1)
+    pts, nrm, ids, omg = [], [], [], []
+    per = max(1, (1 << 20) // n_dirs)
+    for s in range(0, model.M, per):
+        sub = slice(s, min(model.M, s + per))
+        m = sub.stop - sub.start
+        omega = theta[None, :] / mask_alpha(model.mask[sub], phi.expand(m, -1))
+        d = dirs.expand(m, -1, -1)
+
+        def at(v: torch.Tensor) -> torch.Tensor:
+            return model._patch_points_dirs(sub, F.normalize(v, dim=-1))
+
+        p = at(d)
+        n = torch.cross(at(d + eps * t1) - at(d - eps * t1), at(d + eps * t2) - at(d - eps * t2), dim=-1)
+        length = torch.linalg.norm(n, dim=-1)
+        ok = (omega <= 1.0) & torch.isfinite(p).all(dim=-1) & torch.isfinite(n).all(dim=-1) & (length > 1e-20)
+        n = n / length.clamp_min(1e-20)[..., None]
+        anchor = torch.arange(sub.start, sub.stop, device=device)[:, None].expand(m, n_dirs)
+        pts.append(p[ok])
+        nrm.append(n[ok])
+        ids.append(anchor[ok])
+        omg.append(omega[ok])
+    return torch.cat(pts), torch.cat(nrm), torch.cat(ids), torch.cat(omg)
+
+
+def orient_patches(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int) -> np.ndarray:
+    """One sign per patch making all patch normals globally consistent and outward.
+
+    Patches are flipped as wholes (each is already consistent inside).  Nearby
+    samples of two different patches that lie on each other's tangent plane vote
+    with the dot product of their normals (pairs across a thin sheet lie along
+    the normal and do not vote); the signs maximising the agreement are read from
+    the leading eigenvector of this patch graph, per connected component.  Each
+    component is then turned outward: positive flux of (p - centroid) through it
+    (for a closed surface this is three times its enclosed volume).
+    """
+
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    k = min(9, len(P))
+    dist, nb = cKDTree(P).query(P, k=k)
+    spacing = float(np.median(dist[:, 1])) if k > 1 else 0.0
+    i = np.repeat(np.arange(len(P)), k - 1)
+    j = nb[:, 1:].ravel()
+    dd = dist[:, 1:].ravel()
+    along = np.abs(((P[j] - P[i]) * N[i]).sum(axis=1))
+    vote = (ids[i] != ids[j]) & (dd <= 3.0 * spacing) & (along <= 0.5 * dd)
+    C = np.zeros((M, M))
+    np.add.at(C, (ids[i][vote], ids[j][vote]), (N[i][vote] * N[j][vote]).sum(axis=1))
+    C = C + C.T
+    ncomp, label = connected_components(coo_matrix(np.abs(C) > 0), directed=False)
+    sign = np.ones(M)
+    centre = P.mean(axis=0)
+    for c in range(ncomp):
+        members = np.flatnonzero(label == c)
+        if len(members) > 1:
+            vec = np.linalg.eigh(C[np.ix_(members, members)])[1][:, -1]
+            sign[members] = np.where(vec >= 0.0, 1.0, -1.0)
+        own = np.isin(ids, members)
+        if own.any() and float(((P[own] - centre) * N[own] * sign[ids[own], None]).sum()) < 0.0:
+            sign[members] *= -1.0
+    return sign
+
+
+def blend_normals(P: np.ndarray, N: np.ndarray, omega: np.ndarray, k: int) -> np.ndarray:
+    """Eq. (20): n = slerp(n_src, n_ref, sqrt(omega)); n_ref is the oriented neighbourhood normal."""
+
+    nb = cKDTree(P).query(P, k=min(k, len(P)))[1]
+    nbn = N[nb]
+    weight = np.clip((nbn * N[:, None, :]).sum(axis=-1), 0.0, None)
+    ref = (weight[..., None] * nbn).sum(axis=1)
+    ref /= np.maximum(np.linalg.norm(ref, axis=1, keepdims=True), 1e-12)
+    t = np.sqrt(np.clip(omega, 0.0, 1.0))[:, None]
+    angle = np.arccos(np.clip((N * ref).sum(axis=1, keepdims=True), -1.0, 1.0))
+    s = np.sin(angle)
+    small = s < 1e-6
+    out = np.where(
+        small,
+        (1.0 - t) * N + t * ref,
+        (np.sin((1.0 - t) * angle) * N + np.sin(t * angle) * ref) / np.where(small, 1.0, s),
+    )
+    return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12)
+
+
+@torch.no_grad()
+def gauss_indicator(X: torch.Tensor, P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, chunk: int = 4096) -> torch.Tensor:
+    """Gauss formula indicator chi(x) = sum_i (p_i - x) . a_i n_i / (4 pi max(|p_i - x|, w_i)^3)."""
+
+    pn = (P * NA).sum(dim=-1)
+    p2 = (P * P).sum(dim=-1)
+    w3 = W**3
+    out = torch.empty(X.shape[0], dtype=X.dtype, device=X.device)
+    for s in range(0, X.shape[0], chunk):
+        x = X[s : s + chunk]
+        num = pn[None, :] - x @ NA.T
+        r2 = ((x * x).sum(dim=-1)[:, None] + p2[None, :] - 2.0 * (x @ P.T)).clamp_min(0.0)
+        out[s : s + chunk] = (num / torch.maximum(r2 * r2.sqrt(), w3[None, :])).sum(dim=1) / (4.0 * math.pi)
+    return out
+
+
+@torch.no_grad()
+def iso_surface_points(P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, h: float, band: int, coarse: int):
+    """Marching-cubes vertices of the iso-surface {chi = iso} on a narrow band around P.
+
+    The indicator is evaluated exactly at every grid vertex within ``band`` cells
+    of a sample and interpolated from a ``coarse``-times coarser grid elsewhere;
+    iso is the median indicator value at the samples (as in PGR).  Every grid edge
+    of the band whose end values straddle iso contributes its linearly
+    interpolated crossing, i.e. one marching-cubes vertex.
+    """
+
+    lo = P.min(dim=0).values - (band + 2) * h
+    hi = P.max(dim=0).values + (band + 2) * h
+    nc = [int(v) for v in (torch.ceil((hi - lo) / (coarse * h)).long() + 1)]
+    nf = [(v - 1) * coarse + 1 for v in nc]
+    axes = [lo[a] + coarse * h * torch.arange(nc[a], device=P.device, dtype=P.dtype) for a in range(3)]
+    grid = torch.stack(torch.meshgrid(*axes, indexing="ij"), dim=-1).reshape(-1, 3)
+    chi = gauss_indicator(grid, P, NA, W).reshape(nc)
+    chi = F.interpolate(chi[None, None], size=tuple(nf), mode="trilinear", align_corners=True)[0, 0]
+    occupied = torch.zeros(tuple(nf), dtype=P.dtype, device=P.device)
+    cell = torch.round((P - lo) / h).long()
+    occupied[cell[:, 0], cell[:, 1], cell[:, 2]] = 1.0
+    inband = F.max_pool3d(occupied[None, None], kernel_size=2 * band + 1, stride=1, padding=band)[0, 0] > 0
+    del occupied
+    chi[inband] = gauss_indicator(lo + inband.nonzero().to(P.dtype) * h, P, NA, W)
+    iso = float(np.median(gauss_indicator(P, P, NA, W).cpu().numpy()))
+    out = []
+    for axis in range(3):
+        n = chi.shape[axis]
+        a, b = chi.narrow(axis, 0, n - 1), chi.narrow(axis, 1, n - 1)
+        cross = inband.narrow(axis, 0, n - 1) & inband.narrow(axis, 1, n - 1) & ((a - iso) * (b - iso) < 0)
+        coords = cross.nonzero().to(P.dtype)
+        coords[:, axis] += (iso - a[cross]) / (b[cross] - a[cross])
+        out.append(lo + coords * h)
+    return torch.cat(out), iso
+
+
+def mm_surface(model: MashModel, cfg: MashConfig, seed: int, info: dict | None = None) -> np.ndarray:
+    """M+M: the iso-surface of the globally oriented MASH patches, as dense surface points."""
+
+    import fpsample
+
+    device = model.anchor_pos.device
+    P, N, ids, omega = oriented_patch_samples(model, cfg.sample_dirs)
+    P, N = P.double().cpu().numpy(), N.double().cpu().numpy()
+    ids, omega = ids.cpu().numpy(), omega.double().cpu().numpy()
+    _, first = np.unique(P.astype(np.float32), axis=0, return_index=True)
+    first = np.sort(first)
+    P, N, ids, omega = P[first], N[first], ids[first], omega[first]
+    if len(P) < 64:
+        raise RuntimeError(f"only {len(P)} patch samples")
+    if len(P) > cfg.mm_points:  # P': farthest point subset
+        keep = np.sort(fpsample.bucket_fps_kdline_sampling(P.astype(np.float32), cfg.mm_points, h=7, start_idx=0))
+        P, N, ids, omega = P[keep], N[keep], ids[keep], omega[keep]
+    sign = orient_patches(P, N, ids, model.M)
+    N = blend_normals(P, N * sign[ids][:, None], omega, cfg.mm_blend_k)
+    spacing = cKDTree(P).query(P, k=min(7, len(P)))[0][:, 1:].mean(axis=1)
+    spacing = np.maximum(spacing, 0.25 * cfg.mm_voxel)
+    area = 0.75 * spacing**2  # surface area represented by one (near-uniform) farthest-point sample
+    width = cfg.mm_width * spacing
+
+    def tensor(a: np.ndarray) -> torch.Tensor:
+        return torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)
+
+    pts, iso = iso_surface_points(
+        tensor(P), tensor(N * area[:, None]), tensor(width), cfg.mm_voxel, cfg.mm_band, cfg.mm_coarse
+    )
+    pts = pts.cpu().numpy().astype(np.float32)
+    pts = pts[np.isfinite(pts).all(axis=1)]
+    if len(pts) > cfg.max_output_points:
+        pts = pts[np.sort(np.random.default_rng(seed).choice(len(pts), cfg.max_output_points, replace=False))]
+    _, first = np.unique(pts, axis=0, return_index=True)
+    pts = pts[np.sort(first)]
+    if info is not None:
+        info.update(mm_samples=int(len(P)), mm_iso=iso, mm_points=int(len(pts)),
+                    mm_flipped_patches=int((sign < 0).sum()))
+    return pts
+
+
+def export_surface(model: MashModel, cfg: MashConfig, seed: int, mode: str | None = None,
+                   info: dict | None = None) -> np.ndarray:
+    """The returned reconstruction of a fitted MASH (input frame).
+
+    ``mm`` (reference) is the paper's M+M surface; the other modes return raw
+    samples of the fitted patches.  The fitted parameters are the same in every
+    mode.  If the extraction fails or yields fewer than 1000 points, the raw
+    Fibonacci samples are returned instead (recorded in ``info``).
     """
     mode = mode or cfg.export
+    if mode == "mm":
+        try:
+            pts = mm_surface(model, cfg, seed, info)
+        except (RuntimeError, ValueError, np.linalg.LinAlgError) as exc:
+            pts = np.zeros((0, 3), np.float32)
+            if info is not None:
+                info["mm_error"] = repr(exc)
+        if len(pts) >= 1000:
+            return pts
+        if info is not None:
+            info["mm_fallback"] = True
+        mode = "fibonacci"
     if mode == "fibonacci":
         return sample_array(model, cfg, seed)
     if mode == "paper_fps":
@@ -426,7 +719,7 @@ def fit_mash(
     seed: int = 7,
     anchor_init: str = "random",
     checkpoint_steps: set[int] | None = None,
-    on_checkpoint: Callable[[int, np.ndarray], None] | None = None,
+    on_checkpoint: Callable[[int, MashModel], None] | None = None,
     keep_model: bool = False,
 ) -> tuple[np.ndarray, dict]:
     torch.manual_seed(seed)
@@ -503,7 +796,7 @@ def fit_mash(
                 }
             )
         if checkpoint_steps and on_checkpoint and (step + 1) in checkpoint_steps:
-            on_checkpoint(step + 1, export_surface(model, cfg, seed))
+            on_checkpoint(step + 1, model)  # the caller exports or stores the parameters
 
         if stage == 1 and covered >= cfg.coverage_target:
             stage, stage2_start = 2, step + 1
@@ -518,7 +811,8 @@ def fit_mash(
                         break
                 prev_window, window = cur, []
 
-    pred = export_surface(model, cfg, seed)
+    export_info: dict = {"export": cfg.export}
+    pred = export_surface(model, cfg, seed, info=export_info)
     info = {
         "steps": step + 1,
         "stage2_start": stage2_start,
@@ -526,6 +820,7 @@ def fit_mash(
         "converged_at": converged_at,
         "coverage_delta": delta,
         "anchors": m,
+        **export_info,
         "history": history,
     }
     if keep_model:  # callers that re-sample the fitted patches (not JSON-serialisable)
@@ -547,6 +842,8 @@ def config_from_args(args: argparse.Namespace) -> MashConfig:
             updates[key] = getattr(cfg, key) * args.lr_scale
     if args.boundary_to is not None:
         updates["boundary_to"] = args.boundary_to
+    if args.export is not None:
+        updates["export"] = args.export
     return replace(cfg, **updates)
 
 
@@ -573,7 +870,7 @@ def run_cases(
         np.save(output_dir / f"{case_id}.npy", pred.astype(np.float32))
         (history_dir / f"{case_id}.json").write_text(json.dumps(info, indent=1) + "\n")
         print(
-            f"{case_id}: {pred.shape[0]} MASH samples, steps={info.get('steps')} "
+            f"{case_id}: {pred.shape[0]} surface points ({info.get('export')}), steps={info.get('steps')} "
             f"stage2@{info.get('stage2_start')} converged={info.get('converged')} {info['seconds']}s",
             flush=True,
         )
@@ -591,6 +888,8 @@ def main() -> None:
     parser.add_argument("--lr-scale", type=float, default=1.0)
     parser.add_argument("--boundary-to", choices=["boundary", "patch"], default=None)
     parser.add_argument("--anchor-init", choices=["random", "fps"], default="random")
+    parser.add_argument("--export", choices=["mm", "fibonacci", "paper_fps", "dense"], default=None,
+                        help="returned surface (default mm: the paper's M+M extraction)")
     parser.add_argument("--device", default=None, help="default: $MASH_DEVICE, else cuda if available, else cpu")
     args = parser.parse_args()
     device = args.device or os.environ.get("MASH_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")

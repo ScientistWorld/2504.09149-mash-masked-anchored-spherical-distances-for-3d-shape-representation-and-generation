@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Noise audit: reference refit with seed 11 and seed 7 on this job's GPU over the 160 hidden-test cases, ranked against the stored reference (scores unchanged)."
+notes: "Smoke/calibration (train split only): synthetic checks of the restored M+M surface extraction, method CLI on one case, raw vs M+M vs disk_splat on 4 visible cases per condition with the warped generator v6."
