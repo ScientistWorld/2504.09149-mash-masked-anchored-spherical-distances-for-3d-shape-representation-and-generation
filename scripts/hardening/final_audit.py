@@ -154,7 +154,7 @@ def main():
 
     variants = []
     for name, kind in [('mash_raw_samples', 'raw'), ('mash_steps5', 'steps5'), ('mash_steps100', 'steps100'),
-                       ('mash_fine_grid', 'fine'), ('mash_denoise_noisy', 'denoise_noisy'), ('mash_seed11', 'seed11'),
+                       ('mash_wide_kernel_noisy_sparse', 'wide_noisy_sparse'), ('mash_denoise_noisy', 'denoise_noisy'), ('mash_seed11', 'seed11'),
                        ('audit_repeatability', 'repeatability'),
                        ('hybrid_splat_noisy', 'hybrid_noisy'), ('hybrid_splat_core_noisy', 'hybrid_core_noisy'),
                        ('hybrid_splat_nonsparse', 'hybrid_nonsparse'),

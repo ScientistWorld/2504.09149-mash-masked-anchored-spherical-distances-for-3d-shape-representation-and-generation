@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 1
-test: true
+gpus: 2
+test: false
 milestone: core_claim_plus
-notes: "Calibration 4 (train split only): M+M with spanning-tree patch orientation and piece-level indicator check (no single-patch flips) vs raw samples vs disk_splat on 8 visible cases per condition."
+notes: "Final audit: reference MASH + restored M+M extraction (train-calibrated) on generator v6; train + 160 hidden-test cases; baselines, raw/steps5/steps100/wide-kernel/denoise variants, seed-11 noise audit, disk_splat hybrids and jitter/shell/leak/failure shortcuts; publishes scoring files."

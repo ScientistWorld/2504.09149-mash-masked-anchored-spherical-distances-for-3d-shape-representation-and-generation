@@ -48,7 +48,7 @@ EXPORTS = {
     'raw': ('final', {'export': 'fibonacci'}),
     'steps5': ('5', {}),
     'steps100': ('100', {}),
-    'fine': ('final', {'mm_voxel': 0.005}),
+    'wide': ('final', {'mm_width': 2.0}),
 }
 
 
@@ -159,8 +159,10 @@ def exported(x: np.ndarray, tag: str, name: str) -> np.ndarray:
 def method_output(kind: str, x: np.ndarray, experiment: str, index: int) -> np.ndarray:
     if kind == 'reference':
         return exported(x, 'ref', 'mm')
-    if kind in ('raw', 'steps5', 'steps100', 'fine'):
+    if kind in ('raw', 'steps5', 'steps100'):
         return exported(x, 'ref', kind)
+    if kind == 'wide_noisy_sparse':  # the train-calibrated wider M+M kernel where it scored higher on train
+        return exported(x, 'ref', 'wide' if experiment in (NOISY, SPARSE) else 'mm')
     if kind == 'seed11':
         return exported(x, 'seed11', 'mm')
     if kind == 'denoise_noisy':
@@ -228,7 +230,7 @@ def prefit_jobs() -> list[tuple]:
             jobs.append(('train', e, i, 'ref', ('mm',)))
     for e in EXPERIMENTS:
         for i in range(40):
-            jobs.append(('test', e, i, 'ref', ('mm', 'raw', 'steps5', 'steps100', 'fine')))
+            jobs.append(('test', e, i, 'ref', ('mm', 'raw', 'steps5', 'steps100') + (('wide',) if e in (NOISY, SPARSE) else ())))
     for i in range(40):
         jobs.append(('test', NOISY, i, 'denoise', ('mm',)))
     for e in EXPERIMENTS:
