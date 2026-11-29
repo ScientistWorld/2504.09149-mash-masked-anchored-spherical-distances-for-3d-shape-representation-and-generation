@@ -4,7 +4,7 @@ import torch
 import tempfile
 from pathlib import Path
 from method.mash import MashConfig, MashModel, sample_array, export_surface, rotvec_to_matrix
-from method.mash import orient_patches, blend_normals, iso_surface_points
+from method.mash import orient_mm, blend_normals, iso_surface_points
 
 
 def _fib(n):
@@ -34,13 +34,17 @@ def check_mm_extraction():
         ids = np.argmin(((P[:, None, :] - centres[None]) ** 2).sum(-1), axis=1)
         flip = rng.random(120) < 0.5
         Nf = N * np.where(flip[ids], -1.0, 1.0)[:, None]
-        sign = orient_patches(P, Nf, ids, 120)
+        from scipy.spatial import cKDTree
+        spacing = cKDTree(P).query(P, k=7)[0][:, 1:].mean(1)
+        # Start from everything flipped the wrong way for the second shape: the
+        # indicator condition must still recover the outward orientation.
+        if name == 'torus':
+            Nf = -Nf
+        sign = orient_mm(P, Nf, ids, 120, spacing, 'cuda' if torch.cuda.is_available() else 'cpu')
         No = Nf * sign[ids][:, None]
         outward = float(((No * N).sum(1) > 0).mean())
         assert outward > 0.999, f'{name}: orientation recovered only {outward:.3f}'
         No = blend_normals(P, No, rng.random(len(P)), 16)
-        from scipy.spatial import cKDTree
-        spacing = cKDTree(P).query(P, k=7)[0][:, 1:].mean(1)
         T = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device='cuda' if torch.cuda.is_available() else 'cpu')
         pts, iso = iso_surface_points(T(P), T(No * (0.75 * spacing ** 2)[:, None]), T(spacing), 0.008, 4, 4)
         err = dist(pts.cpu().numpy().astype(np.float64))

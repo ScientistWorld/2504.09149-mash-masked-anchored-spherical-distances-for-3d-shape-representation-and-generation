@@ -523,7 +523,99 @@ def orient_patches(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int) -> np.
         own = np.isin(ids, members)
         if own.any() and float(((P[own] - centre) * N[own] * sign[ids[own], None]).sum()) < 0.0:
             sign[members] *= -1.0
-    return sign
+    return sign, label
+
+
+def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np.ndarray, device,
+              info: dict | None = None) -> np.ndarray:
+    """Global patch orientation of M+M: patch-graph initialisation, then the indicator condition.
+
+    The patch graph (``orient_patches``) gives a first orientation and its
+    connected pieces; a ridge least-squares solve of G alpha = 1/2 (PGR's
+    on-surface condition with one unknown per patch) gives a second one; both
+    are refined by ``refine_orientation``.  Returns one sign per patch.
+    """
+
+    sign0, label = orient_patches(P, N, ids, M)
+
+    def tensor(a):
+        return torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)
+
+    area = 0.75 * spacing**2
+    G = patch_indicator_matrix(tensor(P), tensor(N * area[:, None]), tensor(2.0 * spacing),
+                               torch.as_tensor(ids, device=device), M)
+    present = np.zeros(M, bool)
+    present[ids] = True
+    sizes = np.bincount(label[present], minlength=label.max() + 1) if present.any() else np.zeros(1, int)
+    cols = [np.where(present & (label == c), 1.0, 0.0) for c in np.flatnonzero(sizes >= 2)]
+    cols.append(present.astype(float))
+    groups = tensor(np.stack(cols, axis=1))
+    gram = G.T @ G
+    ridge = 1e-3 * float(torch.diagonal(gram).mean()) + 1e-12
+    alpha = torch.linalg.solve(gram + ridge * torch.eye(M, device=G.device), G.T @ torch.full_like(G[:, 0], 0.5))
+    inits = [tensor(sign0), torch.where(alpha >= 0, 1.0, -1.0)]
+    energies0 = [float(((G @ s - 0.5) ** 2).sum()) for s in inits]
+    s, energy, moves = refine_orientation(G, inits, groups, max_moves=2 * M)
+    if info is not None:
+        info.update(mm_orient_energy_init=[round(e, 3) for e in energies0], mm_orient_energy=round(energy, 3),
+                    mm_orient_moves=int(moves), mm_patch_groups=int(groups.shape[1]))
+    return s.cpu().numpy().astype(np.float64)
+
+
+@torch.no_grad()
+def patch_indicator_matrix(P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, ids: torch.Tensor, M: int,
+                           chunk: int = 2048) -> torch.Tensor:
+    """G[i, a]: Gauss-formula indicator at sample i of the samples of patch a (normals as given)."""
+
+    n = P.shape[0]
+    onehot = torch.zeros(n, M, dtype=P.dtype, device=P.device)
+    onehot[torch.arange(n, device=P.device), ids] = 1.0
+    pn = (P * NA).sum(dim=-1)
+    p2 = (P * P).sum(dim=-1)
+    w3 = W**3
+    G = torch.empty(n, M, dtype=P.dtype, device=P.device)
+    for s in range(0, n, chunk):
+        x = P[s : s + chunk]
+        num = pn[None, :] - x @ NA.T
+        r2 = ((x * x).sum(dim=-1)[:, None] + p2[None, :] - 2.0 * (x @ P.T)).clamp_min(0.0)
+        G[s : s + chunk] = (num / torch.maximum(r2 * r2.sqrt(), w3[None, :])) @ onehot / (4.0 * math.pi)
+    return G
+
+
+@torch.no_grad()
+def refine_orientation(G: torch.Tensor, init: list[torch.Tensor], groups: torch.Tensor, max_moves: int):
+    """Patch signs s minimising sum_i (chi_s(p_i) - 1/2)^2, chi_s = G s (PGR's on-surface condition).
+
+    Greedy descent over three kinds of moves: flipping one patch, one group of
+    patches (``groups`` columns: connected pieces of the patch graph and the whole
+    set), from every initial sign vector; the lowest energy wins.  A wrongly
+    oriented closed piece has chi = -1/2 on it, so the global sign is fixed too.
+    """
+
+    g2 = (G * G).sum(dim=0)
+    best = None
+    for s in init:
+        s = s.clone()
+        chi = G @ s
+        moves = 0
+        for moves in range(max_moves):
+            r = chi - 0.5
+            single = 4.0 * g2 - 4.0 * s * (G.T @ r)
+            H = (G * s) @ groups
+            group = 4.0 * (H * H).sum(dim=0) - 4.0 * (H.T @ r)
+            a, c = int(torch.argmin(single)), int(torch.argmin(group))
+            gain = min(float(single[a]), float(group[c]))
+            if gain >= -1e-6 * max(float((r * r).sum()), 1e-12):
+                break
+            if float(single[a]) <= float(group[c]):
+                s[a] = -s[a]
+            else:
+                s = s * (1.0 - 2.0 * groups[:, c])
+            chi = G @ s
+        energy = float(((chi - 0.5) ** 2).sum())
+        if best is None or energy < best[1]:
+            best = (s, energy, moves)
+    return best
 
 
 def blend_normals(P: np.ndarray, N: np.ndarray, omega: np.ndarray, k: int) -> np.ndarray:
@@ -616,10 +708,10 @@ def mm_surface(model: MashModel, cfg: MashConfig, seed: int, info: dict | None =
     if len(P) > cfg.mm_points:  # P': farthest point subset
         keep = np.sort(fpsample.bucket_fps_kdline_sampling(P.astype(np.float32), cfg.mm_points, h=7, start_idx=0))
         P, N, ids, omega = P[keep], N[keep], ids[keep], omega[keep]
-    sign = orient_patches(P, N, ids, model.M)
-    N = blend_normals(P, N * sign[ids][:, None], omega, cfg.mm_blend_k)
     spacing = cKDTree(P).query(P, k=min(7, len(P)))[0][:, 1:].mean(axis=1)
     spacing = np.maximum(spacing, 0.25 * cfg.mm_voxel)
+    sign = orient_mm(P, N, ids, model.M, spacing, device, info)
+    N = blend_normals(P, N * sign[ids][:, None], omega, cfg.mm_blend_k)
     area = 0.75 * spacing**2  # surface area represented by one (near-uniform) farthest-point sample
     width = cfg.mm_width * spacing
 

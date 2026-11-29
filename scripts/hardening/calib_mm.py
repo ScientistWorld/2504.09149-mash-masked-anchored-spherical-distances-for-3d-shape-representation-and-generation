@@ -22,14 +22,13 @@ from method import mash  # noqa: E402
 from baseline.disk_splat import splat  # noqa: E402
 from eval.train import metrics as M  # noqa: E402
 
-OUT = ROOT / 'notes/hardening/calib_mm'
+OUT = ROOT / os.environ.get('CALIB_OUT', 'notes/hardening/calib_mm')
 CASES = int(os.environ.get('CALIB_CASES', '4'))
 EXPORTS = {
     'raw': dict(export='fibonacci'),
     'mm_w1_v008': dict(export='mm', mm_width=1.0, mm_voxel=0.008),
     'mm_w2_v008': dict(export='mm', mm_width=2.0, mm_voxel=0.008),
     'mm_w1_v005': dict(export='mm', mm_width=1.0, mm_voxel=0.005),
-    'mm_w3_v008': dict(export='mm', mm_width=3.0, mm_voxel=0.008),
 }
 
 
