@@ -486,20 +486,23 @@ def oriented_patch_samples(model: MashModel, n_dirs: int, eps: float = 2e-3):
     return torch.cat(pts), torch.cat(nrm), torch.cat(ids), torch.cat(omg)
 
 
-def orient_patches(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int) -> np.ndarray:
-    """One sign per patch making all patch normals globally consistent and outward.
+def orient_patches(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int):
+    """Candidate per-patch signs making the patch normals globally consistent and outward.
 
     Patches are flipped as wholes (each is already consistent inside).  Nearby
     samples of two different patches that lie on each other's tangent plane vote
     with the dot product of their normals (pairs across a thin sheet lie along
-    the normal and do not vote); the signs maximising the agreement are read from
-    the leading eigenvector of this patch graph, per connected component.  Each
-    component is then turned outward: positive flux of (p - centroid) through it
-    (for a closed surface this is three times its enclosed volume).
+    the normal and do not vote), giving a signed patch graph C.  Signs are
+    propagated along its maximum spanning tree from the most connected patch of
+    each connected component (as in Hoppe et al.'s normal propagation); a second
+    candidate takes the signs of the leading eigenvector of C per component.
+    Each component is then turned outward: positive flux of (p - centroid)
+    through it (for a closed surface, three times its enclosed volume).
+    Returns ([tree signs, spectral signs], component label of every patch).
     """
 
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
+    from scipy.sparse import coo_matrix, csr_matrix
+    from scipy.sparse.csgraph import breadth_first_order, connected_components, minimum_spanning_tree
 
     k = min(9, len(P))
     dist, nb = cKDTree(P).query(P, k=k)
@@ -513,30 +516,45 @@ def orient_patches(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int) -> np.
     np.add.at(C, (ids[i][vote], ids[j][vote]), (N[i][vote] * N[j][vote]).sum(axis=1))
     C = C + C.T
     ncomp, label = connected_components(coo_matrix(np.abs(C) > 0), directed=False)
-    sign = np.ones(M)
+    strong = np.abs(C)
+    tree = minimum_spanning_tree(csr_matrix(np.where(strong > 0, strong.max() + 1.0 - strong, 0.0)))  # max |C| tree
+    tree = tree + tree.T
+    strength = np.abs(C).sum(axis=1)
     centre = P.mean(axis=0)
-    for c in range(ncomp):
-        members = np.flatnonzero(label == c)
-        if len(members) > 1:
-            vec = np.linalg.eigh(C[np.ix_(members, members)])[1][:, -1]
-            sign[members] = np.where(vec >= 0.0, 1.0, -1.0)
-        own = np.isin(ids, members)
-        if own.any() and float(((P[own] - centre) * N[own] * sign[ids[own], None]).sum()) < 0.0:
-            sign[members] *= -1.0
-    return sign, label
+    candidates = []
+    for method in ("tree", "spectral"):
+        sign = np.ones(M)
+        for c in range(ncomp):
+            members = np.flatnonzero(label == c)
+            if len(members) > 1 and method == "tree":
+                root = int(members[np.argmax(strength[members])])
+                order, pred = breadth_first_order(tree, root, directed=False, return_predecessors=True)
+                for node in order[1:]:
+                    sign[node] = sign[pred[node]] * (1.0 if C[pred[node], node] >= 0.0 else -1.0)
+            elif len(members) > 1:
+                vec = np.linalg.eigh(C[np.ix_(members, members)])[1][:, -1]
+                sign[members] = np.where(vec >= 0.0, 1.0, -1.0)
+            own = np.isin(ids, members)
+            if own.any() and float(((P[own] - centre) * N[own] * sign[ids[own], None]).sum()) < 0.0:
+                sign[members] *= -1.0
+        candidates.append(sign)
+    return candidates, label
 
 
 def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np.ndarray, device,
               info: dict | None = None) -> np.ndarray:
-    """Global patch orientation of M+M: patch-graph initialisation, then the indicator condition.
+    """Global patch orientation of M+M.
 
-    The patch graph (``orient_patches``) gives a first orientation and its
-    connected pieces; a ridge least-squares solve of G alpha = 1/2 (PGR's
-    on-surface condition with one unknown per patch) gives a second one; both
-    are refined by ``refine_orientation``.  Returns one sign per patch.
+    ``orient_patches`` gives two consistent candidate orientations and the
+    connected pieces of the patch graph.  Whole pieces (and the whole set) are
+    then flipped where that brings the Gauss indicator at the samples closer to
+    1/2 (PGR's on-surface condition): a closed piece oriented inward has
+    chi = -1/2 on it.  Single patches are not flipped by this criterion (where
+    patches overlap in layers it would favour cancelling a layer).  The
+    candidate with the lower final energy is used.  Returns one sign per patch.
     """
 
-    sign0, label = orient_patches(P, N, ids, M)
+    candidates, label = orient_patches(P, N, ids, M)
 
     def tensor(a):
         return torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)
@@ -546,19 +564,16 @@ def orient_mm(P: np.ndarray, N: np.ndarray, ids: np.ndarray, M: int, spacing: np
                                torch.as_tensor(ids, device=device), M)
     present = np.zeros(M, bool)
     present[ids] = True
-    sizes = np.bincount(label[present], minlength=label.max() + 1) if present.any() else np.zeros(1, int)
-    cols = [np.where(present & (label == c), 1.0, 0.0) for c in np.flatnonzero(sizes >= 2)]
+    cols = [np.where(present & (label == c), 1.0, 0.0) for c in np.unique(label[present])]
     cols.append(present.astype(float))
     groups = tensor(np.stack(cols, axis=1))
-    gram = G.T @ G
-    ridge = 1e-3 * float(torch.diagonal(gram).mean()) + 1e-12
-    alpha = torch.linalg.solve(gram + ridge * torch.eye(M, device=G.device), G.T @ torch.full_like(G[:, 0], 0.5))
-    inits = [tensor(sign0), torch.where(alpha >= 0, 1.0, -1.0)]
+    inits = [tensor(s) for s in candidates]
     energies0 = [float(((G @ s - 0.5) ** 2).sum()) for s in inits]
-    s, energy, moves = refine_orientation(G, inits, groups, max_moves=2 * M)
+    s, energy, moves, chosen = refine_orientation(G, inits, groups, max_moves=groups.shape[1] + 1)
     if info is not None:
         info.update(mm_orient_energy_init=[round(e, 3) for e in energies0], mm_orient_energy=round(energy, 3),
-                    mm_orient_moves=int(moves), mm_patch_groups=int(groups.shape[1]))
+                    mm_orient_moves=int(moves), mm_orient_choice=["tree", "spectral"][chosen],
+                    mm_patch_groups=int(groups.shape[1]))
     return s.cpu().numpy().astype(np.float64)
 
 
@@ -584,37 +599,30 @@ def patch_indicator_matrix(P: torch.Tensor, NA: torch.Tensor, W: torch.Tensor, i
 
 @torch.no_grad()
 def refine_orientation(G: torch.Tensor, init: list[torch.Tensor], groups: torch.Tensor, max_moves: int):
-    """Patch signs s minimising sum_i (chi_s(p_i) - 1/2)^2, chi_s = G s (PGR's on-surface condition).
+    """Flip whole groups of patches while that lowers sum_i (chi_s(p_i) - 1/2)^2, chi_s = G s.
 
-    Greedy descent over three kinds of moves: flipping one patch, one group of
-    patches (``groups`` columns: connected pieces of the patch graph and the whole
-    set), from every initial sign vector; the lowest energy wins.  A wrongly
-    oriented closed piece has chi = -1/2 on it, so the global sign is fixed too.
+    ``groups`` columns are sets of patches (connected pieces of the patch graph
+    and the whole set); greedy descent from every initial sign vector, the
+    lowest final energy wins.  Returns (signs, energy, moves, index of the init).
     """
 
-    g2 = (G * G).sum(dim=0)
     best = None
-    for s in init:
+    for index, s in enumerate(init):
         s = s.clone()
         chi = G @ s
         moves = 0
         for moves in range(max_moves):
             r = chi - 0.5
-            single = 4.0 * g2 - 4.0 * s * (G.T @ r)
             H = (G * s) @ groups
-            group = 4.0 * (H * H).sum(dim=0) - 4.0 * (H.T @ r)
-            a, c = int(torch.argmin(single)), int(torch.argmin(group))
-            gain = min(float(single[a]), float(group[c]))
-            if gain >= -1e-6 * max(float((r * r).sum()), 1e-12):
+            gain = 4.0 * (H * H).sum(dim=0) - 4.0 * (H.T @ r)
+            c = int(torch.argmin(gain))
+            if float(gain[c]) >= -1e-6 * max(float((r * r).sum()), 1e-12):
                 break
-            if float(single[a]) <= float(group[c]):
-                s[a] = -s[a]
-            else:
-                s = s * (1.0 - 2.0 * groups[:, c])
+            s = s * (1.0 - 2.0 * groups[:, c])
             chi = G @ s
         energy = float(((chi - 0.5) ** 2).sum())
         if best is None or energy < best[1]:
-            best = (s, energy, moves)
+            best = (s, energy, moves, index)
     return best
 
 

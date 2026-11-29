@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Calibration 3 (train split only): M+M with indicator-based patch orientation (PGR on-surface condition at patch level) vs raw samples vs disk_splat on 8 visible cases per condition."
+notes: "Calibration 4 (train split only): M+M with spanning-tree patch orientation and piece-level indicator check (no single-patch flips) vs raw samples vs disk_splat on 8 visible cases per condition."

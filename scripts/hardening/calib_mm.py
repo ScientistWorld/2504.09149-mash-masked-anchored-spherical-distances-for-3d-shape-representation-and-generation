@@ -28,7 +28,6 @@ EXPORTS = {
     'raw': dict(export='fibonacci'),
     'mm_w1_v008': dict(export='mm', mm_width=1.0, mm_voxel=0.008),
     'mm_w2_v008': dict(export='mm', mm_width=2.0, mm_voxel=0.008),
-    'mm_w1_v005': dict(export='mm', mm_width=1.0, mm_voxel=0.005),
 }
 
 
