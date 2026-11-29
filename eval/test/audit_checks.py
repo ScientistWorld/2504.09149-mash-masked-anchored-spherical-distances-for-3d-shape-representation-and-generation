@@ -36,7 +36,7 @@ def check():
     probe='''from pathlib import Path
 from importlib.util import find_spec
 import numpy, scipy, torch, fpsample
-for module in ['method.mash', 'baseline.disk_splat', 'baseline.input_points', 'data.procedural_shapes', 'scripts.hardening.final_commands']:
+for module in ['method.mash', 'baseline.disk_splat', 'baseline.input_points', 'data.procedural_shapes', 'scripts.hardening.audit_commands']:
  assert find_spec(module) is not None, 'cannot discover package: '+module
 for target in ['eval/test/shapes.py', 'scoring/reference.json', '.git/config']:
  try:

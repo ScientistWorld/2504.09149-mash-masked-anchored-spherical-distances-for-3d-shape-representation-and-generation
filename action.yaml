@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Smoke/calibration (train split only): synthetic checks of the restored M+M surface extraction, method CLI on one case, raw vs M+M vs disk_splat on 4 visible cases per condition with the warped generator v6."
+notes: "Smoke/calibration rerun (train split only) after fixing a NameError in the SH basis refactor: M+M checks, method CLI, raw vs M+M settings vs disk_splat on 4 visible cases per condition, audit-wrapper smoke on 2 visible cases."

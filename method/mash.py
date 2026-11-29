@@ -112,7 +112,7 @@ def real_sh_basis_xyz(x: torch.Tensor, y: torch.Tensor, z: torch.Tensor) -> torc
 
     return torch.stack(
         [
-            torch.full_like(theta, Y00),
+            torch.full_like(x, Y00),
             0.4886025119029199 * y,
             0.4886025119029199 * z,
             0.4886025119029199 * x,

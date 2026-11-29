@@ -78,22 +78,19 @@ def check():
     assert len(raw) > 1 and len(exported) == 1
     assert np.array_equal(np.unique(raw, axis=0), np.unique(exported, axis=0))
     assert np.allclose(exported, expected, atol=1e-6)
-    # An interrupted checkpoint must never be mistaken for a complete fit.
-    from scripts.hardening import final_commands as C
-    original = C.CACHE
+    # An interrupted parameter snapshot must never be mistaken for a complete fit.
+    from scripts.hardening import audit_commands as C
     with tempfile.TemporaryDirectory(dir='outputs') as d:
-        try:
-            C.CACHE = Path(d)
-            x = np.zeros((3, 3), dtype=np.float32)
-            p = np.eye(3, dtype=np.float32)
-            for step in C.REFERENCE_STEPS:
-                C.save_array(C.path_for(x, step), p)
-            assert np.array_equal(C.cached_fit(x, C.REFERENCE_STEPS), p)
-            C.path_for(x, 'final').write_bytes(b'\x93NUMPY')
-            assert C.cached_fit(x, C.REFERENCE_STEPS) is None
-            assert C.cached_fit(x + 1, C.REFERENCE_STEPS) is None
-        finally:
-            C.CACHE = original
+        x = np.zeros((3, 3), dtype=np.float32)
+        state = {k: np.ones((2, 3), np.float32) for k in MashModel.STATE_KEYS}
+        path = Path(d) / 'state.npz'
+        C._atomic(path, lambda f: np.savez(f, **state))
+        assert all(np.array_equal(C.load_state(path)[k], state[k]) for k in state)
+        path.write_bytes(path.read_bytes()[:40])
+        assert C.load_state(path) is None
+        assert C.key(x) != C.key(x + 1)
+        rebuilt = MashModel.from_state(model.state_arrays(), cfg, 'cpu')
+        assert all(np.array_equal(rebuilt.state_arrays()[k], model.state_arrays()[k]) for k in MashModel.STATE_KEYS)
     return dict(initial_plane=True, mask_gradient=True, dense_export_finite=True,
                 reference_export_unchanged=True, collapsed_ray_serialization=True,
                 interrupted_fit_rejected=True, cache_binds_inputs=True)
