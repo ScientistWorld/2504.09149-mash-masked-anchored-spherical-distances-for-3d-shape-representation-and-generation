@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume final audit after worker-node death: train phase and three hidden-test experiments reused from identical sources; only the non-uniform hidden test (all fits cached) remains, then publication."
+notes: "Noise audit: reference refit with seed 11 and seed 7 on this job's GPU over the 160 hidden-test cases, ranked against the stored reference (scores unchanged)."
