@@ -33,6 +33,10 @@ contributes zero. `scripts/rank.py` implements this rule and paired standard
 errors. Only `experiments.*.results` in the two score files is ranked; no audit
 rank or status is a substitute for those measurements.
 
+Per-point distances are clipped at 0.2 (twenty tolerances), which bounds the
+distance metrics and sets the failure values: 0.2 for `chamfer_l1` and
+`hausdorff`, 0.04 for `chamfer_l2`.
+
 Each run must return every case, exit successfully, contain finite (P,3)
 arrays with 1..500000 rows and at most 1% exact repetition, and achieve mean
 F-score at least as high as the evaluator's input-point comparison. Any

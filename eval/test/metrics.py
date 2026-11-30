@@ -3,6 +3,10 @@
 A fixed evaluation sample budget prevents increased output count buying recall.
 Local normals and normal residuals measure orientation and surface thickness.
 Both surfaces use the supplement's 50,000-point FPS evaluation budget.
+Per-point distances are clipped at 0.2 (a tenth of the unit-sphere diameter,
+twenty F-score tolerances), so a failed run's worst values (0.2 / 0.04 / 0.2)
+stay on the scale of real reconstructions instead of swamping the spread that
+the rank divides improvements by.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -15,11 +19,11 @@ VOXEL_SIZE = 0.0025
 MAX_EVAL_POINTS = 50000
 MAX_PRED_POINTS = 500000
 COORD_CLIP = 100.0
-DIST_CLIP = 2.0
+DIST_CLIP = 0.2
 SUBSAMPLE_SEED = 1234
 NORMAL_K = 24
 THICKNESS_CLIP = 2 * FSCORE_THRESHOLD
-FAILURE_VALUES = dict(chamfer_l1=2., chamfer_l2=4., fscore=0., precision=0., recall=0., hausdorff=2., normal_consistency=0., normal_angle=90., surface_thickness=THICKNESS_CLIP)
+FAILURE_VALUES = dict(chamfer_l1=DIST_CLIP, chamfer_l2=DIST_CLIP**2, fscore=0., precision=0., recall=0., hausdorff=DIST_CLIP, normal_consistency=0., normal_angle=90., surface_thickness=THICKNESS_CLIP)
 METRIC_NAMES = tuple(FAILURE_VALUES)
 
 class InvalidPrediction(ValueError):

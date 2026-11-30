@@ -3,8 +3,8 @@
 ## Research Problem
 
 Reconstruct complete, accurate 3D surfaces from unoriented, noisy point
-observations of objects with sharp edges, thin parts, holes and several
-components. The open questions are fidelity at a fine tolerance, robustness to
+observations of free-form objects with sharp edges, thin parts, holes and
+several components. The open questions are fidelity at a fine tolerance, robustness to
 input noise larger than that tolerance, filling the gaps of sparse
 observations, coverage of poorly observed regions under strongly non-uniform
 sampling, and returning surface only where the object actually is (no stray

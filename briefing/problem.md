@@ -24,7 +24,9 @@ The packaged benchmark keeps the core reconstruction problem at the paper's
 input density but on procedural shapes. Each case is a random 3D solid (a
 union of one to four parts: smooth bodies, boxes and thin plates, rings with
 holes, cylinders and thin rods, free-form blobby parts; sometimes in several
-pieces), normalized to fit in the unit sphere. A system receives only
+pieces), bent as a whole by a smooth random deformation so that its faces
+are free-form curved surfaces rather than exact primitives, and normalized to
+fit in the unit sphere. A system receives only
 unoriented points sampled on its surface, with Gaussian noise, and must return
 points that lie on the complete reconstructed surface. Four observation
 conditions are scored:

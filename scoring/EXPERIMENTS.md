@@ -2,8 +2,9 @@
 
 Recover a complete clean surface from noisy unoriented point observations.
 Objects are composite solids with smooth bodies, sharp edges, thin plates and
-rods, holes and occasionally disconnected components, normalized to the unit
-sphere. Each condition has 24 visible train shapes and 40 independent held-out
+rods, holes and occasionally disconnected components, bent by a smooth random
+deformation (no face is an exact plane, cylinder or sphere) and normalized to
+the unit sphere. Each condition has 24 visible train shapes and 40 independent held-out
 shapes. The hidden evaluator runs the submitted procedure on unseen inputs.
 
 Every experiment measures mean two-way distance (`chamfer_l1`, primary), mean
@@ -16,7 +17,8 @@ object by returning a thick cloud must not count as recovering its surface.
 These fidelity constraints are scored alongside coverage.
 
 Both surfaces are sampled by deterministic farthest-point sampling to at most
-50,000 points after fine de-duplication. This fixes the sampling budget across
+50,000 points after fine de-duplication. Per-point distances are clipped at
+0.2, so a failed run's worst values stay on the scale of real reconstructions. This fixes the sampling budget across
 reconstructions. Invalid or incomplete output, command failure, more than 1%
 exact repeated rows, or mean F-score below the evaluator's copied-input
 comparison fails the entire run: every metric in every condition gets its

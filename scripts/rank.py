@@ -10,7 +10,7 @@ import math
 import statistics
 from pathlib import Path
 
-WORST=dict(chamfer_l1=2.,chamfer_l2=4.,fscore=0.,precision=0.,recall=0.,hausdorff=2.,normal_consistency=0.,normal_angle=90.,surface_thickness=.02)
+WORST=dict(chamfer_l1=.2,chamfer_l2=.2**2,fscore=0.,precision=0.,recall=0.,hausdorff=.2,normal_consistency=0.,normal_angle=90.,surface_thickness=.02)
 
 def calculate(reference,payloads):
     exps=reference['experiments']

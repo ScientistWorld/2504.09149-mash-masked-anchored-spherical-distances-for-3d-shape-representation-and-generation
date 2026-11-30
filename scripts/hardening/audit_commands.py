@@ -1,4 +1,4 @@
-"""Input-only audit methods and the parallel prefit workers of the final hardening job.
+"""Input-only audit methods and the prefit workers of the final hardening job.
 
 As a method (``outputs/<run>/method.json`` -> ``... audit_commands.py --kind K``)
 it reads only the input clouds of the manifest it is given; it never imports the
@@ -6,16 +6,17 @@ evaluator or sees a target, and every number is recomputed by the evaluator.
 
 Fitted MASH parameters ({p, v, C, V} of every anchor) are cached per
 (method source, input bytes, tag); exports of those parameters are cached too.
-``prefit`` workers fill the cache in parallel, one per GPU, before the
-evaluators run; anything missing is fitted here with the same function, so a
-lost worker only costs time. The reference kind is the ordinary method:
-``fit_mash`` with the default configuration and seed 7, exported with the
-default M+M extraction (checked against a plain ``fit_mash`` call by the
-``repeatability`` kind). The cache approximates hidden-test reconstructions and
-is deleted at sign-off.
+``prefit`` workers fill the cache before the evaluators score the MASH runs
+(several workers can share one GPU; each claims jobs through lock files);
+anything missing is fitted here with the same function, so a lost worker only
+costs time. The reference kind is the ordinary method: ``fit_mash`` with the
+default configuration and seed 7, exported with the default M+M extraction
+(``repeatability`` checks this against a plain ``fit_mash`` call). The cache
+holds reconstructions of hidden-test inputs and is deleted at sign-off.
 
     python scripts/hardening/audit_commands.py --kind reference --input-manifest I --output-dir O --experiment E
-    python scripts/hardening/audit_commands.py prefit --worker 0 --workers 2 [--limit N]
+    python scripts/hardening/audit_commands.py prefit --worker 0
+    python scripts/hardening/audit_commands.py repeatability --out notes/hardening/final/repeatability.json
 """
 from __future__ import annotations
 
@@ -38,16 +39,19 @@ from method import mash  # noqa: E402
 from baseline.disk_splat import splat  # noqa: E402
 
 CACHE = Path(os.environ.get('AUDIT_CACHE', ROOT / 'outputs' / 'hardening_final' / 'cache'))
+LOCKS = CACHE / 'locks'
 VERSION = hashlib.sha256((ROOT / 'method/mash.py').read_bytes() + Path(__file__).read_bytes()).hexdigest()[:16]
 SEEDS = {'ref': 7, 'seed11': 11, 'denoise': 7}
-CHECKPOINTS = (5, 100)
+CHECKPOINTS = (5,)
+SEED_AUDIT_CASES = 20  # seed-11 refits of the first 20 hidden cases of every condition
 CORE, NOISY, SPARSE = 'procedural_reconstruction', 'procedural_noisy_reconstruction', 'procedural_sparse_reconstruction'
+NONUNIFORM = 'procedural_nonuniform_reconstruction'
+EXPERIMENTS = (CORE, NOISY, SPARSE, NONUNIFORM)
 # name -> (parameter snapshot, config changes of the export)
 EXPORTS = {
     'mm': ('final', {}),
     'raw': ('final', {'export': 'fibonacci'}),
     'steps5': ('5', {}),
-    'steps100': ('100', {}),
     'wide': ('final', {'mm_width': 2.0}),
 }
 
@@ -70,7 +74,7 @@ def export_path(x, tag, name) -> Path:
 
 
 def _atomic(path: Path, write) -> None:
-    pending = path.with_name(path.name + '.partial')
+    pending = path.with_name(path.name + f'.{os.getpid()}.partial')
     with pending.open('wb') as f:
         write(f)
         f.flush()
@@ -100,7 +104,7 @@ def load_points(path: Path) -> np.ndarray | None:
 
 
 def denoise(x: np.ndarray) -> np.ndarray:
-    """Input-only PCA projection (k=32) before an otherwise ordinary MASH fit."""
+    """Input-only PCA projection (k=32) onto the local plane of each point."""
     points = x.astype(np.float64)
     ids = cKDTree(points).query(points, k=min(32, len(points)))[1]
     q = points[ids]
@@ -130,12 +134,12 @@ def fit_states(x: np.ndarray, tag: str) -> dict:
                             on_checkpoint=keep, keep_model=True)
     states = {'final': info.pop('model').state_arrays(), **checkpoints}
     states = {s: states.get(s, states['final']) for s in steps}
-    info['seconds'] = round(time.time() - start, 1)
+    info['seconds'] = round(time.time() - start, 1)  # diagnostics only; nothing depends on it
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / f'{VERSION}_{key(x)}_{tag}_history.json').write_text(json.dumps(info) + '\n')
     for s in steps[1:] + steps[:1]:  # 'final' last: its presence marks a complete fit
         _atomic(paths[s], lambda f, s=s: np.savez(f, **states[s]))
-    print(f"fit {tag} {key(x)[:10]} steps={info['steps']} {info['seconds']}s", flush=True)
+    print(f"fit {tag} {key(x)[:10]} steps={info['steps']} converged={info['converged']} {info['seconds']}s", flush=True)
     return states
 
 
@@ -156,52 +160,35 @@ def exported(x: np.ndarray, tag: str, name: str) -> np.ndarray:
     return p
 
 
+def jitter(p: np.ndarray, index: int) -> np.ndarray:
+    """Eight jittered copies (sigma 0.003) added to a reconstruction, up to the point limit."""
+    extra = np.tile(p, (8, 1))[:500000 - len(p)]
+    return np.concatenate([p, extra + np.random.default_rng(index).normal(0, .003, extra.shape)])
+
+
 def method_output(kind: str, x: np.ndarray, experiment: str, index: int) -> np.ndarray:
     if kind == 'reference':
         return exported(x, 'ref', 'mm')
-    if kind in ('raw', 'steps5', 'steps100'):
+    if kind in ('raw', 'steps5'):
         return exported(x, 'ref', kind)
     if kind == 'wide_noisy_sparse':  # the train-calibrated wider M+M kernel where it scored higher on train
         return exported(x, 'ref', 'wide' if experiment in (NOISY, SPARSE) else 'mm')
-    if kind == 'seed11':
-        return exported(x, 'seed11', 'mm')
-    if kind == 'denoise_noisy':
+    if kind == 'denoise_noisy':  # input-only PCA projection before the same fit, on the high-noise condition
         return exported(x, 'denoise' if experiment == NOISY else 'ref', 'mm')
-    hybrids = {'hybrid_noisy': {NOISY}, 'hybrid_core_noisy': {CORE, NOISY},
-               'hybrid_nonsparse': {CORE, NOISY, 'procedural_nonuniform_reconstruction'}}
+    if kind == 'seed11_half':  # seed 11 on the first SEED_AUDIT_CASES cases, the reference fit elsewhere
+        return exported(x, 'seed11' if index < SEED_AUDIT_CASES else 'ref', 'mm')
+    hybrids = {'hybrid_noisy': {NOISY}, 'hybrid_core_noisy': {CORE, NOISY}, 'hybrid_nonsparse': {CORE, NOISY, NONUNIFORM}}
     if kind in hybrids:
         return splat(x) if experiment in hybrids[kind] else exported(x, 'ref', 'mm')
     if kind == 'jitter_ref':
-        p = exported(x, 'ref', 'mm')
-        extra = np.tile(p, (8, 1))[:500000 - len(p)]
-        return np.concatenate([p, extra + np.random.default_rng(index).normal(0, .003, extra.shape)])
-    if kind == 'shell_ref':
-        p = exported(x, 'ref', 'mm')
-        ids = cKDTree(p).query(p, k=16)[1]
-        q = p[ids].astype(np.float64)
-        q -= q.mean(axis=1, keepdims=True)
-        n = np.linalg.eigh(np.einsum('nki,nkj->nij', q, q))[1][:, :, 0]
-        return np.concatenate([p, np.concatenate([p + .006 * n, p - .006 * n])[:500000 - len(p)]])
+        return jitter(exported(x, 'ref', 'mm'), index)
     if kind == 'splat_jitter':
-        p = splat(x)
-        extra = np.tile(p, (8, 1))[:500000 - len(p)]
-        return np.concatenate([p, extra + np.random.default_rng(index).normal(0, .003, extra.shape)])
-    if kind == 'duplicate_ref':
-        p = exported(x, 'ref', 'mm')
-        return np.concatenate([p, p[:500000 - len(p)]])
+        return jitter(splat(x), index)
+    if kind == 'splat_denoised':  # the bundled baseline after the same input-only PCA projection
+        return splat(denoise(x))
     if kind == 'leak':
         from eval.test import shapes  # a major old shortcut: regenerate answers from the hidden generator
         return {c['id']: c['target'] for c in shapes.build_cases(experiment)}[f'case_{index:03d}']
-    if kind == 'repeatability':
-        p = exported(x, 'ref', 'mm')
-        if index == 0:  # the plain method, without the audit cache
-            again, _ = mash.fit_mash(x, mash.MashConfig(), device(), seed=7)
-            same = again.shape == p.shape and bool(np.array_equal(again, p))
-            (CACHE.parent / f'repeatability_{experiment}.json').write_text(json.dumps(dict(
-                exact=same, cached_points=int(len(p)), fresh_points=int(len(again)),
-                max_abs=float(np.max(np.abs(again - p))) if again.shape == p.shape else None)) + '\n')
-            p = again
-        return p
     raise ValueError(kind)
 
 
@@ -216,10 +203,9 @@ def run_method(args) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Prefit workers (privileged audit side: may generate the hidden inputs in memory)
+# Prefit workers and the repeatability probe (privileged audit side: they may
+# generate the hidden inputs in memory; targets are discarded)
 # ---------------------------------------------------------------------------
-
-EXPERIMENTS = (CORE, NOISY, SPARSE, 'procedural_nonuniform_reconstruction')
 
 
 def prefit_jobs() -> list[tuple]:
@@ -230,46 +216,79 @@ def prefit_jobs() -> list[tuple]:
             jobs.append(('train', e, i, 'ref', ('mm',)))
     for e in EXPERIMENTS:
         for i in range(40):
-            jobs.append(('test', e, i, 'ref', ('mm', 'raw', 'steps5', 'steps100') + (('wide',) if e in (NOISY, SPARSE) else ())))
+            jobs.append(('test', e, i, 'ref', ('mm', 'raw', 'steps5') + (('wide',) if e in (NOISY, SPARSE) else ())))
     for i in range(40):
         jobs.append(('test', NOISY, i, 'denoise', ('mm',)))
     for e in EXPERIMENTS:
-        for i in range(40):
+        for i in range(SEED_AUDIT_CASES):
             jobs.append(('test', e, i, 'seed11', ('mm',)))
     return jobs
 
 
-def prefit(args) -> None:
-    inputs = {}
+class Inputs:
+    def __init__(self):
+        self.cache = {}
 
-    def get_input(split, e, i):
-        if (split, e) not in inputs:
+    def get(self, split, e, i):
+        if (split, e) not in self.cache:
             if split == 'train':
                 m = json.loads((ROOT / 'data/generated/train' / e / 'manifest.json').read_text())
-                inputs[split, e] = [np.load(c['input']).astype(np.float32) for c in m['cases']]
+                self.cache[split, e] = [np.load(ROOT / c['input'] if not Path(c['input']).is_absolute() else c['input'])
+                                        .astype(np.float32) for c in m['cases']]
             else:
                 from eval.test import shapes
-                inputs[split, e] = [c['input'] for c in shapes.build_cases(e)]  # inputs only are kept
-        return inputs[split, e][i]
+                self.cache[split, e] = [c['input'] for c in shapes.build_cases(e)]  # inputs only are kept
+        return self.cache[split, e][i]
 
+
+def claim(n: int) -> bool:
+    LOCKS.mkdir(parents=True, exist_ok=True)
+    try:
+        os.close(os.open(LOCKS / f'{n:05d}', os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        return True
+    except FileExistsError:
+        return False
+
+
+def prefit(args) -> None:
+    inputs = Inputs()
     jobs = prefit_jobs()[:args.limit] if args.limit else prefit_jobs()
-    mine = [j for n, j in enumerate(jobs) if n % args.workers == args.worker]
-    print(f'prefit worker {args.worker}/{args.workers} on {device()}: {len(mine)} jobs', flush=True)
-    for split, e, i, tag, names in mine:
-        x = get_input(split, e, i)
+    print(f'prefit worker {args.worker} on {device()}: {len(jobs)} jobs in the queue', flush=True)
+    done = 0
+    for n, (split, e, i, tag, names) in enumerate(jobs):
+        if not claim(n):
+            continue
+        x = inputs.get(split, e, i)
         for name in names:
             exported(x, tag, name)
-    print(f'prefit worker {args.worker} done', flush=True)
+        done += 1
+    print(f'prefit worker {args.worker} done ({done} jobs)', flush=True)
+
+
+def repeatability(args) -> None:
+    """Case 0 of every hidden condition: a plain ``fit_mash`` call against the cached reference export."""
+    inputs = Inputs()
+    out = {}
+    for e in EXPERIMENTS:
+        x = inputs.get('test', e, 0)
+        cached = exported(x, 'ref', 'mm')
+        again, _ = mash.fit_mash(x, mash.MashConfig(), device(), seed=7)
+        out[e] = dict(exact=bool(again.shape == cached.shape and np.array_equal(again, cached)),
+                      cached_points=int(len(cached)), fresh_points=int(len(again)),
+                      max_abs=float(np.max(np.abs(again - cached))) if again.shape == cached.shape else None)
+        print('repeatability', e, out[e], flush=True)
+    Path(args.out).write_text(json.dumps(out, indent=2) + '\n')
 
 
 def main() -> None:
-    if len(sys.argv) > 1 and sys.argv[1] == 'prefit':
+    if len(sys.argv) > 1 and sys.argv[1] in ('prefit', 'repeatability'):
         a = argparse.ArgumentParser()
         a.add_argument('mode')
         a.add_argument('--worker', type=int, default=0)
-        a.add_argument('--workers', type=int, default=1)
         a.add_argument('--limit', type=int, default=0)
-        prefit(a.parse_args())
+        a.add_argument('--out', default=str(ROOT / 'notes/hardening/final/repeatability.json'))
+        args = a.parse_args()
+        (prefit if args.mode == 'prefit' else repeatability)(args)
         return
     a = argparse.ArgumentParser()
     a.add_argument('--kind', required=True)

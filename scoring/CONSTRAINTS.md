@@ -22,7 +22,8 @@ The evaluator fixes all inputs, targets, sizes, preprocessing, comparison
 baselines, thresholds and sample budgets. A method cannot replace them through
 its output manifest or score files. Both surfaces use up to 50000 FPS samples
 after 0.0025-voxel de-duplication. Normals are estimated by evaluator PCA with
-24 neighbors. Distances are bounded by 2, angles by 90 degrees, and cosine,
+24 neighbors. Per-point distances are clipped at 0.2, angles are bounded by
+90 degrees, and cosine,
 precision, recall and F-score by 0..1. Invalid output or F-score below copied
 input fails the entire run, receiving worst values on every metric.
 

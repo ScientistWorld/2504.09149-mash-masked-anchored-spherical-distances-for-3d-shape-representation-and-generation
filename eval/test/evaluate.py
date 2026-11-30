@@ -129,12 +129,6 @@ def score_experiment(
                 error = f"case {case['id']}: {exc}"
                 break
             rows.append({"id": case["id"], **M.case_metrics(pred, case["target"])})
-    import os
-    if os.environ.get('RECON_AUDIT_CAPTURE') == '1' and error is None and run_dir.name in os.environ.get('RECON_AUDIT_CAPTURE_NAMES', '').split(','):
-        saved = WORKSPACE / 'eval' / 'test' / 'artifacts' / run_dir.name / experiment
-        saved.mkdir(parents=True, exist_ok=True)
-        for path in pred_dir.glob('*.npy'):
-            shutil.copyfile(path, saved / path.name)
     shutil.rmtree(pred_dir, ignore_errors=True)
     status = {"failed": False, "reason": None, "seconds": round(seconds, 2)}
     if error is None:

@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 2
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final audit: reference MASH + restored M+M extraction (train-calibrated) on generator v6; train + 160 hidden-test cases; baselines, raw/steps5/steps100/wide-kernel/denoise variants, seed-11 noise audit, disk_splat hybrids and jitter/shell/leak/failure shortcuts; publishes scoring files."
+notes: "Final audit on one GPU: reference MASH + M+M extraction on generator v6 (train 96 + hidden test 160 cases), baselines, raw/steps5/wide-kernel/denoise variants, seed-11 refits of half the hidden cases, noisy splat hybrid, jitter shortcuts, denoised-splat probe and the hidden-source leak, scored with the 0.2 distance clip; publishes scoring files."

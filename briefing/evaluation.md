@@ -59,7 +59,8 @@ The evaluator reduces both surfaces to 0.0025-voxel representatives and at
 most 50000 samples by deterministic farthest-point sampling, starting from
 the lexicographically first point. It recomputes mean two-way distance and
 squared distance, precision/recall/F-score at 0.01, and symmetric worst
-distance. It estimates normals on both point sets by 24-neighbor PCA and
+distance; per-point distances are clipped at 0.2 (twenty tolerances). It
+estimates normals on both point sets by 24-neighbor PCA and
 reports symmetric absolute normal cosine, prediction-to-target unoriented
 normal angle (degrees), and RMS normal displacement from the clean surface
 (`surface_thickness`). These measure fidelity as well as coverage: a thick
@@ -68,8 +69,8 @@ error. No submitted metric, success flag, baseline or threshold is trusted.
 
 Any failed command, missing/invalid case, or mean F-score below returning
 input points unchanged fails the whole run. Worst values are written for all
-metrics of all four experiments: distance 2, squared distance 4, angle 90,
-and cosine/F-score/precision/recall 0. Entries are prefilled before execution
+metrics of all four experiments: distance and worst distance 0.2, squared
+distance 0.04, angle 90, thickness 0.02, and cosine/F-score/precision/recall 0. Entries are prefilled before execution
 and saved incrementally. No metric or stopping rule uses wall-clock time.
 
 Hidden targets and their generator live only in `eval/test/`. Method

@@ -9,12 +9,12 @@
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor; per-point distances clipped at 0.2 (the failure value)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
           "coefficient": 0.5,
-          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors; per-point distances clipped at 0.2 (failure value 0.04)."
         },
         "fscore": {
           "higher_is_better": true,
@@ -34,7 +34,7 @@
         "hausdorff": {
           "higher_is_better": false,
           "coefficient": 0.25,
-          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 0.2 (the failure value). Low weight because a maximum is noisy."
         },
         "normal_consistency": {
           "higher_is_better": true,
@@ -100,12 +100,12 @@
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor; per-point distances clipped at 0.2 (the failure value)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
           "coefficient": 0.5,
-          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors; per-point distances clipped at 0.2 (failure value 0.04)."
         },
         "fscore": {
           "higher_is_better": true,
@@ -125,7 +125,7 @@
         "hausdorff": {
           "higher_is_better": false,
           "coefficient": 0.25,
-          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 0.2 (the failure value). Low weight because a maximum is noisy."
         },
         "normal_consistency": {
           "higher_is_better": true,
@@ -191,12 +191,12 @@
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor; per-point distances clipped at 0.2 (the failure value)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
           "coefficient": 0.5,
-          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors; per-point distances clipped at 0.2 (failure value 0.04)."
         },
         "fscore": {
           "higher_is_better": true,
@@ -216,7 +216,7 @@
         "hausdorff": {
           "higher_is_better": false,
           "coefficient": 0.25,
-          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 0.2 (the failure value). Low weight because a maximum is noisy."
         },
         "normal_consistency": {
           "higher_is_better": true,
@@ -282,12 +282,12 @@
         "chamfer_l1": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor."
+          "description": "Primary (paper L1-CD): mean of directional mean nearest-neighbor distances, both surfaces sampled to 50000 points by deterministic FPS after 0.0025-voxel de-duplication; unit-sphere coordinates, no x1000 factor; per-point distances clipped at 0.2 (the failure value)."
         },
         "chamfer_l2": {
           "higher_is_better": false,
           "coefficient": 0.5,
-          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors."
+          "description": "Paper: L2-CD. Mean of the two directional mean squared nearest-neighbour distances; emphasizes large errors; per-point distances clipped at 0.2 (failure value 0.04)."
         },
         "fscore": {
           "higher_is_better": true,
@@ -307,7 +307,7 @@
         "hausdorff": {
           "higher_is_better": false,
           "coefficient": 0.25,
-          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 2.0. Low weight because a maximum is noisy."
+          "description": "Constraint (paper: DH): symmetric Hausdorff distance, the single worst miss or stray point; per-point distances clipped at 0.2 (the failure value). Low weight because a maximum is noisy."
         },
         "normal_consistency": {
           "higher_is_better": true,
