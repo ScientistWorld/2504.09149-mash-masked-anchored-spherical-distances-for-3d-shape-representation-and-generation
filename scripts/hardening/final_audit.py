@@ -269,6 +269,8 @@ def main():
     # Ranks: every audited run plus per-condition hybrids of the reference and disk_splat.
     hybrids = {f'composed_splat_{tag}': {e: 'disk_splat' if e == ex else 'mash' for e in EXPS}
                for tag, ex in [('core', CORE), ('noisy', NOISY), ('sparse', SPARSE), ('nonuniform', NONUNIFORM)]}
+    if not test['status'][NOISY]['probe_splat_denoised']['failed']:  # the denoised splat where it is strongest
+        hybrids['composed_splat_denoised_noisy'] = {e: 'probe_splat_denoised' if e == NOISY else 'mash' for e in EXPS}
     first = calculate(ref, [test] + [compose(test, n, c) for n, c in hybrids.items()])
     best = {e: max(['mash', 'disk_splat'], key=lambda n: first['entries'][n]['experiments'][e]['rank']) for e in EXPS}
     hybrids['composed_best_of_mash_and_splat'] = best

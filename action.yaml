@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final audit on one GPU: reference MASH + M+M extraction on generator v6 (train 96 + hidden test 160 cases), baselines, raw/steps5/wide-kernel/denoise variants, seed-11 refits of half the hidden cases, noisy splat hybrid, jitter shortcuts, denoised-splat probe and the hidden-source leak, scored with the 0.2 distance clip; publishes scoring files."
+notes: "Resume of the final audit after the worker node died (205 of 380 fits cached, baseline groups stamped): remaining reference, denoise and seed-11 fits, then train and hidden-test scoring of reference, variants and shortcuts; publishes scoring files."
