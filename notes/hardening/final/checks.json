@@ -27,5 +27,5 @@
     }
   },
   "train_test_metric_parity": true,
-  "cpus": 16
+  "cpus": 8
 }
