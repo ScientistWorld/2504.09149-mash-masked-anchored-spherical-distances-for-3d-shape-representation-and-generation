@@ -10,7 +10,7 @@ Four scored experiments, all with the same metrics and failure rules:
 | procedural_nonuniform_reconstruction | 0.20 | 8192 | 0.002 |
 
 The last condition has an approximately 30x sampling-density gradient. Each
-has 40 held-out and 24 visible shapes, with independent seeds and the same
+has 24 visible and 40 held-out shapes (80 held-out in the high-noise condition), with independent seeds and the same
 measurement interface and difficulty.
 
 | Metric | Better | Coefficient | Quantity |

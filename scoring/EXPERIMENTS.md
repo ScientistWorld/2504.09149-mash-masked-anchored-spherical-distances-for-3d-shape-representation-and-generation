@@ -5,7 +5,7 @@ Objects are composite solids with smooth bodies, sharp edges, thin plates and
 rods, holes and occasionally disconnected components, bent by a smooth random
 deformation (no face is an exact plane, cylinder or sphere) and normalized to
 the unit sphere. Each condition has 24 visible train shapes and 40 independent held-out
-shapes. The hidden evaluator runs the submitted procedure on unseen inputs.
+shapes (80 in the high-noise condition, whose per-shape results vary most). The hidden evaluator runs the submitted procedure on unseen inputs.
 
 Every experiment measures mean two-way distance (`chamfer_l1`, primary), mean
 squared distance (`chamfer_l2`), precision, recall and F-score at tolerance

@@ -40,10 +40,15 @@ from baseline.disk_splat import splat  # noqa: E402
 
 CACHE = Path(os.environ.get('AUDIT_CACHE', ROOT / 'outputs' / 'hardening_final' / 'cache'))
 LOCKS = CACHE / 'locks'
-VERSION = hashlib.sha256((ROOT / 'method/mash.py').read_bytes() + Path(__file__).read_bytes()).hexdigest()[:16]
+# Cache key of a fit: the method source and the fit procedure of fit_states (seeds, checkpoints,
+# input-only denoising); exports are keyed by name. Edits elsewhere in this file keep cached fits.
+FIT_SPEC = 'fit_mash(MashConfig(), export-independent); seeds ref=7 seed11=11 denoise=7; checkpoints (5,); denoise PCA k=32'
+VERSION = hashlib.sha256((ROOT / 'method/mash.py').read_bytes() + FIT_SPEC.encode()).hexdigest()[:16]
 SEEDS = {'ref': 7, 'seed11': 11, 'denoise': 7}
 CHECKPOINTS = (5,)
-SEED_AUDIT_CASES = 20  # seed-11 refits of the first 20 hidden cases of every condition
+# seed-11 refits of the first hidden cases of every condition (more where per-case results vary most)
+SEED_AUDIT_CASES = {'procedural_noisy_reconstruction': 40}
+SEED_AUDIT_DEFAULT = 20
 CORE, NOISY, SPARSE = 'procedural_reconstruction', 'procedural_noisy_reconstruction', 'procedural_sparse_reconstruction'
 NONUNIFORM = 'procedural_nonuniform_reconstruction'
 EXPERIMENTS = (CORE, NOISY, SPARSE, NONUNIFORM)
@@ -160,6 +165,10 @@ def exported(x: np.ndarray, tag: str, name: str) -> np.ndarray:
     return p
 
 
+def seed_cases(experiment: str) -> int:
+    return SEED_AUDIT_CASES.get(experiment, SEED_AUDIT_DEFAULT)
+
+
 def jitter(p: np.ndarray, index: int) -> np.ndarray:
     """Eight jittered copies (sigma 0.003) added to a reconstruction, up to the point limit."""
     extra = np.tile(p, (8, 1))[:500000 - len(p)]
@@ -175,8 +184,8 @@ def method_output(kind: str, x: np.ndarray, experiment: str, index: int) -> np.n
         return exported(x, 'ref', 'wide' if experiment in (NOISY, SPARSE) else 'mm')
     if kind == 'denoise_noisy':  # input-only PCA projection before the same fit, on the high-noise condition
         return exported(x, 'denoise' if experiment == NOISY else 'ref', 'mm')
-    if kind == 'seed11_half':  # seed 11 on the first SEED_AUDIT_CASES cases, the reference fit elsewhere
-        return exported(x, 'seed11' if index < SEED_AUDIT_CASES else 'ref', 'mm')
+    if kind == 'seed11_subset':  # seed 11 on the first seed_cases(experiment) cases, the reference fit elsewhere
+        return exported(x, 'seed11' if index < seed_cases(experiment) else 'ref', 'mm')
     hybrids = {'hybrid_noisy': {NOISY}, 'hybrid_core_noisy': {CORE, NOISY}, 'hybrid_nonsparse': {CORE, NOISY, NONUNIFORM}}
     if kind in hybrids:
         return splat(x) if experiment in hybrids[kind] else exported(x, 'ref', 'mm')
@@ -210,17 +219,18 @@ def run_method(args) -> None:
 
 def prefit_jobs() -> list[tuple]:
     """(split, experiment, index, tag, exports) in priority order: reference fits first."""
+    from eval.test.shapes import num_cases  # privileged side only
     jobs = []
     for e in EXPERIMENTS:
         for i in range(24):
             jobs.append(('train', e, i, 'ref', ('mm',)))
     for e in EXPERIMENTS:
-        for i in range(40):
+        for i in range(num_cases(e)):
             jobs.append(('test', e, i, 'ref', ('mm', 'raw', 'steps5') + (('wide',) if e in (NOISY, SPARSE) else ())))
-    for i in range(40):
+    for i in range(num_cases(NOISY)):
         jobs.append(('test', NOISY, i, 'denoise', ('mm',)))
     for e in EXPERIMENTS:
-        for i in range(SEED_AUDIT_CASES):
+        for i in range(seed_cases(e)):
             jobs.append(('test', e, i, 'seed11', ('mm',)))
     return jobs
 

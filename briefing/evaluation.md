@@ -43,7 +43,8 @@ Four conditions use procedural solids at unit-sphere scale: 8192 points with
 Gaussian sigma 0.002 times the bounding-box diagonal; 8192 points with sigma
 0.005 times the diagonal; 1024 lightly noisy points; and 8192 lightly noisy
 points with a roughly 30x density gradient. There are 24 visible train shapes
-and 40 independent unseen test shapes per condition. Input normals and clean
+per condition and 40 independent unseen test shapes per condition (80 in the
+high-noise condition, whose per-shape results vary most). Input normals and clean
 surfaces are not supplied to the method.
 
 Register `outputs/<run>/method.json` with a command list using `{inputs}`,

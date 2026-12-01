@@ -44,9 +44,12 @@ WARP_LIPSCHITZ = 0.6
 KINDS = ("ellipsoid", "box", "torus", "cylinder", "blob")
 KIND_PROBS = np.array([0.22, 0.22, 0.18, 0.18, 0.20])
 
-# Held-out test split.
+# Held-out test split.  The high-noise condition has twice the cases: its
+# per-case results vary most between optimisation runs, so more cases keep the
+# condition's mean (and the comparison of methods on it) stable.
 SPLIT_SEED = 4461103941648751383
 SPLIT_CASES = 40
+SPLIT_CASES_BY_EXPERIMENT = {"procedural_noisy_reconstruction": 80}
 CASE_PREFIX = "case"
 
 
@@ -323,9 +326,14 @@ def case_entropy(experiment: str, index: int, seed: int = SPLIT_SEED) -> list[in
     return [int(seed), EXPERIMENT_INDEX[experiment], int(index)]
 
 
-def build_cases(experiment: str, n_cases: int = SPLIT_CASES) -> list[dict]:
+def num_cases(experiment: str) -> int:
+    return int(SPLIT_CASES_BY_EXPERIMENT.get(experiment, SPLIT_CASES))
+
+
+def build_cases(experiment: str, n_cases: int | None = None) -> list[dict]:
     """In-memory held-out cases: [{"id", "input", "target"}]."""
 
+    n_cases = num_cases(experiment) if n_cases is None else int(n_cases)
     cases = []
     for index in range(n_cases):
         case = make_case(case_entropy(experiment, index), experiment)

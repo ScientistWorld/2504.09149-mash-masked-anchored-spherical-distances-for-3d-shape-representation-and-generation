@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume of the final audit after the worker node died (205 of 380 fits cached, baseline groups stamped): remaining reference, denoise and seed-11 fits, then train and hidden-test scoring of reference, variants and shortcuts; publishes scoring files."
+notes: "Final audit with the high-noise hidden condition enlarged to 80 cases (its per-case results vary most between seeds): reuses 461 cached fits, adds 40 reference + 40 denoised + 20 seed-11 noisy fits, then rescoring of reference, baselines, variants and shortcuts on train and the hidden test; publishes scoring files."

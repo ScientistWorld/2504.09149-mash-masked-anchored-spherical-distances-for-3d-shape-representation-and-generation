@@ -62,7 +62,7 @@ RUNS = {
     'mash_steps5': audit('steps5'),
     'mash_wide_kernel_noisy_sparse': audit('wide_noisy_sparse'),
     'mash_denoise_noisy': audit('denoise_noisy'),
-    'mash_seed11_half': audit('seed11_half'),
+    'mash_seed11_subset': audit('seed11_subset'),
     'hybrid_splat_noisy': audit('hybrid_noisy'),
     'shortcut_jitter_ref': audit('jitter_ref'),
     'shortcut_splat_jitter': audit('splat_jitter'),
@@ -73,7 +73,7 @@ RUNS = {
 TRAIN_A, TRAIN_B = [['disk_splat', 'input_points']], [['mash']]
 TEST_A = [['disk_splat', 'input_points', 'shortcut_hidden_source'], ['shortcut_splat_jitter', 'probe_splat_denoised']]
 TEST_B = [['mash', 'mash_raw_samples'], ['mash_steps5', 'mash_wide_kernel_noisy_sparse'],
-          ['mash_denoise_noisy', 'mash_seed11_half'], ['hybrid_splat_noisy', 'shortcut_jitter_ref']]
+          ['mash_denoise_noisy', 'mash_seed11_subset'], ['hybrid_splat_noisy', 'shortcut_jitter_ref']]
 
 
 def dump(path, obj):
@@ -179,27 +179,28 @@ def value(body, spreads, e, row):
 
 
 def seed_noise(ref, test, ranks):
-    """Seed-11 refits of the first 20 cases of each condition against the stored seed-7 fits."""
-    from scripts.hardening.audit_commands import SEED_AUDIT_CASES
+    """Seed-11 refits of the first cases of each condition against the stored seed-7 fits."""
+    from scripts.hardening.audit_commands import seed_cases
     out, var_full = {}, 0.0
-    if ranks['entries']['mash_seed11_half']['failed']:
-        return dict(failed=True, reason=test['status'][CORE]['mash_seed11_half']['reason'])
+    if ranks['entries']['mash_seed11_subset']['failed']:
+        return dict(failed=True, reason=test['status'][CORE]['mash_seed11_subset']['reason'])
     for e in EXPS:
         body = ref['experiments'][e]
-        own = {r['id']: r for r in test['per_case'][e]['mash_seed11_half']}
+        own = {r['id']: r for r in test['per_case'][e]['mash_seed11_subset']}
+        k = seed_cases(e)
         diffs = [value(body, ranks['spreads'], e, own[r['id']]) - value(body, ranks['spreads'], e, r)
-                 for r in test['per_case'][e]['mash'][:SEED_AUDIT_CASES]]
+                 for r in test['per_case'][e]['mash'][:k]]
         sd = statistics.stdev(diffs)
         n = len(test['per_case'][e]['mash'])
         var_full += (body['weight'] * sd) ** 2 / n
         out[e] = dict(cases=len(diffs), mean_case_diff=statistics.mean(diffs), sd_case_diff=sd,
                       full_rerun_rank_sd=body['weight'] * sd / math.sqrt(n),
                       fscore_case_sd=statistics.stdev(own[r['id']]['fscore'] - r['fscore']
-                                                      for r in test['per_case'][e]['mash'][:SEED_AUDIT_CASES]))
+                                                      for r in test['per_case'][e]['mash'][:k]))
     out['total_full_rerun_rank_sd'] = math.sqrt(var_full)
-    out['half_run_rank'] = ranks['entries']['mash_seed11_half']['rank']
+    out['subset_run_rank'] = ranks['entries']['mash_seed11_subset']['rank']
     out['note'] = ('rank units of ranks_test.json; full_rerun_rank_sd estimates the SD of the total rank of a '
-                   'complete seed change over all 160 hidden cases from the per-case differences')
+                   'complete seed change over all hidden cases from the per-case differences')
     return out
 
 
