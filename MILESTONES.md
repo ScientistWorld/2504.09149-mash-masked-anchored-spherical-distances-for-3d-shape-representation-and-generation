@@ -39,5 +39,10 @@
 - Evaluators now pre-fill failures and write incrementally, so killing or outlasting the evaluator scores as failed instead of leaving empty entries. All REDTEAM shortcuts fail or rank far below.
 - Open: the local-plane baseline disk_splat beats MASH on the high-noise condition (and on Hausdorff); it ranks below overall except when the copied-input baseline sets the metric spreads. See HARDENING.md.
 
+### [2026-12-02] - core_claim_plus (last hardening pass)
+- Reference restored to the paper's reconstruction pipeline: MASH fitting (Sec. 3.2) followed by the M+M surface extraction (Sec. 4.2), on free-form procedural shapes (generator v6), with the high-noise hidden condition enlarged to 80 cases.
+- Hidden test: MASH + M+M F 0.960 / 0.840 / 0.770 / 0.928 against disk_splat 0.950 / 0.773 / 0.537 / 0.877 and copied input 0.382 / 0.239 / 0.076 / 0.390. It leads disk_splat in every condition, and every per-condition hybrid ranks below it.
+- Better variants rank higher (input denoising +0.061, 2.8 SE; wider extraction kernel +0.040, 3.5 SE), weaker ones lower (raw samples -1.07, 5-step fit -1.33). The full-rerun seed SD is 0.033; reruns are bit-identical. Per-point distances are clipped at 0.2 so failure values no longer erase the distance metrics from the rank. See HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

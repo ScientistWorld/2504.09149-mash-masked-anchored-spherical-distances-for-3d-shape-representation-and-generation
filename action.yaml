@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final audit with the high-noise hidden condition enlarged to 80 cases (its per-case results vary most between seeds): reuses 461 cached fits, adds 40 reference + 40 denoised + 20 seed-11 noisy fits, then rescoring of reference, baselines, variants and shortcuts on train and the hidden test; publishes scoring files."
+notes: "Final hardening: reference restored to the paper's MASH + M+M reconstruction on free-form shapes; it now leads disk_splat in all four hidden conditions, every per-condition hybrid and jitter shortcut ranks below it, honest variants rank above it (2.8-3.5 paired SE) and weaker ones below; distance clip 0.2 keeps the paper's distance metrics in the rank; noisy hidden condition enlarged to 80 cases (seed SD 0.033). See HARDENING.md."

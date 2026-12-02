@@ -1,4 +1,4 @@
-> **Historical log.** The current gym has four conditions at 8,192/1,024 points and threshold 0.01. HARDENING.md distinguishes measured interim scores from the pending source-restoration verification.
+> **Historical log.** The current gym (M+M reference, generator v6, 0.2 distance clip, 80 noisy hidden cases) is described in HARDENING.md.
 
 # Progress
 
