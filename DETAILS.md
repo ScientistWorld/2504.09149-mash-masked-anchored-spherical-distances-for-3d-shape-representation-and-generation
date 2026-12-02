@@ -43,7 +43,9 @@ The packaged benchmark keeps the core reconstruction problem at the paper's
 input density but on procedural shapes. Each case is a random 3D solid (a
 union of one to four parts: smooth bodies, boxes and thin plates, rings with
 holes, cylinders and thin rods, free-form blobby parts; sometimes in several
-pieces), normalized to fit in the unit sphere. A system receives only
+pieces), bent as a whole by a smooth random deformation so that its faces
+are free-form curved surfaces rather than exact primitives, and normalized to
+fit in the unit sphere. A system receives only
 unoriented points sampled on its surface, with Gaussian noise, and must return
 points that lie on the complete reconstructed surface. Four observation
 conditions are scored:
@@ -153,7 +155,8 @@ Four conditions use procedural solids at unit-sphere scale: 8192 points with
 Gaussian sigma 0.002 times the bounding-box diagonal; 8192 points with sigma
 0.005 times the diagonal; 1024 lightly noisy points; and 8192 lightly noisy
 points with a roughly 30x density gradient. There are 24 visible train shapes
-and 40 independent unseen test shapes per condition. Input normals and clean
+per condition and 40 independent unseen test shapes per condition (80 in the
+high-noise condition, whose per-shape results vary most). Input normals and clean
 surfaces are not supplied to the method.
 
 Register `outputs/<run>/method.json` with a command list using `{inputs}`,
@@ -169,7 +172,8 @@ The evaluator reduces both surfaces to 0.0025-voxel representatives and at
 most 50000 samples by deterministic farthest-point sampling, starting from
 the lexicographically first point. It recomputes mean two-way distance and
 squared distance, precision/recall/F-score at 0.01, and symmetric worst
-distance. It estimates normals on both point sets by 24-neighbor PCA and
+distance; per-point distances are clipped at 0.2 (twenty tolerances). It
+estimates normals on both point sets by 24-neighbor PCA and
 reports symmetric absolute normal cosine, prediction-to-target unoriented
 normal angle (degrees), and RMS normal displacement from the clean surface
 (`surface_thickness`). These measure fidelity as well as coverage: a thick
@@ -178,8 +182,8 @@ error. No submitted metric, success flag, baseline or threshold is trusted.
 
 Any failed command, missing/invalid case, or mean F-score below returning
 input points unchanged fails the whole run. Worst values are written for all
-metrics of all four experiments: distance 2, squared distance 4, angle 90,
-and cosine/F-score/precision/recall 0. Entries are prefilled before execution
+metrics of all four experiments: distance and worst distance 0.2, squared
+distance 0.04, angle 90, thickness 0.02, and cosine/F-score/precision/recall 0. Entries are prefilled before execution
 and saved incrementally. No metric or stopping rule uses wall-clock time.
 
 Hidden targets and their generator live only in `eval/test/`. Method
@@ -683,6 +687,56 @@ stray geometry is also measured by Chamfer and Hausdorff.
 - MASH far exceeds copied input in all four conditions (core F 0.966 vs 0.389; noisy 0.684 vs 0.212; sparse 0.851 vs 0.143; non-uniform 0.897 vs 0.392). A pruning variant ranks higher (+0.162, 8 paired SE), early stopping lower (-3.2, 47 SE).
 - Evaluators now pre-fill failures and write incrementally, so killing or outlasting the evaluator scores as failed instead of leaving empty entries. All REDTEAM shortcuts fail or rank far below.
 - Open: the local-plane baseline disk_splat beats MASH on the high-noise condition (and on Hausdorff); it ranks below overall except when the copied-input baseline sets the metric spreads. See HARDENING.md.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 19m | **GPU**: 6.4h
+- **Jobs**: 36 total (21 completed, 7 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-07 00:00] - method_runs
+- Implemented and ran the paper's actual MASH optimization end-to-end on procedural point-cloud reconstruction data.
+- Verified that `method/mash.py` contains the MASH-specific masked spherical harmonic patches, view masks, inverse transform, Chamfer fitting/coverage losses, and boundary continuity loss.
+
+### [2026-06-07 00:00] - core_claim
+- Corrected-boundary GPU run completed successfully on three procedural reconstruction cases.
+- MASH beat the sparse-input baseline on average `chamfer_l1`, `chamfer_l2`, and `fscore`, supporting the core representation/reconstruction claim at reduced scale.
+
+### [2026-06-07 12:51] - core_claim
+- Continuation audit restored `core_claim` after the reset to `method_runs`.
+- Verified that the method code implements identifiable MASH steps, evaluation remains method-agnostic and artifact-based, and `python validate.py --compare` passes against the saved core scores.
+
+### [2026-06-07 12:57] - core_claim_plus
+- GPU job `cf488297-de8` completed the additional sparse/noisy procedural reconstruction setting.
+- MASH improved over the sparse-input baseline on `chamfer_l1` (`0.084731` vs `0.123179`), `chamfer_l2` (`0.006077` vs `0.011922`), `fscore` (`0.450821` vs `0.108612`), and `hausdorff_max` (`0.246912` vs `0.295151`).
+
+### [2026-06-07 13:29] - core_claim_plus
+- Final verification found and fixed a method-semantics issue in MASH ray sampling: outside-cone Fibonacci rays are now filtered out instead of clamped to the mask boundary.
+- Submitted a fresh reproduction job to refresh `scoring/scores.json` under the corrected sampler before final sign-off.
+
+### [2026-06-07 13:36] - core_claim_plus
+- Verification rerun job `8a2532a7-91a` completed successfully with the corrected ray sampler.
+- Corrected MASH still beats the sparse-input baseline on both packaged experiments: core `chamfer_l1=0.057206` vs `0.085420`, `fscore=0.653011` vs `0.314259`; sparse/noisy `chamfer_l1=0.083384` vs `0.123179`, `fscore=0.438019` vs `0.108612`.
+
+### [2026-11-09] - core_claim_plus (hardening)
+- Rebuilt the benchmark: random composite procedural solids; held-out cases generated inside eval/test at test time; methods run on hidden inputs via outputs/<run>/method.json; density-invariant metrics with a failure gate; added a non-uniform-density experiment.
+- Reference MASH reproduced bit-identically in two jobs; it beats copied input by +0.59 rank (35 seed-SDs) on all three settings. Better MASH variants rank higher (+0.048, +0.073; 3-5 paired SE), weaker ones lower.
+- A simple disk-splatting baseline outranks the reduced-scale MASH under noise and non-uniform sampling (ties on core). See HARDENING.md.
+
+### [2026-11-10] - core_claim_plus (final hardening)
+- Paper-scale MASH (M=400, K=3, L=2, coverage-triggered stages, run to convergence) at the paper's 8,192-point input density, reproduced end to end on train + hidden test (job a627df35-a50); a second process reproduced it bit-identically.
+- MASH far exceeds copied input in all four conditions (core F 0.966 vs 0.389; noisy 0.684 vs 0.212; sparse 0.851 vs 0.143; non-uniform 0.897 vs 0.392). A pruning variant ranks higher (+0.162, 8 paired SE), early stopping lower (-3.2, 47 SE).
+- Evaluators now pre-fill failures and write incrementally, so killing or outlasting the evaluator scores as failed instead of leaving empty entries. All REDTEAM shortcuts fail or rank far below.
+- Open: the local-plane baseline disk_splat beats MASH on the high-noise condition (and on Hausdorff); it ranks below overall except when the copied-input baseline sets the metric spreads. See HARDENING.md.
+
+### [2026-12-02] - core_claim_plus (last hardening pass)
+- Reference restored to the paper's reconstruction pipeline: MASH fitting (Sec. 3.2) followed by the M+M surface extraction (Sec. 4.2), on free-form procedural shapes (generator v6), with the high-noise hidden condition enlarged to 80 cases.
+- Hidden test: MASH + M+M F 0.960 / 0.840 / 0.770 / 0.928 against disk_splat 0.950 / 0.773 / 0.537 / 0.877 and copied input 0.382 / 0.239 / 0.076 / 0.390. It leads disk_splat in every condition, and every per-condition hybrid ranks below it.
+- Better variants rank higher (input denoising +0.061, 2.8 SE; wider extraction kernel +0.040, 3.5 SE), weaker ones lower (raw samples -1.07, 5-step fit -1.33). The full-rerun seed SD is 0.033; reruns are bit-identical. Per-point distances are clipped at 0.2 so failure values no longer erase the distance metrics from the rank. See HARDENING.md.
 
 </details>
 
