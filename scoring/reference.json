@@ -146,39 +146,39 @@
       "results": {
         "mash": {
           "type": "proposed",
-          "chamfer_l1": 0.007525007661460942,
-          "chamfer_l2": 9.600148237839219e-05,
-          "fscore": 0.8309282797736071,
-          "precision": 0.8278169086538462,
-          "recall": 0.8347239999999999,
-          "hausdorff": 0.06048432960110459,
-          "normal_consistency": 0.9728375193702959,
-          "normal_angle": 9.79959255545243,
-          "surface_thickness": 0.006259751303700434
+          "chamfer_l1": 0.007513591146039282,
+          "chamfer_l2": 0.00011992576936075403,
+          "fscore": 0.8404584818059682,
+          "precision": 0.839131454326923,
+          "recall": 0.8422689999999999,
+          "hausdorff": 0.06030344810148238,
+          "normal_consistency": 0.9760489150317321,
+          "normal_angle": 9.231462055298444,
+          "surface_thickness": 0.006036378337795198
         },
         "disk_splat": {
           "type": "baseline",
-          "chamfer_l1": 0.008096140903732346,
-          "chamfer_l2": 8.837666979192721e-05,
-          "fscore": 0.7694728348156655,
-          "precision": 0.689114,
-          "recall": 0.8716875000000002,
-          "hausdorff": 0.07692048270980494,
-          "normal_consistency": 0.9512113626449189,
-          "normal_angle": 14.818172989228326,
-          "surface_thickness": 0.008591581330007245
+          "chamfer_l1": 0.008051445634103737,
+          "chamfer_l2": 8.690096894398665e-05,
+          "fscore": 0.7734977391408121,
+          "precision": 0.6939299999999999,
+          "recall": 0.8742737500000001,
+          "hausdorff": 0.07825999364505078,
+          "normal_consistency": 0.9539806650713082,
+          "normal_angle": 14.416669313675934,
+          "surface_thickness": 0.008508567850174589
         },
         "input_points": {
           "type": "baseline",
-          "chamfer_l1": 0.014589166455271533,
-          "chamfer_l2": 0.0002723338408554238,
-          "fscore": 0.24049004680475067,
-          "precision": 0.4872848569644897,
-          "recall": 0.162197,
-          "hausdorff": 0.053579558554067284,
-          "normal_consistency": 0.9792784838669076,
-          "normal_angle": 8.476826970124435,
-          "surface_thickness": 0.011546417105493534
+          "chamfer_l1": 0.014586922328525796,
+          "chamfer_l2": 0.0002717818232971307,
+          "fscore": 0.23919349678311885,
+          "precision": 0.48838692584566556,
+          "recall": 0.16035975000000002,
+          "hausdorff": 0.05402511857836051,
+          "normal_consistency": 0.980553561555104,
+          "normal_angle": 8.251924185095426,
+          "surface_thickness": 0.01154033811712575
         }
       }
     },

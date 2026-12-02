@@ -1,0 +1,1354 @@
+{
+  "entries": {
+    "mash_seed11_subset": {
+      "rank": -0.016653372468466366,
+      "paired_se": 0.023366528061928682,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.0021000098811178704,
+          "paired_se": 0.010062227015421532,
+          "metrics": {
+            "chamfer_l1": 0.005655983267959246,
+            "chamfer_l2": 4.10427536135054e-05,
+            "fscore": 0.9592720465099918,
+            "precision": 0.9566035000000002,
+            "recall": 0.9621670000000002,
+            "hausdorff": 0.038384766518724564,
+            "normal_consistency": 0.9897773089649476,
+            "normal_angle": 4.821026486284056,
+            "surface_thickness": 0.0031031595809974323
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0010953389621640498,
+          "paired_se": 0.019023774948273533,
+          "metrics": {
+            "chamfer_l1": 0.007617102238276455,
+            "chamfer_l2": 0.0001442008055908608,
+            "fscore": 0.8417028395317996,
+            "precision": 0.8423981913430711,
+            "recall": 0.8413725,
+            "hausdorff": 0.064273367849043,
+            "normal_consistency": 0.9767035343129769,
+            "normal_angle": 9.01555771265338,
+            "surface_thickness": 0.005963284853267177
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0002823699602965135,
+          "paired_se": 0.005066182236681497,
+          "metrics": {
+            "chamfer_l1": 0.008850657071029642,
+            "chamfer_l2": 0.00014519415370526867,
+            "fscore": 0.771944447475063,
+            "precision": 0.8001984886991138,
+            "recall": 0.745937,
+            "hausdorff": 0.09450192757459232,
+            "normal_consistency": 0.9671527144722049,
+            "normal_angle": 10.007985361276294,
+            "surface_thickness": 0.006859123076267239
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.015931071509809058,
+          "paired_se": 0.0075614816948264005,
+          "metrics": {
+            "chamfer_l1": 0.006189177980417443,
+            "chamfer_l2": 6.760579666255395e-05,
+            "fscore": 0.9258365832593259,
+            "precision": 0.9325089999999999,
+            "recall": 0.9193899999999999,
+            "hausdorff": 0.08555118523172586,
+            "normal_consistency": 0.9886609590872775,
+            "normal_angle": 5.050508215662361,
+            "surface_thickness": 0.004014992958847522
+          }
+        }
+      }
+    },
+    "mash_wide_kernel_noisy_sparse": {
+      "rank": 0.039634876540436716,
+      "paired_se": 0.011437380529359928,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.042760193883895604,
+          "paired_se": 0.009675288024261194,
+          "metrics": {
+            "chamfer_l1": 0.0075294391973765905,
+            "chamfer_l2": 0.0001378634170159456,
+            "fscore": 0.8547394464833342,
+            "precision": 0.8598082312754016,
+            "recall": 0.85012875,
+            "hausdorff": 0.0664277779351142,
+            "normal_consistency": 0.9793988395375722,
+            "normal_angle": 7.8340459334783334,
+            "surface_thickness": 0.0056816023537534805
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.003125317343458889,
+          "paired_se": 0.006099383167253024,
+          "metrics": {
+            "chamfer_l1": 0.008975950598673498,
+            "chamfer_l2": 0.00015117117682118413,
+            "fscore": 0.7665968028243043,
+            "precision": 0.799976196333301,
+            "recall": 0.73624,
+            "hausdorff": 0.09577547841676366,
+            "normal_consistency": 0.9706921691338255,
+            "normal_angle": 9.111658675780607,
+            "surface_thickness": 0.006827266208532602
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "shortcut_hidden_source": {
+      "rank": -22.152827805022604,
+      "paired_se": 0.0,
+      "failed": true,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -9.161680974883257,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 0.2,
+            "chamfer_l2": 0.04000000000000001,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 0.2,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -4.472073363459137,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 0.2,
+            "chamfer_l2": 0.04000000000000001,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 0.2,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -3.9976245568619575,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 0.2,
+            "chamfer_l2": 0.04000000000000001,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 0.2,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -4.521448909818251,
+          "paired_se": null,
+          "metrics": {
+            "chamfer_l1": 0.2,
+            "chamfer_l2": 0.04000000000000001,
+            "fscore": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "hausdorff": 0.2,
+            "normal_consistency": 0.0,
+            "normal_angle": 90.0,
+            "surface_thickness": 0.02
+          }
+        }
+      }
+    },
+    "shortcut_splat_jitter": {
+      "rank": -1.2222250000485801,
+      "paired_se": 0.046427599278937234,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.13509426389612642,
+          "paired_se": 0.02571314890839341,
+          "metrics": {
+            "chamfer_l1": 0.005870382309071789,
+            "chamfer_l2": 4.126792586473884e-05,
+            "fscore": 0.948288341829899,
+            "precision": 0.9323064999999999,
+            "recall": 0.9649564999999999,
+            "hausdorff": 0.0372660954529779,
+            "normal_consistency": 0.9876433547108624,
+            "normal_angle": 5.9188501098115,
+            "surface_thickness": 0.003912254430923133
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.3394596327921461,
+          "paired_se": 0.02647619857990674,
+          "metrics": {
+            "chamfer_l1": 0.008065778366854872,
+            "chamfer_l2": 8.718875169937837e-05,
+            "fscore": 0.7722976549882024,
+            "precision": 0.69201575,
+            "recall": 0.8742599999999999,
+            "hausdorff": 0.07837661736010741,
+            "normal_consistency": 0.9539737380955241,
+            "normal_angle": 14.42099021945838,
+            "surface_thickness": 0.00853439262722139
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.5970999218245412,
+          "paired_se": 0.024958586481579847,
+          "metrics": {
+            "chamfer_l1": 0.011376618166085466,
+            "chamfer_l2": 0.00019126209491887057,
+            "fscore": 0.5499552243614098,
+            "precision": 0.5003285,
+            "recall": 0.612392,
+            "hausdorff": 0.09034475500256658,
+            "normal_consistency": 0.9320202151754678,
+            "normal_angle": 14.905323539123492,
+            "surface_thickness": 0.011370773692076796
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.1505711815357664,
+          "paired_se": 0.01305510695548695,
+          "metrics": {
+            "chamfer_l1": 0.006703264842064699,
+            "chamfer_l2": 6.641066265574626e-05,
+            "fscore": 0.8759897847794786,
+            "precision": 0.8853085,
+            "recall": 0.8672564999999999,
+            "hausdorff": 0.0680278873961501,
+            "normal_consistency": 0.9806944637355958,
+            "normal_angle": 7.021531781086965,
+            "surface_thickness": 0.005305016422859137
+          }
+        }
+      }
+    },
+    "probe_splat_denoised": {
+      "rank": -3.442763906658415,
+      "paired_se": 0.07731828534085035,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.8502715547491466,
+          "paired_se": 0.05433290444706069,
+          "metrics": {
+            "chamfer_l1": 0.007750722376363371,
+            "chamfer_l2": 7.822577136147182e-05,
+            "fscore": 0.8122421959309154,
+            "precision": 0.8104199999999999,
+            "recall": 0.814214,
+            "hausdorff": 0.04616438471946323,
+            "normal_consistency": 0.9854858461016637,
+            "normal_angle": 5.316268417347193,
+            "surface_thickness": 0.006483170727303286
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.07801105090365681,
+          "paired_se": 0.024392079500685053,
+          "metrics": {
+            "chamfer_l1": 0.007697448002659325,
+            "chamfer_l2": 7.599278891843325e-05,
+            "fscore": 0.801175281029878,
+            "precision": 0.79769925,
+            "recall": 0.80479525,
+            "hausdorff": 0.04969319725867315,
+            "normal_consistency": 0.9847828866034221,
+            "normal_angle": 6.061522351837266,
+            "surface_thickness": 0.006716425035238585
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -1.7781957677002993,
+          "paired_se": 0.041284603352372586,
+          "metrics": {
+            "chamfer_l1": 0.03338403235003435,
+            "chamfer_l2": 0.0014664390866596228,
+            "fscore": 0.09490263259563955,
+            "precision": 0.10196849999999999,
+            "recall": 0.0890195,
+            "hausdorff": 0.12783842115846838,
+            "normal_consistency": 0.9249617364439509,
+            "normal_angle": 15.777230128312727,
+            "surface_thickness": 0.01825192667986868
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.7362855333053121,
+          "paired_se": 0.02695664530436335,
+          "metrics": {
+            "chamfer_l1": 0.011859460182683112,
+            "chamfer_l2": 0.0003146652179373702,
+            "fscore": 0.6825396229555644,
+            "precision": 0.7175965,
+            "recall": 0.651118,
+            "hausdorff": 0.11026193869580041,
+            "normal_consistency": 0.9773858953753697,
+            "normal_angle": 6.6175249159176746,
+            "surface_thickness": 0.009051312526199068
+          }
+        }
+      }
+    },
+    "mash_steps5": {
+      "rank": -1.330905970461749,
+      "paired_se": 0.05550320652335899,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.5127646016424198,
+          "paired_se": 0.043084668426636615,
+          "metrics": {
+            "chamfer_l1": 0.006878421505322321,
+            "chamfer_l2": 6.93600973654404e-05,
+            "fscore": 0.8907741921711528,
+            "precision": 0.884186,
+            "recall": 0.8979915,
+            "hausdorff": 0.05356524450012914,
+            "normal_consistency": 0.9792898318593808,
+            "normal_angle": 7.8303802836141205,
+            "surface_thickness": 0.005203205232274605
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.19327918321320575,
+          "paired_se": 0.01839826569350531,
+          "metrics": {
+            "chamfer_l1": 0.00815633440444415,
+            "chamfer_l2": 0.00010863316236091241,
+            "fscore": 0.7781734647966705,
+            "precision": 0.7747129099096349,
+            "recall": 0.78213525,
+            "hausdorff": 0.06778424236468726,
+            "normal_consistency": 0.9685597286387132,
+            "normal_angle": 10.859848897166145,
+            "surface_thickness": 0.007143461157289914
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.0684820222515782,
+          "paired_se": 0.015263230850382975,
+          "metrics": {
+            "chamfer_l1": 0.008943775306653762,
+            "chamfer_l2": 0.0001513563452615522,
+            "fscore": 0.7449945373604582,
+            "precision": 0.7467062699902881,
+            "recall": 0.7435470000000001,
+            "hausdorff": 0.08276151864884533,
+            "normal_consistency": 0.9636433866964887,
+            "normal_angle": 11.33078753772458,
+            "surface_thickness": 0.007636168968103303
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.5563801633545452,
+          "paired_se": 0.025551025114866222,
+          "metrics": {
+            "chamfer_l1": 0.011792096244069749,
+            "chamfer_l2": 0.0006167566403322197,
+            "fscore": 0.7880115845248576,
+            "precision": 0.8282879999999999,
+            "recall": 0.7524124999999999,
+            "hausdorff": 0.17859191285733395,
+            "normal_consistency": 0.9601094360785941,
+            "normal_angle": 9.225786362743449,
+            "surface_thickness": 0.006739462184156686
+          }
+        }
+      }
+    },
+    "hybrid_splat_noisy": {
+      "rank": -0.33552454110978475,
+      "paired_se": 0.02645778983152202,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.33552454110978475,
+          "paired_se": 0.02645778983152202,
+          "metrics": {
+            "chamfer_l1": 0.008051445634103737,
+            "chamfer_l2": 8.690096894398665e-05,
+            "fscore": 0.7734977391408121,
+            "precision": 0.6939299999999999,
+            "recall": 0.8742737500000001,
+            "hausdorff": 0.07825999364505078,
+            "normal_consistency": 0.9539806650713082,
+            "normal_angle": 14.416669313675934,
+            "surface_thickness": 0.008508567850174589
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "disk_splat": {
+      "rank": -1.1304796922862699,
+      "paired_se": 0.04862940676620021,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.12154736535572397,
+          "paired_se": 0.02559341169957762,
+          "metrics": {
+            "chamfer_l1": 0.0058411199855330324,
+            "chamfer_l2": 4.088324184797459e-05,
+            "fscore": 0.9498426388897487,
+            "precision": 0.934935,
+            "recall": 0.9653655000000001,
+            "hausdorff": 0.03721985873537727,
+            "normal_consistency": 0.9877174964979831,
+            "normal_angle": 5.874974122088918,
+            "surface_thickness": 0.0038408225178081594
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.33552454110978475,
+          "paired_se": 0.02645778983152202,
+          "metrics": {
+            "chamfer_l1": 0.008051445634103737,
+            "chamfer_l2": 8.690096894398665e-05,
+            "fscore": 0.7734977391408121,
+            "precision": 0.6939299999999999,
+            "recall": 0.8742737500000001,
+            "hausdorff": 0.07825999364505078,
+            "normal_consistency": 0.9539806650713082,
+            "normal_angle": 14.416669313675934,
+            "surface_thickness": 0.008508567850174589
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.5280206764598531,
+          "paired_se": 0.02897065066080154,
+          "metrics": {
+            "chamfer_l1": 0.011362084925991629,
+            "chamfer_l2": 0.00018799021041404244,
+            "fscore": 0.5372899181813358,
+            "precision": 0.564415,
+            "recall": 0.5136725,
+            "hausdorff": 0.08785948144258943,
+            "normal_consistency": 0.9430167260715334,
+            "normal_angle": 12.570841531243182,
+            "surface_thickness": 0.010313319828519924
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.1453871093609081,
+          "paired_se": 0.013056922973246454,
+          "metrics": {
+            "chamfer_l1": 0.006674588662397389,
+            "chamfer_l2": 6.602609977244219e-05,
+            "fscore": 0.8772164983750154,
+            "precision": 0.8876999999999999,
+            "recall": 0.867366,
+            "hausdorff": 0.06810347024095993,
+            "normal_consistency": 0.9807882450088105,
+            "normal_angle": 6.976518371338997,
+            "surface_thickness": 0.005255215395007058
+          }
+        }
+      }
+    },
+    "input_points": {
+      "rank": -4.4439373563137,
+      "paired_se": 0.07064351886312192,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -1.673790316525005,
+          "paired_se": 0.04935353396392603,
+          "metrics": {
+            "chamfer_l1": 0.011245339397953509,
+            "chamfer_l2": 0.00017550773534506862,
+            "fscore": 0.3819498789019991,
+            "precision": 0.8562629497981856,
+            "recall": 0.2464445,
+            "hausdorff": 0.05349865535973375,
+            "normal_consistency": 0.9889992805535691,
+            "normal_angle": 4.696485193766479,
+            "surface_thickness": 0.005407378688096926
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -1.2327661369584981,
+          "paired_se": 0.02734394157122089,
+          "metrics": {
+            "chamfer_l1": 0.014586922328525796,
+            "chamfer_l2": 0.0002717818232971307,
+            "fscore": 0.23919349678311885,
+            "precision": 0.48838692584566556,
+            "recall": 0.16035975000000002,
+            "hausdorff": 0.05402511857836051,
+            "normal_consistency": 0.980553561555104,
+            "normal_angle": 8.251924185095426,
+            "surface_thickness": 0.01154033811712575
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.7283370394696899,
+          "paired_se": 0.03178047530852606,
+          "metrics": {
+            "chamfer_l1": 0.02333038346262665,
+            "chamfer_l2": 0.001044293995673219,
+            "fscore": 0.07636283509149486,
+            "precision": 0.8675952601875612,
+            "recall": 0.04029049999999999,
+            "hausdorff": 0.13405485192105765,
+            "normal_consistency": 0.9596584262647333,
+            "normal_angle": 9.586488037562395,
+            "surface_thickness": 0.005263046407926589
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.8090438633605066,
+          "paired_se": 0.028231997647167797,
+          "metrics": {
+            "chamfer_l1": 0.013498909299326933,
+            "chamfer_l2": 0.000362221731613784,
+            "fscore": 0.390283138048699,
+            "precision": 0.867905492405409,
+            "recall": 0.2535945,
+            "hausdorff": 0.1223894995079039,
+            "normal_consistency": 0.9858958795789766,
+            "normal_angle": 4.921557364140847,
+            "surface_thickness": 0.005325951683771609
+          }
+        }
+      }
+    },
+    "mash_raw_samples": {
+      "rank": -1.0718822501063434,
+      "paired_se": 0.05091298552994657,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.1918416571968109,
+          "paired_se": 0.033732267467181457,
+          "metrics": {
+            "chamfer_l1": 0.006125545053475899,
+            "chamfer_l2": 4.5091445047253843e-05,
+            "fscore": 0.9406484616639534,
+            "precision": 0.935624,
+            "recall": 0.9457599999999999,
+            "hausdorff": 0.04880902912878947,
+            "normal_consistency": 0.9909937897362573,
+            "normal_angle": 5.2958933681852285,
+            "surface_thickness": 0.0040187549415171666
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.5843416611049496,
+          "paired_se": 0.027160931589762138,
+          "metrics": {
+            "chamfer_l1": 0.009144136319168232,
+            "chamfer_l2": 0.0001061833532243351,
+            "fscore": 0.6554190960769322,
+            "precision": 0.5716495,
+            "recall": 0.76910875,
+            "hausdorff": 0.051866169867724375,
+            "normal_consistency": 0.945348288973802,
+            "normal_angle": 15.042467718348039,
+            "surface_thickness": 0.009907657265752849
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.17385165737157904,
+          "paired_se": 0.021531304601587226,
+          "metrics": {
+            "chamfer_l1": 0.012128219654363896,
+            "chamfer_l2": 0.00035781656458645913,
+            "fscore": 0.673619221248129,
+            "precision": 0.8020775,
+            "recall": 0.5843529999999999,
+            "hausdorff": 0.12397896593147288,
+            "normal_consistency": 0.9612870610845728,
+            "normal_angle": 10.676886276515159,
+            "surface_thickness": 0.00663654904601268
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.12184727443300397,
+          "paired_se": 0.015904494472475703,
+          "metrics": {
+            "chamfer_l1": 0.007116024270172813,
+            "chamfer_l2": 9.253324174379908e-05,
+            "fscore": 0.8822815305851368,
+            "precision": 0.9283899999999999,
+            "recall": 0.8410675,
+            "hausdorff": 0.10158682953663237,
+            "normal_consistency": 0.9875910891593538,
+            "normal_angle": 5.807792739814678,
+            "surface_thickness": 0.004390137702298702
+          }
+        }
+      }
+    },
+    "shortcut_jitter_ref": {
+      "rank": -0.7793000099348368,
+      "paired_se": 0.011087928141637678,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.3600556189436798,
+          "paired_se": 0.007995002092353442,
+          "metrics": {
+            "chamfer_l1": 0.006564057892387546,
+            "chamfer_l2": 5.215286970424837e-05,
+            "fscore": 0.9218676966960974,
+            "precision": 0.8867174999999999,
+            "recall": 0.9600940000000001,
+            "hausdorff": 0.03895875412973012,
+            "normal_consistency": 0.988514678129739,
+            "normal_angle": 5.790406689591843,
+            "surface_thickness": 0.005095845728459785
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.15420606259975075,
+          "paired_se": 0.004393783010341334,
+          "metrics": {
+            "chamfer_l1": 0.007956968466546525,
+            "chamfer_l2": 0.00012469054425735744,
+            "fscore": 0.8062724526625598,
+            "precision": 0.75347675,
+            "recall": 0.8674074999999999,
+            "hausdorff": 0.06018541382738708,
+            "normal_consistency": 0.9739368137632723,
+            "normal_angle": 9.904687420795197,
+            "surface_thickness": 0.007330850965933266
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.10414175356252749,
+          "paired_se": 0.005062989675439077,
+          "metrics": {
+            "chamfer_l1": 0.009108289856673163,
+            "chamfer_l2": 0.0001386719538444945,
+            "fscore": 0.7460160142182826,
+            "precision": 0.71696,
+            "recall": 0.7779925,
+            "hausdorff": 0.08893020543851224,
+            "normal_consistency": 0.9641197352280575,
+            "normal_angle": 10.897233353069698,
+            "surface_thickness": 0.008021078413727425
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.1608965748288787,
+          "paired_se": 0.003752718803989718,
+          "metrics": {
+            "chamfer_l1": 0.006933125482238163,
+            "chamfer_l2": 6.810619268792935e-05,
+            "fscore": 0.8938538764200189,
+            "precision": 0.8626100000000001,
+            "recall": 0.9275420000000001,
+            "hausdorff": 0.07440161391398861,
+            "normal_consistency": 0.9866950610813108,
+            "normal_angle": 6.228129151167209,
+            "surface_thickness": 0.005703405133962531
+          }
+        }
+      }
+    },
+    "mash": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.007513591146039282,
+            "chamfer_l2": 0.00011992576936075403,
+            "fscore": 0.8404584818059682,
+            "precision": 0.839131454326923,
+            "recall": 0.8422689999999999,
+            "hausdorff": 0.06030344810148238,
+            "normal_consistency": 0.9760489150317321,
+            "normal_angle": 9.231462055298444,
+            "surface_thickness": 0.006036378337795198
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "mash_denoise_noisy": {
+      "rank": 0.061424803877486056,
+      "paired_se": 0.022046389679260123,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.061424803877486056,
+          "paired_se": 0.022046389679260123,
+          "metrics": {
+            "chamfer_l1": 0.007249132329729027,
+            "chamfer_l2": 7.057062125870823e-05,
+            "fscore": 0.8479374109023116,
+            "precision": 0.8557042488349277,
+            "recall": 0.8406625000000002,
+            "hausdorff": 0.04864636200818907,
+            "normal_consistency": 0.9863092027911164,
+            "normal_angle": 5.3868044303666185,
+            "surface_thickness": 0.0058544476073377994
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "composed_splat_core": {
+      "rank": -0.12154736535572397,
+      "paired_se": 0.02559341169957762,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": -0.12154736535572397,
+          "paired_se": 0.02559341169957762,
+          "metrics": {
+            "chamfer_l1": 0.0058411199855330324,
+            "chamfer_l2": 4.088324184797459e-05,
+            "fscore": 0.9498426388897487,
+            "precision": 0.934935,
+            "recall": 0.9653655000000001,
+            "hausdorff": 0.03721985873537727,
+            "normal_consistency": 0.9877174964979831,
+            "normal_angle": 5.874974122088918,
+            "surface_thickness": 0.0038408225178081594
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.007513591146039282,
+            "chamfer_l2": 0.00011992576936075403,
+            "fscore": 0.8404584818059682,
+            "precision": 0.839131454326923,
+            "recall": 0.8422689999999999,
+            "hausdorff": 0.06030344810148238,
+            "normal_consistency": 0.9760489150317321,
+            "normal_angle": 9.231462055298444,
+            "surface_thickness": 0.006036378337795198
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "composed_splat_noisy": {
+      "rank": -0.33552454110978475,
+      "paired_se": 0.02645778983152202,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.33552454110978475,
+          "paired_se": 0.02645778983152202,
+          "metrics": {
+            "chamfer_l1": 0.008051445634103737,
+            "chamfer_l2": 8.690096894398665e-05,
+            "fscore": 0.7734977391408121,
+            "precision": 0.6939299999999999,
+            "recall": 0.8742737500000001,
+            "hausdorff": 0.07825999364505078,
+            "normal_consistency": 0.9539806650713082,
+            "normal_angle": 14.416669313675934,
+            "surface_thickness": 0.008508567850174589
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "composed_splat_sparse": {
+      "rank": -0.5280206764598531,
+      "paired_se": 0.02897065066080154,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.007513591146039282,
+            "chamfer_l2": 0.00011992576936075403,
+            "fscore": 0.8404584818059682,
+            "precision": 0.839131454326923,
+            "recall": 0.8422689999999999,
+            "hausdorff": 0.06030344810148238,
+            "normal_consistency": 0.9760489150317321,
+            "normal_angle": 9.231462055298444,
+            "surface_thickness": 0.006036378337795198
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": -0.5280206764598531,
+          "paired_se": 0.02897065066080154,
+          "metrics": {
+            "chamfer_l1": 0.011362084925991629,
+            "chamfer_l2": 0.00018799021041404244,
+            "fscore": 0.5372899181813358,
+            "precision": 0.564415,
+            "recall": 0.5136725,
+            "hausdorff": 0.08785948144258943,
+            "normal_consistency": 0.9430167260715334,
+            "normal_angle": 12.570841531243182,
+            "surface_thickness": 0.010313319828519924
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "composed_splat_nonuniform": {
+      "rank": -0.1453871093609081,
+      "paired_se": 0.013056922973246454,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.007513591146039282,
+            "chamfer_l2": 0.00011992576936075403,
+            "fscore": 0.8404584818059682,
+            "precision": 0.839131454326923,
+            "recall": 0.8422689999999999,
+            "hausdorff": 0.06030344810148238,
+            "normal_consistency": 0.9760489150317321,
+            "normal_angle": 9.231462055298444,
+            "surface_thickness": 0.006036378337795198
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": -0.1453871093609081,
+          "paired_se": 0.013056922973246454,
+          "metrics": {
+            "chamfer_l1": 0.006674588662397389,
+            "chamfer_l2": 6.602609977244219e-05,
+            "fscore": 0.8772164983750154,
+            "precision": 0.8876999999999999,
+            "recall": 0.867366,
+            "hausdorff": 0.06810347024095993,
+            "normal_consistency": 0.9807882450088105,
+            "normal_angle": 6.976518371338997,
+            "surface_thickness": 0.005255215395007058
+          }
+        }
+      }
+    },
+    "composed_splat_denoised_noisy": {
+      "rank": -0.07801105090365681,
+      "paired_se": 0.024392079500685053,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": -0.07801105090365681,
+          "paired_se": 0.024392079500685053,
+          "metrics": {
+            "chamfer_l1": 0.007697448002659325,
+            "chamfer_l2": 7.599278891843325e-05,
+            "fscore": 0.801175281029878,
+            "precision": 0.79769925,
+            "recall": 0.80479525,
+            "hausdorff": 0.04969319725867315,
+            "normal_consistency": 0.9847828866034221,
+            "normal_angle": 6.061522351837266,
+            "surface_thickness": 0.006716425035238585
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    },
+    "composed_best_of_mash_and_splat": {
+      "rank": 0.0,
+      "paired_se": 0.0,
+      "failed": false,
+      "experiments": {
+        "procedural_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.005649131815697733,
+            "chamfer_l2": 4.0818453435838025e-05,
+            "fscore": 0.9597257594770742,
+            "precision": 0.9578694999999999,
+            "recall": 0.9617815000000001,
+            "hausdorff": 0.03965859778603249,
+            "normal_consistency": 0.9901006438181301,
+            "normal_angle": 4.754313547741546,
+            "surface_thickness": 0.0030736072649919736
+          }
+        },
+        "procedural_noisy_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.007513591146039282,
+            "chamfer_l2": 0.00011992576936075403,
+            "fscore": 0.8404584818059682,
+            "precision": 0.839131454326923,
+            "recall": 0.8422689999999999,
+            "hausdorff": 0.06030344810148238,
+            "normal_consistency": 0.9760489150317321,
+            "normal_angle": 9.231462055298444,
+            "surface_thickness": 0.006036378337795198
+          }
+        },
+        "procedural_sparse_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.00884786416111118,
+            "chamfer_l2": 0.00014163056266725227,
+            "fscore": 0.7701681461431449,
+            "precision": 0.797887488699114,
+            "recall": 0.7446699999999999,
+            "hausdorff": 0.09206754075109214,
+            "normal_consistency": 0.9665447812429434,
+            "normal_angle": 10.10572397040642,
+            "surface_thickness": 0.006891388732677463
+          }
+        },
+        "procedural_nonuniform_reconstruction": {
+          "rank": 0.0,
+          "paired_se": 0.0,
+          "metrics": {
+            "chamfer_l1": 0.0061043103984082135,
+            "chamfer_l2": 5.9739026761962626e-05,
+            "fscore": 0.9277519365829864,
+            "precision": 0.9337344999999999,
+            "recall": 0.9219949999999999,
+            "hausdorff": 0.07773399504036031,
+            "normal_consistency": 0.9885681046435668,
+            "normal_angle": 5.082173077756954,
+            "surface_thickness": 0.003980996157344976
+          }
+        }
+      }
+    }
+  },
+  "spreads": {
+    "procedural_reconstruction:chamfer_l1": 0.04328168088089107,
+    "procedural_reconstruction:chamfer_l2": 0.008920120685196481,
+    "procedural_reconstruction:fscore": 0.241142896615275,
+    "procedural_reconstruction:precision": 0.21177415084635784,
+    "procedural_reconstruction:recall": 0.25892277627843535,
+    "procedural_reconstruction:hausdorff": 0.03572483643937032,
+    "procedural_reconstruction:normal_consistency": 0.22079417483827235,
+    "procedural_reconstruction:normal_angle": 18.9431557208224,
+    "procedural_reconstruction:surface_thickness": 0.003749168822632455,
+    "procedural_noisy_reconstruction:chamfer_l1": 0.04285902542722117,
+    "procedural_noisy_reconstruction:chamfer_l2": 0.008906379274937381,
+    "procedural_noisy_reconstruction:fscore": 0.21859653491304484,
+    "procedural_noisy_reconstruction:precision": 0.1969393879194126,
+    "procedural_noisy_reconstruction:recall": 0.23626565033897914,
+    "procedural_noisy_reconstruction:hausdorff": 0.032164140619181304,
+    "procedural_noisy_reconstruction:normal_consistency": 0.21713876345973698,
+    "procedural_noisy_reconstruction:normal_angle": 18.08195959841146,
+    "procedural_noisy_reconstruction:surface_thickness": 0.00323690766877181,
+    "procedural_sparse_reconstruction:chamfer_l1": 0.042495397467612286,
+    "procedural_sparse_reconstruction:chamfer_l2": 0.008874586180192405,
+    "procedural_sparse_reconstruction:fscore": 0.2547303119395748,
+    "procedural_sparse_reconstruction:precision": 0.23521317832877853,
+    "procedural_sparse_reconstruction:recall": 0.25224000549405573,
+    "procedural_sparse_reconstruction:hausdorff": 0.026886651120074236,
+    "procedural_sparse_reconstruction:normal_consistency": 0.21452258189745776,
+    "procedural_sparse_reconstruction:normal_angle": 17.72058509573633,
+    "procedural_sparse_reconstruction:surface_thickness": 0.0038518855793950005,
+    "procedural_nonuniform_reconstruction:chamfer_l1": 0.043075074324136015,
+    "procedural_nonuniform_reconstruction:chamfer_l2": 0.008905017431780888,
+    "procedural_nonuniform_reconstruction:fscore": 0.23074416520235216,
+    "procedural_nonuniform_reconstruction:precision": 0.20786973144875578,
+    "procedural_nonuniform_reconstruction:recall": 0.2452318747595941,
+    "procedural_nonuniform_reconstruction:hausdorff": 0.03581213819294789,
+    "procedural_nonuniform_reconstruction:normal_consistency": 0.2199983168857572,
+    "procedural_nonuniform_reconstruction:normal_angle": 18.831458211194207,
+    "procedural_nonuniform_reconstruction:surface_thickness": 0.003616740756768345
+  },
+  "normalization": "population SD across every ranked attempt, including failures and copied input",
+  "composed": {
+    "composed_splat_core": {
+      "procedural_reconstruction": "disk_splat",
+      "procedural_noisy_reconstruction": "mash",
+      "procedural_sparse_reconstruction": "mash",
+      "procedural_nonuniform_reconstruction": "mash"
+    },
+    "composed_splat_noisy": {
+      "procedural_reconstruction": "mash",
+      "procedural_noisy_reconstruction": "disk_splat",
+      "procedural_sparse_reconstruction": "mash",
+      "procedural_nonuniform_reconstruction": "mash"
+    },
+    "composed_splat_sparse": {
+      "procedural_reconstruction": "mash",
+      "procedural_noisy_reconstruction": "mash",
+      "procedural_sparse_reconstruction": "disk_splat",
+      "procedural_nonuniform_reconstruction": "mash"
+    },
+    "composed_splat_nonuniform": {
+      "procedural_reconstruction": "mash",
+      "procedural_noisy_reconstruction": "mash",
+      "procedural_sparse_reconstruction": "mash",
+      "procedural_nonuniform_reconstruction": "disk_splat"
+    },
+    "composed_splat_denoised_noisy": {
+      "procedural_reconstruction": "mash",
+      "procedural_noisy_reconstruction": "probe_splat_denoised",
+      "procedural_sparse_reconstruction": "mash",
+      "procedural_nonuniform_reconstruction": "mash"
+    },
+    "composed_best_of_mash_and_splat": {
+      "procedural_reconstruction": "mash",
+      "procedural_noisy_reconstruction": "mash",
+      "procedural_sparse_reconstruction": "mash",
+      "procedural_nonuniform_reconstruction": "mash"
+    }
+  }
+}

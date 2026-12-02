@@ -3666,68 +3666,68 @@
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 4.64
+        "seconds": 10.15
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.71
+        "seconds": 3.09
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 15.74
+        "seconds": 36.79
       }
     },
     "procedural_noisy_reconstruction": {
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 3.52
+        "seconds": 9.78
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.8
+        "seconds": 3.72
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 16.37
+        "seconds": 37.52
       }
     },
     "procedural_sparse_reconstruction": {
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 1.64
+        "seconds": 3.81
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.71
+        "seconds": 1.66
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 20.53
+        "seconds": 19.37
       }
     },
     "procedural_nonuniform_reconstruction": {
       "disk_splat": {
         "failed": false,
         "reason": null,
-        "seconds": 3.47
+        "seconds": 6.76
       },
       "input_points": {
         "failed": false,
         "reason": null,
-        "seconds": 0.73
+        "seconds": 1.52
       },
       "mash": {
         "failed": false,
         "reason": null,
-        "seconds": 15.69
+        "seconds": 30.21
       }
     }
   },

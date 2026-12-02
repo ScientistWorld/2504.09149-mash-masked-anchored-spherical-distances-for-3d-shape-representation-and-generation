@@ -1,0 +1,33 @@
+{
+  "procedural_reconstruction": {
+    "cases": 20,
+    "mean_case_diff": -0.010500049405594148,
+    "sd_case_diff": 0.22781219314857631,
+    "full_rerun_rank_sd": 0.014408108182154135,
+    "fscore_case_sd": 0.007754358778484643
+  },
+  "procedural_noisy_reconstruction": {
+    "cases": 40,
+    "mean_case_diff": 0.010953389621638587,
+    "sd_case_diff": 1.210831824310497,
+    "full_rerun_rank_sd": 0.027075022684783536,
+    "fscore_case_sd": 0.06492915194347285
+  },
+  "procedural_sparse_reconstruction": {
+    "cases": 20,
+    "mean_case_diff": 0.0028236996029665116,
+    "sd_case_diff": 0.22951919572983556,
+    "full_rerun_rank_sd": 0.007258034252362727,
+    "fscore_case_sd": 0.014240108109629111
+  },
+  "procedural_nonuniform_reconstruction": {
+    "cases": 20,
+    "mean_case_diff": -0.15931071509808875,
+    "sd_case_diff": 0.32249562803857884,
+    "full_rerun_rank_sd": 0.010198207200483691,
+    "fscore_case_sd": 0.01328302738913479
+  },
+  "total_full_rerun_rank_sd": 0.033126015849822145,
+  "subset_run_rank": -0.016653372468466366,
+  "note": "rank units of ranks_test.json; full_rerun_rank_sd estimates the SD of the total rank of a complete seed change over all hidden cases from the per-case differences"
+}
